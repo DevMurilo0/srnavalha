@@ -440,7 +440,7 @@ function initWorkShowcase(){
   {id:'servico-comb-cort-barb-simples',title:'Corte e barba',description:'O clássico da casa · acabamento completo'},
   {id:'servico-barba-simples',title:'Desenho de barba',description:'Linhas limpas e contornos precisos'},
   {id:'servico-luzes',title:'Corte e textura',description:'Movimento, luz e personalidade'},
-  {id:'servico-barboterapia',title:'Barboterapia',description:'O ritual de cuidado da barba'},
+  {id:'servico-barboterapia',title:'Barboterapia',description:'Cuidado completo para a barba'},
   {id:'servico-corte-infantil',title:'Corte infantil',description:'Atenção a cada detalhe'},
   {id:'servico-platinado',title:'Platinado',description:'Transformação e identidade'}
  ];
@@ -569,7 +569,7 @@ function initGallery(){
   {id:'servico-comb-cort-barb-simples',title:'Corte e barba',subtitle:'Acabamento e equilíbrio'},
   {id:'servico-barba-simples',title:'Precisão no desenho da barba',subtitle:'Desenho, contorno e cuidado'},
   {id:'servico-luzes',title:'Corte e textura',subtitle:'Tonalidade e personalidade'},
-  {id:'servico-barboterapia',title:'Barboterapia',subtitle:'Detalhes de um ritual completo'},
+  {id:'servico-barboterapia',title:'Barboterapia',subtitle:'Detalhes de um cuidado completo'},
   {id:'servico-corte-infantil',title:'Corte infantil',subtitle:'Os primeiros estilos'},
   {id:'servico-platinado',title:'Platinado',subtitle:'Nova cor, nova presença'}
  ];
