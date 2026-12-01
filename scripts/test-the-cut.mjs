@@ -51,7 +51,18 @@ try {
    await chair.scrollIntoViewIfNeeded();
    await page.waitForFunction(()=>{const p=document.querySelector('.chair-subject img');return p.complete&&p.naturalWidth>0});
    check(width+' realistic local chair poster fallback',await chair.locator('img[src="assets/models/barber-chair.webp"]').count()===1);
-   await page.screenshot({path:output+'/chair-'+width+'.png'});
+   await page.waitForTimeout(500);
+   await page.locator('.chair-theatre').screenshot({path:output+'/chair-'+width+'.png'});
+   const house=page.locator('#casa');
+   await house.scrollIntoViewIfNeeded();
+   await page.waitForTimeout(700);
+   check(width+' house uses dark surface',await house.evaluate(n=>n.classList.contains('dark')&&!n.classList.contains('paper')&&getComputedStyle(n).backgroundColor!=='rgb(233, 227, 216)'));
+   await house.screenshot({path:output+'/house-'+width+'.png'});
+   const team=page.locator('#equipe');
+   await team.scrollIntoViewIfNeeded();
+   await page.waitForTimeout(700);
+   check(width+' team has no exhibition title',await team.locator('#work-title').count()===0&&await page.locator('#trabalhos #work-title.sr-only').count()===1&&await page.getByText('Cortes da casa. Em detalhe.',{exact:true}).count()===0);
+   await team.screenshot({path:output+'/team-'+width+'.png'});
   }
   check(width+' simple homepage booking entrance',await page.locator('#agendamento .booking-form').count()===0&&
    await page.locator('#agendamento .booking-cta-button[href="agendar.html"]').count()===1);
