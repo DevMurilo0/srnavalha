@@ -143,7 +143,7 @@ function initCatalogue(type){
  const category=isProduct?$('#product-category',details):null;
  const count=$(isProduct?'#product-count':'#service-count',details);
  const empty=$('.catalog-empty',details);
- const items=$$(isProduct?'.all-products article':'.service-index article',details);
+ const items=$$(isProduct?'.all-products article':'.all-services article',details);
  const allData=isProduct?products:services;
  const normalize=text=>String(text||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
  function update(){
@@ -428,8 +428,8 @@ function initWorkShowcase(){
  const root=$('[data-work-showcase]');
  if(!root)return;
  const stage=$('.workroom-feature__stage',root);
- const layers=$('.workroom-feature__photo',stage);
- const choices=$('.workroom-choice',root);
+ const layers=$$('.workroom-feature__photo',stage);
+ const choices=$$('.workroom-choice',root);
  const title=$('[data-work-title]',root);
  const subtitle=$('[data-work-subtitle]',root);
  const number=$('.workroom-feature__number',root);
@@ -533,7 +533,7 @@ function initWorkShowcase(){
  // A short editorial rise, activated only in view and never hiding real HTML
  // for users with JS disabled, slow images or reduced-motion preferences.
  if(motion()&&'IntersectionObserver' in window){
-  const targets=[...$('.workroom-intro',section),stage,...choices];
+  const targets=[...$$('.workroom-intro',section),stage,...choices];
   const show=new IntersectionObserver(entries=>{
    for(const entry of entries){
     if(!entry.isIntersecting)continue;
@@ -733,19 +733,6 @@ function boot(){
  initNav();
  initTeam();
  initCatalogue('service');
- if (matchMedia('(hover: none)').matches && 'IntersectionObserver' in window) {
-  const visible=new Set();
-  let current;
-  const observe=new IntersectionObserver(entries=>{
-   for(const entry of entries){
-    if(entry.isIntersecting)visible.add(entry.target);else visible.delete(entry.target);
-   }
-   current?.classList.remove('is-current');
-   current=[...visible].filter(row=>!row.hidden&&row.querySelector('.service-object img')).sort((a,b)=>Math.abs(a.getBoundingClientRect().top-innerHeight*.42)-Math.abs(b.getBoundingClientRect().top-innerHeight*.42))[0];
-   current?.classList.add('is-current');
-  },{rootMargin:'-34% 0px -40%'});
-  $$('.service-line').forEach(row=>observe.observe(row));
- }
  initProductExperience();
  initWorkShowcase();
  initGallery();

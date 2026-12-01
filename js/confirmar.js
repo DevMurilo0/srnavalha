@@ -13,7 +13,7 @@ let shared=false,booking=null,busy=false,chosen=null;
 const fmt=value=>new Intl.DateTimeFormat('pt-BR',{
  timeZone:TZ,weekday:'long',day:'2-digit',month:'long',
  hour:'2-digit',minute:'2-digit'
-}).format(new Date(value)).replace('-feira','');
+}).format(new Date(value));
 
 function result(title,description,{success=false}={}){
  $('#confirmation-title').textContent=title;
@@ -84,7 +84,7 @@ async function applyDecision(){
    const updated=readDemoBookings().find(item=>item.id===ref);
    if(!updated)throw Error('Agendamento de demonstração não encontrado neste navegador.');
    if(normalizedStatus(updated)!=='pending'&&normalizedStatus(updated)!==(chosen==='confirmar'?'confirmed':'cancelled'))
-    throw Error('Essa resposta já foi registrada. Fale com a barbearia para alterar a resposta.');
+    throw Error('Essa resposta já foi registrada. Fale com a barbearia para alterá-la.');
    if(normalizedStatus(updated)==='pending')updateDemoBookingStatus(ref,chosen==='confirmar'?'confirmed':'cancelled','site');
   }
   $('#decision-dialog').close();

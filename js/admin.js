@@ -19,7 +19,7 @@ const weekEnd = day => {
  return date.toISOString().slice(0,10);
 };
 const fmtDay = value => new Intl.DateTimeFormat('pt-BR',{timeZone:TZ,day:'2-digit',month:'short'}).format(new Date(value));
-const fmtFull = value => new Intl.DateTimeFormat('pt-BR',{timeZone:TZ,weekday:'long',day:'2-digit',month:'long'}).format(new Date(value)).replace('-feira','');
+const fmtFull = value => new Intl.DateTimeFormat('pt-BR',{timeZone:TZ,weekday:'long',day:'2-digit',month:'long'}).format(new Date(value));
 const fmtHour = value => new Intl.DateTimeFormat('pt-BR',{timeZone:TZ,hour:'2-digit',minute:'2-digit'}).format(new Date(value));
 const el=(tag,cls,content)=>{
  const node=document.createElement(tag);
@@ -45,7 +45,7 @@ $('#admin-login').addEventListener('submit',async event=>{
   try{const r=await fetch('/api/session',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,password})});if(!r.ok)throw Error('E-mail ou senha incorretos.')}
   catch(e){$('#admin-login-error').textContent=e.message;return}
  }else if(email!==DEMO_EMAIL||password!==DEMO_PASSWORD){
-  $('#admin-login-error').textContent='Confira o email e a senha utilizados na apresentação.';return;
+  $('#admin-login-error').textContent='Confira o e-mail e a senha utilizados na apresentação.';return;
  }
  $('#admin-login-error').textContent='';
  if(!sharedMode)sessionStorage.setItem(LOGIN_KEY,'on');
@@ -393,7 +393,7 @@ async function renderDashboard(){
  $('#msg-unsent-count').textContent=String(waitingCount);
  $('#dash-clock').textContent=new Intl.DateTimeFormat('pt-BR',{timeZone:TZ,weekday:'short',day:'2-digit',month:'short'}).format(new Date());
  const now=Date.now(),today=dateKey(new Date()),week=weekEnd(today);
- $('#dash-date').textContent=new Intl.DateTimeFormat('pt-BR',{timeZone:TZ,weekday:'long',day:'numeric',month:'long'}).format(new Date()).replace('-feira','');
+ $('#dash-date').textContent=new Intl.DateTimeFormat('pt-BR',{timeZone:TZ,weekday:'long',day:'numeric',month:'long'}).format(new Date());
  // Today's appointments are separate from outgoing WhatsApp and incoming link replies.
  const todayBookings=entries.filter(b=>dateKey(b.starts_at)===today)
   .sort((a,b)=>Date.parse(a.starts_at)-Date.parse(b.starts_at));

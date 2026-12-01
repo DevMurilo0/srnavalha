@@ -56,7 +56,7 @@ export default [
   },
   {
     "id": "assinatura-corte-barba",
-    "name": "Assinatura corte e barba",
+    "name": "Assinatura corte&barba",
     "sourceName": "ASSINATURA CORTE&BARBA",
     "category": "Assinantes",
     "price": "R$ 55,00",
@@ -84,7 +84,7 @@ export default [
     "price": "R$ 45,00",
     "fromPrice": false,
     "duration": "30 min",
-    "description": "Cuidado completo da barba",
+    "description": "Barba completa e cheia de beneficios",
     "sourceDescription": "BARBA COMPLETA E CHEIA DE BENEFICIOS"
   },
   {
@@ -194,7 +194,7 @@ export default [
     "price": "R$ 30,00",
     "fromPrice": false,
     "duration": "30 min",
-    "description": "Corte com fade e acabamento.",
+    "description": "Corte com fade e acabamento, conforme a apresentação do serviço no catálogo.",
     "sourceDescription": "DESFUTE DO MELHOR E MAIS LIMPO FADE, COM TRADIÇÃO E SOFISTICAÇÃO, TE ENTREGANDO O OBJETIVO E O APROPRIADO!"
   },
   {
@@ -304,7 +304,7 @@ export default [
     "price": "R$ 60,00",
     "fromPrice": false,
     "duration": "30 min",
-    "description": "Aliviar o estresse, reduzir a tensão muscular e proporcionar relaxamento.",
+    "description": "Aliviar o estresse, reduzir a tensão muscular e promover uma sensação geral de bem-estar.",
     "sourceDescription": "Aliviar o estresse, reduzir a tensão muscular e promover uma sensação geral de bem-estar."
   },
   {

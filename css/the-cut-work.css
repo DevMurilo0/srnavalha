@@ -154,6 +154,3 @@ html.folio-in-view .floating-booking{visibility:hidden;pointer-events:none}
 .work.work-folio .workroom-view-all{position:relative;left:auto;right:auto;top:auto;bottom:auto;display:inline-flex;min-height:50px;margin:0;padding:12px 18px;border:1px solid #d6bd9d;border-radius:2px;background:transparent;box-shadow:none;color:#f3e7db;font:750 11px/1.2 var(--body);letter-spacing:.13em;text-transform:none}
 @media(hover:hover) and (pointer:fine){.work.work-folio .workroom-view-all:hover{background:#bc9372;border-color:#bc9372;color:#1c1612;box-shadow:none}}
 @media(max-width:700px){.work.work-folio .workroom-view-all{width:100%;justify-content:space-between}}
-
-/* No headline above the restored photography selector. */
-.work.work-folio .workroom-studio{margin-top:clamp(20px,3vw,40px)}

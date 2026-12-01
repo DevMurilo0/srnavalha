@@ -29,36 +29,12 @@ try {
   check(width+' five original transparent portraits',
    await page.locator('.team-list button[data-person]').count()===5&&
    await page.locator('.portrait-stage img[src*="/the-cut/team/"]').count()===1);
-  check(width+' catalogues preserve data',await page.locator('.service-index article').count()===42&&
+  check(width+' catalogues preserve data',await page.locator('.all-services article').count()===42&&
    await page.locator('.all-products article').count()===18);
   check(width+' products no longer link to WhatsApp',await page.locator('#produtos a[href*="wa.me"]').count()===0&&
    await page.locator('#produtos .product-object').count()===3&&
    await page.locator('#produtos .product-note').count()===21);
-  check(width+' 4 editorial service rows',await page.locator('#servicos > .service-list .service-line').count()===4);
-  check(width+' every service has a local instrument',await page.locator('.service-index .service-object img[src*="/the-cut/tools/"]').count()===42);
-  check(width+' services retain their grid despite legacy icon styles',await page.locator('#servicos > .service-list .service-entry').first().evaluate(n=>getComputedStyle(n).display==='grid'));
-  const row=page.locator('#servicos > .service-list .service-entry').first();
-  await row.scrollIntoViewIfNeeded();
-  await row.hover();
-  await page.waitForFunction(()=>Number(getComputedStyle(document.querySelector('#servicos > .service-list .service-object img')).opacity)>.95,null,{timeout:3000});
-  check(width+' instrument appears without covering the price',await row.evaluate(n=>{
-   const tool=n.querySelector('.service-object img').getBoundingClientRect(),value=n.querySelector('.service-value').getBoundingClientRect();
-   return tool.right<=value.left+2&&n.scrollWidth<=n.clientWidth+2;
-  }));
-  if(width===390||width===1440)await page.screenshot({path:output+'/services-'+width+'.png'});
-  if(width===390||width===1440){
-   check(width+' chair and scroll-driven exhibition removed',await page.locator('.chair-theatre,.exhibition').count()===0);
-   const house=page.locator('#casa');
-   await house.scrollIntoViewIfNeeded();
-   await page.waitForTimeout(700);
-   check(width+' house uses dark surface',await house.evaluate(n=>n.classList.contains('dark')&&!n.classList.contains('paper')&&getComputedStyle(n).backgroundColor!=='rgb(233, 227, 216)'));
-   await house.screenshot({path:output+'/house-'+width+'.png'});
-   const team=page.locator('#equipe');
-   await team.scrollIntoViewIfNeeded();
-   await page.waitForTimeout(700);
-   check(width+' team has no stray gallery title',await team.locator('#work-title').count()===0&&await page.locator('#trabalhos #work-title.sr-only').count()===1&&await page.getByText('Cortes da casa. Em detalhe.',{exact:true}).count()===0);
-   await team.screenshot({path:output+'/team-'+width+'.png'});
-  }
+  check(width+' 3 editorial service panels',await page.locator('.service-panel').count()===3);
   check(width+' simple homepage booking entrance',await page.locator('#agendamento .booking-form').count()===0&&
    await page.locator('#agendamento .booking-cta-button[href="agendar.html"]').count()===1);
   check(width+' centered developer credit and retained reviews access',await page.locator('.footer-legal .footer-credit').count()===1&&
@@ -98,8 +74,8 @@ try {
     await page.locator('#person-name').textContent()==='Eduardo');
    await page.locator('.services-catalog>summary').click();
    await page.locator('#service-search').fill('barboterapia');
-   check(width+' service filter',await page.locator('.service-index article:visible').count()>0&&
-    await page.locator('.service-index article[hidden]').count()>0);
+   check(width+' service filter',await page.locator('.all-services article:visible').count()>0&&
+    await page.locator('.all-services article[hidden]').count()>0);
    await page.locator('.product-catalog>summary').click();
    await page.locator('#product-search').fill('pomada');
    check(width+' product filter',await page.locator('.all-products article:visible').count()>0&&

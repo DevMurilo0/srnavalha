@@ -335,7 +335,7 @@ function refreshSlots() {
     $('#bk-step-error').textContent = 'O horário de teste anterior não está mais disponível. Escolha outro horário aqui.';
   }
   $('#bk-slot-state').textContent = state.slots.length
-    ? state.slots.length + (sharedMode?' horário(s) nesta data.':' horário(s) ilustrativo(s) nesta data, não são vagas reais.')
+    ? state.slots.length + (sharedMode?' horário(s) nesta data.':' horário(s) ilustrativo(s) nesta data — não são vagas reais.')
     : 'Nenhum horário disponível. Experimente outro dia ou profissional.';
   const token=++slotCheckToken;
   if(sharedMode){
