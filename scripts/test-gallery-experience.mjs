@@ -1,4 +1,4 @@
-/* The redesigned Sr. Navalha portfolio: live inline selector + native full-screen gallery. */
+/* The redesigned Sr. Navalha portfolio: scroll-linked exhibition + native full-screen gallery. */
 import {createRequire} from 'node:module';
 import {mkdirSync,writeFileSync} from 'node:fs';
 const require=createRequire(process.env.PLAYWRIGHT_PACKAGE||new URL('../package.json',import.meta.url));
@@ -15,26 +15,37 @@ async function run(width,reducedMotion='no-preference'){
  page.on('pageerror',error=>errors.push(error.message));
  try{
   await page.goto(site+'/#trabalhos',{waitUntil:'domcontentloaded'});
-  await page.locator('.workroom-studio').scrollIntoViewIfNeeded();
-  check(width+' completely new contact-sheet experience',await page.locator('.workroom-feature__stage').count()===1&&await page.locator('.folio-grid,.folio-card').count()===0);
-  check(width+' all six choices visible',await page.locator('.workroom-choice:visible').count()===6);
-  check(width+' single selected initial photograph',await page.locator('.workroom-choice[aria-pressed="true"]').count()===1&&await page.locator('[data-work-title]').textContent()==='Corte e barba');
-  const geometry=await page.evaluate(()=>{
-   const rows=[...document.querySelectorAll('.workroom-choice')].map(n=>n.getBoundingClientRect());
-   const stage=document.querySelector('.workroom-feature__stage');
-   return {rows:rows.map(r=>({left:r.left,top:r.top,right:r.right,bottom:r.bottom})),stage:{width:stage.clientWidth,height:stage.clientHeight},overflow:document.documentElement.scrollWidth-innerWidth,
-    allPhotosHaveSources:[...document.querySelectorAll('.workroom-choice img')].every(i=>i.getAttribute('src')?.endsWith('-320.webp'))};
+  const section=page.locator('#trabalhos.exhibition');
+  const cards=section.locator('.exhibition-track li');
+  check(width+' horizontal exhibition contains all six original works',await cards.count()===6&&await section.locator('.exhibition-track img[src*="/the-cut/work/"]').count()===6);
+  const seek=async fraction=>{
+   await page.evaluate(f=>{
+    const s=document.querySelector('#trabalhos'),stage=s.querySelector('.exhibition-stage'),track=s.querySelector('.exhibition-track'),view=s.querySelector('.exhibition-window');
+    const distance=Math.max(0,track.scrollWidth-view.clientWidth);
+    window.scrollTo({top:scrollY+s.getBoundingClientRect().top+(s.classList.contains('is-pinned')?distance*f:0),behavior:'instant'});
+    if(!s.classList.contains('is-pinned'))view.scrollLeft=distance*f;
+   },fraction);
+   await page.waitForTimeout(180);
+  };
+  const state=()=>section.evaluate(s=>{
+   const stage=s.querySelector('.exhibition-stage'),view=s.querySelector('.exhibition-window'),track=s.querySelector('.exhibition-track');
+   return {pinned:s.classList.contains('is-pinned'),top:stage.getBoundingClientRect().top,offset:view.getBoundingClientRect().left-track.getBoundingClientRect().left+view.clientLeft,
+    distance:track.scrollWidth-view.clientWidth,overflow:document.documentElement.scrollWidth-innerWidth};
   });
-  const cardsDoNotOverlap=geometry.rows.every((a,i)=>geometry.rows.slice(i+1).every(b=>a.right<=b.left+1||b.right<=a.left+1||a.bottom<=b.top+1||b.bottom<=a.top+1));
-  check(width+' never overlapped / no crop / no horizontal overflow',cardsDoNotOverlap&&geometry.overflow<=2&&geometry.allPhotosHaveSources&&geometry.stage.width>230,geometry);
-  check(width+' main photo has contain (never cropped)',await page.locator('.workroom-feature__photo.is-active').evaluate(n=>getComputedStyle(n).objectFit==='contain'));
-  await page.screenshot({path:`${dir}/portfolio-${width}-${reducedMotion}-initial.png`});
-  await page.locator('.workroom-choice').nth(5).click();
-  await page.waitForFunction(()=>document.querySelector('.workroom-feature__photo.is-active')?.getAttribute('src')?.endsWith('servico-platinado-960.webp'),null,{timeout:5000});
-  check(width+' selecting 06 updates large image and heading',await page.locator('[data-work-title]').textContent()==='Platinado'&&await page.locator('.workroom-choice[aria-pressed="true"]').count()===1&&await page.locator('.workroom-feature__number').innerText()==='06 / 06');
-  check(width+' enlarge control follows current photograph',await page.locator('.workroom-feature__zoom').getAttribute('data-open-gallery')==='5');
-  await page.screenshot({path:`${dir}/portfolio-${width}-${reducedMotion}-selected.png`});
-  await page.locator('.workroom-feature__zoom').click();
+  await seek(0);const first=await state();
+  await page.screenshot({path:dir+'/portfolio-'+width+'-'+reducedMotion+'-initial.png'});
+  await seek(.5);const middle=await state();
+  await page.screenshot({path:dir+'/portfolio-'+width+'-'+reducedMotion+'-middle.png'});
+  await seek(1);const last=await state();
+  check(width+' gallery progresses across all photographs',first.distance>0&&Math.abs(first.offset)<4&&middle.offset>0&&Math.abs(last.offset-last.distance)<8,last);
+  check(width+' only vertical page scroll drives pinned gallery',reducedMotion==='reduce'?!middle.pinned:middle.pinned&&Math.abs(middle.top)<4,middle);
+  check(width+' no page horizontal overflow',last.overflow<=2,last);
+  await page.screenshot({path:dir+'/portfolio-'+width+'-'+reducedMotion+'-last.png'});
+  await seek(.25);const reversed=await state();
+  check(width+' reverse scroll works',reversed.offset<middle.offset,reversed);
+  await seek(1);
+  await cards.nth(5).locator('a').click();
+  await page.waitForFunction(()=>document.querySelector('.gallery-controls [role="status"]')?.textContent.trim()==='06 / 06',null,{timeout:5000});
   check(width+' full-screen gallery opens at selected image',await page.locator('.gallery-dialog').evaluate(n=>n.open)&&await page.locator('.gallery-controls [role="status"]').innerText()==='06 / 06');
   check(width+' authentic barbershop logo + highlighted photo title',await page.locator('.gallery-room__seal img[src$="gallery-logo-vector.svg"]').count()===1&&await page.locator('.gallery-room__feature-title').textContent()==='Platinado');
   check(width+' official logo has no square frame',await page.locator('.gallery-room__seal').evaluate(node=>{
@@ -69,7 +80,7 @@ async function run(width,reducedMotion='no-preference'){
   check(width+' gallery WCAG A/AA',audit.violations.length===0,audit.violations.map(x=>({id:x.id,target:x.nodes.map(n=>n.target)})));
   await page.locator('.gallery-room__close').click();
   await page.waitForFunction(()=>!document.querySelector('.gallery-dialog').open,null,{timeout:3000});
-  check(width+' closes cleanly and restores focus',await page.locator('.workroom-feature__zoom:focus').count()===1);
+  check(width+' closes cleanly and restores focus',await page.locator('.exhibition-track a[data-open-gallery="5"]:focus').count()===1);
   check(width+' no uncaught JavaScript errors',errors.length===0,errors);
  }catch(e){check(width+' browser test completed',false,String(e.stack||e))}
  finally{await context.close()}
