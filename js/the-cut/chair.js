@@ -11,11 +11,12 @@ export async function mountChair(holder) {
  renderer.shadowMap.enabled = true;
  renderer.shadowMap.type = PCFShadowMap;
  renderer.toneMapping = ACESFilmicToneMapping;
+ renderer.toneMappingExposure = 1.05;
  function draw() {
   if (!active || disposed) return;
   const {clientWidth:w, clientHeight:h} = holder;
   if (!w || !h) return;
-  renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+  renderer.setPixelRatio(Math.min(devicePixelRatio,1.35));
   renderer.setSize(w,h,false);
   camera.aspect = w/h;
   camera.position.set(1.52,1.6,3.25).sub(new Vector3(0,1,0)).normalize().multiplyScalar(Math.max(5.45,3.8/camera.aspect)).add(new Vector3(0,1,0));
@@ -55,13 +56,13 @@ export async function mountChair(holder) {
   const generator=new PMREMGenerator(renderer);
   environment=generator.fromScene(studio,.03);
   scene.environment=environment.texture;
-  scene.environmentIntensity=1.25;
+  scene.environmentIntensity=.85;
   generator.dispose();studio.dispose();
-  const spot=new SpotLight(0xffeed9,105,16,Math.PI/5,.55);
-  spot.position.set(-.4,6,.55);spot.castShadow=true;
+  const spot=new SpotLight(0xf2f5ff,115,16,Math.PI/6,.65);
+  spot.position.set(0,5.5,.5);spot.target.position.set(0,.6,0);spot.castShadow=true;
   spot.shadow.mapSize.set(1024,1024);spot.shadow.bias=-.0004;
-  scene.add(spot);
-  floor=new Mesh(new PlaneGeometry(24,24),new ShadowMaterial({opacity:.34}));
+  scene.add(spot,spot.target);
+  floor=new Mesh(new PlaneGeometry(24,24),new ShadowMaterial({opacity:.19}));
   floor.rotation.x=-Math.PI/2;floor.position.y=-.005;floor.receiveShadow=true;scene.add(floor);
   holder.append(canvas);active=true;draw();poster.style.opacity='0';
   canvas.addEventListener('webglcontextlost',dispose,{once:true});
