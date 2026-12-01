@@ -26,7 +26,29 @@ const serviceTools={
  'barba-premium':'oleo','corte-infantil':'pente','corte-atipico':'tesoura',
  'corte-exclusivo':'pomada','primeiro-corte':'tesoura','cristalisacao':'pomada',
  'alisamento':'secador','hidratacao':'pulverizador','lavagem-capilar':'toalha',
- 'limpeza-de-pele':'toalha','selagem-g':'secador','selagem-m':'secador','selagem-p':'secador','selagem-gg':'secador'
+ 'limpeza-de-pele':'toalha','selagem-g':'secador','selagem-m':'secador','selagem-p':'secador','selagem-gg':'secador',
+ 'adicional-barba':'navalha',
+ 'assinatura-barba':'navalha',
+ 'assinatura-corte':'tesoura',
+ 'assinatura-corte-barba':'maquina',
+ 'barba-pigmentada':'pincel',
+ 'camuflagem-barba':'pincel',
+ 'camuflagem-capilar':'pente',
+ 'depilacao-naris':'toalha',
+ 'depilacao-orelha':'toalha',
+ 'luzes':'pincel',
+ 'mascara-black':'pincel',
+ 'massagem-desportiva':'toalha',
+ 'massagem-relaxante':'toalha',
+ 'pigmentacao-capilar':'pincel',
+ 'platinado':'pincel',
+ 'remocao-de-cravos':'toalha',
+ 'selgem-m':'secador',
+ 'sobrancelha':'navalha',
+ 'sobrancelha-cera':'toalha',
+ 'sobrancelha-lavagem':'pente',
+ 'sobranselha-hidratacao':'pulverizador',
+ 'ventosaterapia-1hr':'toalha'
 };
 function serviceRow(service,index){
  const {id,name,duration,price,category,description,fromPrice}=service;
