@@ -54,6 +54,7 @@ try {
    await page.locator('#agendamento .booking-cta-button[href="agendar.html"]').count()===1);
   check(width+' centered developer credit and retained reviews access',await page.locator('.footer-legal .footer-credit').count()===1&&
    await page.locator('.footer nav [data-open-reviews]').count()===1);
+  check(width+' no standalone decorative separator strokes',await page.locator('.workroom-topline i,.cut-intro__divider,.cut-intro__note-rule,.copper-rule').count()===0&&await page.locator('#casa').evaluate(n=>getComputedStyle(n,'::after').content==='none'));
   check(width+' no decorative heading dash',await page.locator('.eyebrow').first().evaluate(node=>
    getComputedStyle(node,'::before').content==='none'));
   check(width+' content inside viewport',await page.evaluate(()=>{

@@ -167,10 +167,7 @@
    linear-gradient(155deg,#241b16,#18130f 74%)!important;
 }
 .gallery-room__feature{position:relative;padding-bottom:16px}
-.gallery-room__feature::after{
- content:"";position:absolute;left:0;bottom:0;width:92px;height:2px;
- background:linear-gradient(90deg,#d7b58a,transparent);
-}
+
 .gallery-room__photo{border-color:#b89b6c3b}
 .gallery-room__photo::before{
  content:"";position:absolute;inset:0;pointer-events:none;z-index:3;
@@ -262,3 +259,5 @@
 @media(prefers-reduced-motion:reduce){
  .gallery-room__atelier-photograph img{transition:none!important}
 }
+
+.gallery-room__feature::after{content:none;display:none}

@@ -242,3 +242,8 @@ body{overflow-x:clip}
  .work-print figcaption span{font-size:10px;max-width:none}
  .work-print.is-active,.work-print:hover,.work-print:focus-within,.print-0.is-active,.print-1.is-active,.print-2.is-active,.print-0:hover,.print-1:hover,.print-2:hover,.print-0:focus-within,.print-1:focus-within,.print-2:focus-within{transform:translate3d(0,-6px,0)!important}
 }
+
+/* Remove short horizontal decorative marks, while retaining structural borders. */
+.eyebrow::before,.hero-description::before,.footer-signature p::before,.booking-steps li+li::before{content:none;display:none}
+.copper-rule,.workroom-topline i,.cut-intro__divider,.cut-intro__note-rule{display:none!important}
+.booking-steps{gap:clamp(12px,3vw,48px)}

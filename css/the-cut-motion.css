@@ -35,7 +35,7 @@
 }
 .cut-intro__masthead{top:clamp(22px,4vh,52px);padding-bottom:20px;border-bottom:1px solid #ae9f8e80}
 .cut-intro__masthead>span:first-child{display:inline-flex;align-items:center;gap:13px}
-.cut-intro__divider{display:block;width:17px;height:1px;background:#a3654b}
+
 .cut-intro__colophon{bottom:clamp(22px,4vh,50px);padding-top:20px;border-top:1px solid #ae9f8e80;color:#74695e}
 .cut-intro__note{
  position:absolute;top:68%;left:50%;z-index:1;
@@ -43,7 +43,7 @@
  transform:translate3d(-50%,0,0);font:550 clamp(11px,.95vw,14px)/1.4 var(--body);
  color:#6f6051;letter-spacing:.015em;
 }
-.cut-intro__note-rule{display:block;height:1px;width:25px;background:#9a765f}
+
 
 .cut-intro__identity{
  position:absolute;left:50%;top:34%;z-index:1;
@@ -109,7 +109,7 @@
  .cut-intro__masthead{padding-bottom:12px}
  .cut-intro__colophon{padding-top:12px}
  .cut-intro__masthead>span:first-child{gap:7px}
- .cut-intro__divider{width:8px}
+ 
 }
 @media(max-height:560px){
  .cut-intro__identity{top:29%}
@@ -233,8 +233,8 @@ a:has(>.ui-icon),button:has(>.ui-icon){display:inline-flex;align-items:center;ju
 /* An independent, layered parallax material detail. Background photographs are
    shifted on the compositor only; body text stays anchored and readable. */
 .hero-background .depth-plane,.house-photos .depth-plane,.instrument-photo .depth-plane,.facade .depth-plane{backface-visibility:hidden}
-.house:after{content:"";position:absolute;inset:auto 7% 4% auto;width:min(15vw,165px);height:1px;background:linear-gradient(90deg,transparent,#a3654b,#14141220);transform:translate3d(0,var(--house-parallax,0px),0);pointer-events:none;opacity:.8}
-@media(prefers-reduced-motion:reduce){.house:after{transform:none}}
+
+@media(prefers-reduced-motion:reduce){}
 
 /* Product display is editorial, not a WhatsApp checkout or outbound CTA. */
 .products .product-note{display:block;color:#665c50;line-height:1.5}
@@ -248,3 +248,6 @@ a:has(>.ui-icon),button:has(>.ui-icon){display:inline-flex;align-items:center;ju
 @media(max-width:700px){
  .work .gallery-all{left:var(--gutter);right:auto;z-index:12}
 }
+
+/* No isolated decorative strokes in the introductory composition. */
+.house::after{content:none;display:none}
