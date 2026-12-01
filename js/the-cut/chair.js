@@ -1,17 +1,17 @@
-import {Scene,Group,Mesh,WebGLRenderer,PerspectiveCamera,SpotLight,PlaneGeometry,ShadowMaterial,Box3,Vector3,PCFShadowMap,ACESFilmicToneMapping,PMREMGenerator,GLTFLoader,RoomEnvironment} from '../../assets/vendor/three/studio.js';
+import {Scene,Group,Mesh,WebGLRenderer,PerspectiveCamera,SpotLight,DirectionalLight,PlaneGeometry,ShadowMaterial,Box3,Vector3,PCFShadowMap,ACESFilmicToneMapping,PMREMGenerator,GLTFLoader,RoomEnvironment} from '../../assets/vendor/three/studio.js';
 
 export async function mountChair(holder) {
  const renderer = new WebGLRenderer({antialias:true, alpha:true, powerPreference:'low-power'});
  let environment, model, floor, active = false, disposed = false;
  const scene = new Scene();
- const camera = new PerspectiveCamera(30,1,.05,30);
+ const camera = new PerspectiveCamera(29,1,.05,30);
  const poster = holder.querySelector('img');
  const canvas = renderer.domElement;
  canvas.setAttribute('aria-hidden','true');
  renderer.shadowMap.enabled = true;
  renderer.shadowMap.type = PCFShadowMap;
  renderer.toneMapping = ACESFilmicToneMapping;
- renderer.toneMappingExposure = 1.05;
+ renderer.toneMappingExposure = 1.12;
  function draw() {
   if (!active || disposed) return;
   const {clientWidth:w, clientHeight:h} = holder;
@@ -19,8 +19,10 @@ export async function mountChair(holder) {
   renderer.setPixelRatio(Math.min(devicePixelRatio,1.35));
   renderer.setSize(w,h,false);
   camera.aspect = w/h;
-  camera.position.set(1.52,1.6,3.25).sub(new Vector3(0,1,0)).normalize().multiplyScalar(Math.max(5.45,3.8/camera.aspect)).add(new Vector3(0,1,0));
-  camera.lookAt(0,1,0);
+  const target = new Vector3(0,1.03,0);
+  const distance = Math.max(4.85,4.15/camera.aspect);
+  camera.position.set(.26,.11,1).normalize().multiplyScalar(distance).add(target);
+  camera.lookAt(target);
   camera.updateProjectionMatrix();
   renderer.render(scene,camera);
  }
@@ -51,18 +53,35 @@ export async function mountChair(holder) {
   model.scale.multiplyScalar(scale);
   model.position.set(-center.x*scale,-bounds.min.y*scale,-center.z*scale);
   const pedestal=new Group();pedestal.add(model);scene.add(pedestal);
-  model.traverse(node=>{if (node.isMesh) {node.castShadow=true;node.receiveShadow=true}});
+  model.traverse(node=>{
+   if (!node.isMesh) return;
+   node.castShadow=true;node.receiveShadow=true;
+   for (const material of [].concat(node.material||[])) {
+    if (!material.isMeshStandardMaterial) continue;
+    const name=material.name||'';
+    if (/metal|chrome|steel|chrom/i.test(name)) {
+     material.metalness=Math.max(material.metalness,.86);
+     material.roughness=Math.min(material.roughness,.27);
+     material.envMapIntensity=1.35;
+    } else if (/leather|couro|fabric|upholster/i.test(name)) {
+     material.roughness=Math.max(.43,Math.min(.64,material.roughness));
+     material.envMapIntensity=.85;
+    }
+   }
+  });
   const studio=new RoomEnvironment();
   const generator=new PMREMGenerator(renderer);
   environment=generator.fromScene(studio,.03);
   scene.environment=environment.texture;
-  scene.environmentIntensity=.85;
+  scene.environmentIntensity=1.05;
   generator.dispose();studio.dispose();
-  const spot=new SpotLight(0xf2f5ff,115,16,Math.PI/6,.65);
-  spot.position.set(0,5.5,.5);spot.target.position.set(0,.6,0);spot.castShadow=true;
-  spot.shadow.mapSize.set(1024,1024);spot.shadow.bias=-.0004;
+  const spot=new SpotLight(0xe8f3ff,125,16,Math.PI/5.7,.82);
+  spot.position.set(0,5.5,1.05);spot.target.position.set(0,.65,0);spot.castShadow=true;
+  spot.shadow.mapSize.set(1024,1024);spot.shadow.bias=-.00025;spot.shadow.normalBias=.015;
   scene.add(spot,spot.target);
-  floor=new Mesh(new PlaneGeometry(24,24),new ShadowMaterial({opacity:.19}));
+  const fill=new DirectionalLight(0xaecce5,.45);fill.position.set(-3,1.8,4);scene.add(fill);
+  const rim=new DirectionalLight(0xe0efff,.75);rim.position.set(2,2.6,-3);scene.add(rim);
+  floor=new Mesh(new PlaneGeometry(24,24),new ShadowMaterial({opacity:.24}));
   floor.rotation.x=-Math.PI/2;floor.position.y=-.005;floor.receiveShadow=true;scene.add(floor);
   holder.append(canvas);active=true;draw();poster.style.opacity='0';
   canvas.addEventListener('webglcontextlost',dispose,{once:true});
