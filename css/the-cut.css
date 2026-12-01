@@ -242,3 +242,10 @@ body{overflow-x:clip}
  .work-print figcaption span{font-size:10px;max-width:none}
  .work-print.is-active,.work-print:hover,.work-print:focus-within,.print-0.is-active,.print-1.is-active,.print-2.is-active,.print-0:hover,.print-1:hover,.print-2:hover,.print-0:focus-within,.print-1:focus-within,.print-2:focus-within{transform:translate3d(0,-6px,0)!important}
 }
+
+/* The house uses the existing dark material; keep the team and products unchanged. */
+#casa.house.dark {color:var(--ivory);}
+#casa.house.dark h2 em {color:#cda98b;}
+#casa.house.dark .house-copy>p:not(.eyebrow) {color:#d9d2c7;}
+#casa.house.dark .house-main {background:#4e443b;}
+#casa.house.dark .house-detail {border-color:#a99a88;box-shadow:0 12px 24px -8px #000b;}
