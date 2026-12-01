@@ -29,12 +29,12 @@ try {
   check(width+' five original transparent portraits',
    await page.locator('.team-list button[data-person]').count()===5&&
    await page.locator('.portrait-stage img[src*="/the-cut/team/"]').count()===1);
-  check(width+' catalogues preserve data',await page.locator('.all-services article').count()===42&&
+  check(width+' catalogues preserve data',await page.locator('.service-index article').count()===42&&
    await page.locator('.all-products article').count()===18);
   check(width+' products no longer link to WhatsApp',await page.locator('#produtos a[href*="wa.me"]').count()===0&&
    await page.locator('#produtos .product-object').count()===3&&
    await page.locator('#produtos .product-note').count()===21);
-  check(width+' 3 editorial service panels',await page.locator('.service-panel').count()===3);
+  check(width+' 4 editorial service rows',await page.locator('#servicos > .service-list .service-line').count()===4);
   check(width+' simple homepage booking entrance',await page.locator('#agendamento .booking-form').count()===0&&
    await page.locator('#agendamento .booking-cta-button[href="agendar.html"]').count()===1);
   check(width+' centered developer credit and retained reviews access',await page.locator('.footer-legal .footer-credit').count()===1&&
@@ -55,7 +55,7 @@ try {
     await page.waitForTimeout(160);
    }
    const photoAudit=await page.evaluate(async()=>{
-    const watched=[...document.querySelectorAll('.workroom-feature__photo.is-active,.workroom-choice img,.product-object img,.product-selection img,.facade img')];
+    const watched=[...document.querySelectorAll('.exhibition-track img,.product-object img,.product-selection img,.facade img')];
     await Promise.all(watched.map(img=>{
      if(img.complete)return Promise.resolve();
      return new Promise(resolve=>{img.addEventListener('load',resolve,{once:true});img.addEventListener('error',resolve,{once:true});setTimeout(resolve,3500)});
@@ -74,12 +74,13 @@ try {
     await page.locator('#person-name').textContent()==='Eduardo');
    await page.locator('.services-catalog>summary').click();
    await page.locator('#service-search').fill('barboterapia');
-   check(width+' service filter',await page.locator('.all-services article:visible').count()>0&&
-    await page.locator('.all-services article[hidden]').count()>0);
+   check(width+' service filter',await page.locator('.service-index article:visible').count()>0&&
+    await page.locator('.service-index article[hidden]').count()>0);
    await page.locator('.product-catalog>summary').click();
    await page.locator('#product-search').fill('pomada');
    check(width+' product filter',await page.locator('.all-products article:visible').count()>0&&
     await page.locator('.all-products article[hidden]').count()>0);
+   await page.evaluate(()=>{const s=document.querySelector('#trabalhos');window.scrollTo(0,window.scrollY+s.getBoundingClientRect().top)});
    await page.locator('[data-open-gallery="0"]').first().click();
    check(width+' gallery modal opens',await page.locator('.gallery-dialog').evaluate(d=>d.open));
    await page.locator('[data-gallery-next]').click();
