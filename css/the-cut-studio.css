@@ -1,27 +1,49 @@
 .chair-theatre {
  position:relative;isolation:isolate;overflow:hidden;
- height:clamp(540px,90svh,960px);background:#090a0b;color:#e9e3d8
+ height:clamp(540px,90svh,960px);background:#080b0e;color:#e9e3d8;
 }
-.chair-light {position:absolute;inset:0;background:
- radial-gradient(ellipse 31% 7% at 50% 82%,#b6b7b335,transparent 92%),
- radial-gradient(ellipse 55% 23% at 50% 85%,#5c626327,transparent)}
-.chair-light::before {content:"";position:absolute;inset:-24% -15% 15%;background:conic-gradient(from 157deg at 50% 0,transparent,#dfe3e510 4deg,#dce3e621 16deg,#e7e8ea28 23deg,#dce3e621 30deg,#dfe3e510 42deg,transparent 46deg);mask-image:linear-gradient(#000 0%,#000b 70%,transparent)}
-.chair-theatre h2 {font:400 clamp(100px,18vw,330px)/.9 var(--body);letter-spacing:-.095em}
+.chair-light {
+ position:absolute;inset:0;pointer-events:none;
+ background:
+ radial-gradient(ellipse 21% 7% at 50% 84%,#b9d1e33f,transparent 96%),
+ radial-gradient(ellipse 42% 19% at 50% 84%,#54789130,transparent 90%),
+ radial-gradient(ellipse 70% 100% at 50% 30%,#17212c44,transparent 80%);
+}
+.chair-light::before {
+ content:"";position:absolute;inset:-3% -2% 8%;
+ background:linear-gradient(180deg,#d9e9fc48,#b9d8ef29 45%,#92b8d915 77%,transparent 100%);
+ clip-path:polygon(47% 0,53% 0,75% 96%,25% 96%);
+ filter:blur(7px);
+ mask-image:linear-gradient(#000 0%,#000d 58%,#0006 87%,transparent);
+}
+.chair-light::after {
+ content:"";position:absolute;left:50%;top:0;width:clamp(42px,6vw,100px);height:4px;
+ transform:translateX(-50%);border-radius:50%;background:#c5d9e3;
+ box-shadow:0 0 16px 4px #bfd9ef75,0 0 40px 12px #6da3c24a;
+}
+.chair-theatre h2 {
+ position:relative;z-index:0;height:100%;
+ font:400 clamp(84px,15vw,274px)/.94 var(--body);letter-spacing:-.085em;
+}
 .chair-theatre h2 span,.chair-theatre h2 em {position:absolute}
-.chair-theatre h2 span {top:13%;left:7%;color:#c1c0b9}
-.chair-theatre h2 em {right:7%;bottom:6%;color:#a6a49d;font:italic 400 .76em/1 var(--serif);letter-spacing:-.075em}
-.chair-subject {position:absolute;left:50%;top:8%;width:min(65%,69svh,730px);height:80%;transform:translateX(-50%);}
-.chair-subject img,.chair-subject canvas {position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.chair-theatre h2 span {top:17%;left:6%;color:#8494a1;}
+.chair-theatre h2 em {
+ right:5%;bottom:6%;color:#8494a1;
+ font:italic 400 .75em/1 var(--serif);letter-spacing:-.07em;
+}
+.chair-subject {
+ position:absolute;z-index:1;left:50%;top:50%;transform:translate(-50%,-50%);
+ width:min(78%,73svh,780px);height:auto;aspect-ratio:680/760;
+}
+.chair-subject img,.chair-subject canvas {
+ position:absolute;inset:0;width:100%;height:100%;object-fit:contain;
+}
 .chair-subject canvas {pointer-events:none}
-@media(max-width:700px){.chair-theatre{height:clamp(470px,76svh,740px)}.chair-theatre h2{font-size:24vw}.chair-theatre h2 span{left:5%;top:9%}.chair-theatre h2 em{right:6%;bottom:7%;font-size:.85em}.chair-subject{width:96%;height:70%;top:14%}}
-.chair-subject {inset:49% auto auto 50%;transform:translate(-50%,-50%);height:auto;width:min(78%,63svh,675px);aspect-ratio:680/760}
-.chair-theatre h2 em {bottom:4%;right:5%;z-index:2;font-size:.68em}
-@media(max-width:700px){.chair-subject{width:min(95%,54svh)}.chair-theatre h2 em{font-size:.85em;bottom:6%}}
-
-/* The spotlight is centered over the chair, not over the typography. */
-.chair-theatre .chair-light::before {inset:0; background:linear-gradient(180deg,#e0e5e73b 0%,#cbd4dc22 54%,#bfcbd20a 88%,transparent 100%);clip-path:polygon(46% 0,54% 0,76% 88%,24% 88%);mask-image:linear-gradient(#000 0%,#000c 65%,transparent 100%)}
-.chair-theatre .chair-light {background:radial-gradient(ellipse 29% 7% at 50% 83%,#c8d2da35,transparent 96%),radial-gradient(ellipse 44% 26% at 50% 80%,#687b8b23,transparent 85%)}
-.chair-theatre h2 span {left:6%;top:12%;color:#b7bcc0}
-.chair-theatre h2 em {z-index:0;right:5%;bottom:5%;color:#9ca3a8}
-.chair-theatre .chair-subject {z-index:1;inset:49% auto auto 50%;width:min(72%,69svh,720px)}
-@media(max-width:700px){.chair-theatre h2 span{left:5%;top:9%}.chair-theatre h2 em{right:5%;bottom:6%}.chair-theatre .chair-subject{width:min(94%,58svh)}}
+@media(max-width:700px){
+ .chair-theatre{height:clamp(470px,76svh,740px)}
+ .chair-theatre h2{font-size:21vw}
+ .chair-theatre h2 span{left:5%;top:10%}
+ .chair-theatre h2 em{right:5%;bottom:7%;font-size:.88em}
+ .chair-subject{width:min(94%,60svh);top:50%}
+ .chair-light::before{clip-path:polygon(44% 0,56% 0,95% 96%,5% 96%)}
+}
