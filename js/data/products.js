@@ -9,7 +9,8 @@ export default [
   },
   {
     "id": "leave-in",
-    "name": "Leave-in",
+    "name": "Finalizador sem enxágue",
+    "sourceName": "LEAVE-IN",
     "price": "R$ 50,00",
     "category": "Finalização",
     "image": "assets/images/v8/leave-in-640.webp",

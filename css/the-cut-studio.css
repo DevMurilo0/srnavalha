@@ -1,0 +1,19 @@
+.chair-theatre {
+ position:relative;isolation:isolate;overflow:hidden;
+ height:clamp(540px,90svh,960px);background:#090a0b;color:#e9e3d8
+}
+.chair-light {position:absolute;inset:0;background:
+ radial-gradient(ellipse 31% 7% at 50% 82%,#b6b7b335,transparent 92%),
+ radial-gradient(ellipse 55% 23% at 50% 85%,#5c626327,transparent)}
+.chair-light::before {content:"";position:absolute;inset:-24% -15% 15%;background:conic-gradient(from 157deg at 50% 0,transparent,#dfe3e510 4deg,#dce3e621 16deg,#e7e8ea28 23deg,#dce3e621 30deg,#dfe3e510 42deg,transparent 46deg);mask-image:linear-gradient(#000 0%,#000b 70%,transparent)}
+.chair-theatre h2 {font:400 clamp(100px,18vw,330px)/.9 var(--body);letter-spacing:-.095em}
+.chair-theatre h2 span,.chair-theatre h2 em {position:absolute}
+.chair-theatre h2 span {top:13%;left:7%;color:#c1c0b9}
+.chair-theatre h2 em {right:7%;bottom:6%;color:#a6a49d;font:italic 400 .76em/1 var(--serif);letter-spacing:-.075em}
+.chair-subject {position:absolute;left:50%;top:8%;width:min(65%,69svh,730px);height:80%;transform:translateX(-50%);}
+.chair-subject img,.chair-subject canvas {position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.chair-subject canvas {pointer-events:none}
+@media(max-width:700px){.chair-theatre{height:clamp(470px,76svh,740px)}.chair-theatre h2{font-size:24vw}.chair-theatre h2 span{left:5%;top:9%}.chair-theatre h2 em{right:6%;bottom:7%;font-size:.85em}.chair-subject{width:96%;height:70%;top:14%}}
+.chair-subject {inset:49% auto auto 50%;transform:translate(-50%,-50%);height:auto;width:min(78%,63svh,675px);aspect-ratio:680/760}
+.chair-theatre h2 em {bottom:4%;right:5%;z-index:2;font-size:.68em}
+@media(max-width:700px){.chair-subject{width:min(95%,54svh)}.chair-theatre h2 em{font-size:.85em;bottom:6%}}

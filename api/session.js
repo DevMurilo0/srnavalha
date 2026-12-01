@@ -8,7 +8,7 @@ export default async function handler(req,res){
  try{
   const v=await payload(req);
   const valid=safeEqual(String(v.email||'').trim().toLowerCase(),process.env.BOOKING_ADMIN_EMAIL.toLowerCase())&&safeEqual(v.password||'',process.env.BOOKING_ADMIN_PASSWORD);
-  if(!valid)return response(res,401,{error:'E-mail ou senha incorretos'});
+  if(!valid)return response(res,401,{error:'Email ou senha incorretos'});
   response(res,200,{ok:true},{'Set-Cookie':sessionCookie()});
  }catch{return response(res,400,{error:'Dados inválidos'})}
 }

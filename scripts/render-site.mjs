@@ -19,9 +19,30 @@ const nav=[['casa','A casa'],['servicos','Serviços'],['equipe','Nossa equipe'],
 const logo=id=>`<svg class="official-logo" viewBox="0 34 640 330" role="img" aria-label="Sr. Navalha Barbearia"><defs><filter id="logo-${id}" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 .078 0 0 0 0 .078 0 0 0 0 .07 .466 .466 .466 0 -.34"/></filter></defs><image href="assets/images/v8/logo-640.webp" width="640" height="412" filter="url(#logo-${id})"/></svg>`;
 const pole='<div class="barber-pole" aria-hidden="true"><span class="pole-cap"></span><span class="pole-ring"></span><span class="pole-glass"><span class="pole-cylinder"></span></span><span class="pole-ring"></span><span class="pole-cap pole-bottom"></span></div>';
 const booking=id=>'agendar.html?servico='+encodeURIComponent(id);
-const selected=['cortee','barba-simples','comb-cort-barb-simples'];
-const featured=selected.map((id,i)=>{const s=services.find(s=>s.id===id);const price=s.price.match(/R\$ (\d+),(\d+)/);return `<article class="service-panel ${i===2?'service-wood':''}"><div class="service-top"><h3>${i===1?'Barba<br>simples':i===2?'Corte +<br>barba simples':'Corte'}</h3><div class="service-numbers"><span>${esc(s.duration)}</span><p><small>R$</small> <strong>${price[1]}</strong><small>,${price[2]}</small></p></div></div><p class="service-description">${['Seu corte. Sua marca.','Precisão nos detalhes.','O clássico da casa.'][i]}</p><a href="${booking(id)}">${['Agendar corte','Agendar barba','Agendar combo'][i]} ${arrow}</a></article>`}).join('');
-const allServices=services.map(s=>`<article data-service="${esc(s.id)}" data-search="${esc(s.name+' '+s.category)}"><div><h3>${esc(s.name)}</h3><p>${esc(s.category)} · ${esc(s.duration)}</p>${s.description?`<p>${esc(s.description)}</p>`:''}</div><strong>${s.fromPrice?'A partir de ':''}${esc(s.price)}</strong><a href="${booking(s.id)}" aria-label="Agendar ${esc(s.name)}">Agendar ${arrow}</a></article>`).join('');
+const selected=['cortee','barba-simples','comb-cort-barb-simples','barboterapia'];
+const serviceTools={
+ cortee:'tesoura','barba-simples':'navalha','comb-cort-barb-simples':'maquina',
+ 'barboterapia':'pincel','comb-corte-barboterapia':'pincel','acabamento-com-navalha':'navalha',
+ 'barba-premium':'oleo','corte-infantil':'pente','corte-atipico':'tesoura',
+ 'corte-exclusivo':'pomada','primeiro-corte':'tesoura','cristalisacao':'pomada',
+ 'alisamento':'secador','hidratacao':'pulverizador','lavagem-capilar':'toalha',
+ 'limpeza-de-pele':'toalha','selagem-g':'secador','selagem-m':'secador','selagem-p':'secador','selagem-gg':'secador'
+};
+function serviceRow(service,index){
+ const {id,name,duration,price,category,description,fromPrice}=service;
+ const tool=serviceTools[id];
+ return `<article class="service-line" data-service="${esc(id)}" data-search="${esc(category)}">
+ <a class="service-entry" href="${booking(id)}" aria-label="Agendar ${esc(name)}, ${esc(duration)}, ${fromPrice?'a partir de ':''}${esc(price)}">
+  <small class="service-order" aria-hidden="true">${String(index+1).padStart(2,'0')}</small>
+  <div class="service-name"><h3>${esc(name)}</h3><p>${esc(description||category)}</p></div>
+  <span class="service-object" aria-hidden="true">${tool?`<img src="assets/images/the-cut/tools/${tool}.webp" alt="" width="200" height="160" loading="lazy">`:''}</span>
+  <span class="service-duration">${esc(duration)}</span>
+  <strong class="service-value">${fromPrice?'<small>A partir de</small>':''}${esc(price)}</strong>
+  ${arrow}
+ </a></article>`;
+}
+const featured=selected.map((id,index)=>serviceRow(services.find(s=>s.id===id),index)).join('');
+const allServices=services.map(serviceRow).join('');
 const productIds=['pomada-fox-premium','oleo-para-barba','pomada-orange'];
 const teamFirst=['eduardo','damiao','kaua','rafael','yan'];
 const teamSorted=[...professionals].sort((a,b)=>teamFirst.indexOf(a.id)-teamFirst.indexOf(b.id));
@@ -33,11 +54,10 @@ const gallery=[['servico-comb-cort-barb-simples','Corte e barba'],['servico-barb
 const tokens={
  ARROW:arrow,NAV:nav,LOGO_HEADER:logo('header'),LOGO_HERO:logo('hero'),LOGO_FOOTER:logo('footer'),POLE:pole,
  FEATURED_SERVICES:featured,
- EXTRA_SERVICES:['barboterapia','comb-corte-barboterapia','barba-premium'].map(id=>{const s=services.find(s=>s.id===id);return `<a href="${booking(id)}"><span>${esc(s.name)}</span><strong>${esc(s.price)}</strong></a>`}).join(''),
  ALL_SERVICES:allServices,
  TEAM_CONTROLS:teamSorted.map(p=>`<button type="button" data-person="${p.id}" aria-pressed="${p.id==='eduardo'}" aria-controls="person-name"><span>${p.name}</span>${arrow}</button>`).join(''),
- GALLERY_FEATURED:gallery.slice(0,3).map(([id,name],i)=>`<figure class="work-print print-${i}"><div data-depth="${8+i*3}"><a href="assets/images/v8/${id}-960.webp" data-open-gallery="${i}" aria-label="Ampliar: ${name}"><img src="assets/images/v8/${id}-640.webp" width="640" height="640" alt="${name}" loading="lazy"></a></div></figure>`).join(''),
- PRODUCT_OBJECTS:featuredProducts.map((p,i)=>`<div class="product-object product-object-${i}"><img src="assets/images/the-cut/products/${p.id}.webp" alt="${esc(p.name)} — embalagem original" width="640" height="640" loading="lazy"></div>`).join(''),
+ WORK_PRINTS:gallery.map(([id,name],i)=>`<li><a class="folio-link" href="assets/images/v8/${id}-960.webp" data-open-gallery="${i}" aria-label="Ampliar fotografia de ${esc(name)}"><img src="assets/images/the-cut/work/${id}.webp" width="640" height="640" alt="" loading="lazy"><span class="exhibition-caption"><small>${String(i+1).padStart(2,'0')} / 06</small><strong>${esc(name)}</strong>${arrow}</span></a></li>`).join(''),
+ PRODUCT_OBJECTS:featuredProducts.map((p,i)=>`<div class="product-object product-object-${i}"><img src="assets/images/the-cut/products/${p.id}.webp" alt="${esc(p.name)}, embalagem original" width="640" height="640" loading="lazy"></div>`).join(''),
  FEATURED_PRODUCTS:featuredProducts.map((p,i)=>`<article data-reveal="pending"><img src="assets/images/the-cut/products/${p.id}.webp" width="100" height="100" alt="" loading="lazy"><div><h3>${productNames[i]}</h3><span class="product-note">Consulte na barbearia</span></div></article>`).join(''),
  PRODUCT_CATEGORIES:productCategories.map(c=>`<option>${esc(c)}</option>`).join(''),
  PRODUCT_FILTERS:productCategories.map(c=>`<button type="button" class="product-filter" data-category="${esc(c)}" aria-pressed="${c==='Todos'}"><span>${esc(c)}</span><span class="product-filter__count">${c==='Todos'?products.length:products.filter(p=>p.category===c).length}</span></button>`).join(''),
@@ -54,11 +74,11 @@ const tokens={
  </div>
  <button type="button" class="product-card__open" data-inspect-product="${esc(p.id)}" aria-label="Ver detalhes de ${esc(p.name)}"></button>
 </article>`).join(''),
- SERVICE_OPTIONS:services.map(s=>`<option value="${s.id}">${esc(s.name)} — ${s.fromPrice?'a partir de ':''}${esc(s.price)}</option>`).join(''),
+ SERVICE_OPTIONS:services.map(s=>`<option value="${s.id}">${esc(s.name)} · ${s.fromPrice?'a partir de ':''}${esc(s.price)}</option>`).join(''),
  TEAM_OPTIONS:professionals.map(p=>`<option value="${p.id}">${p.name}</option>`).join(''),
  REVIEWS:reviews.items.map(r=>`<blockquote><p>“${esc(r.text)}”</p><cite><a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${esc(r.author)}</a></cite></blockquote>`).join('')
 };
-const sections=['inicio','casa','servicos','equipe','trabalhos','produtos','agendamento','localizacao'];
+const sections=['inicio','cadeira','casa','servicos','equipe','trabalhos','produtos','agendamento','localizacao'];
 let html=`<!doctype html>\n<html lang="pt-BR">\n<head>${await read('head')}</head>\n<body>\n${await read('header')}\n<main id="conteudo">${(await Promise.all(sections.map(read))).join('\n')}</main>\n${await read('footer')}\n</body>\n</html>\n`;
 html=html.replace(/\{\{([A-Z_]+)\}\}/g,(_,key)=>{if(!(key in tokens))throw new Error('Unknown template token: '+key);return tokens[key]});
 // Decorative dashes have been removed from visible typography only.

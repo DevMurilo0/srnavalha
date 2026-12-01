@@ -1,0 +1,44 @@
+.service-menu {position:relative;padding:clamp(64px,8vw,144px) var(--gutter);background:#eae6dd;color:#201e1b}
+.service-menu-heading,.service-list,.service-menu details {max-width:1420px;margin-inline:auto}
+.service-menu-heading {margin-bottom:clamp(35px,5vw,86px)}
+.service-menu-heading h2 {margin-top:14px;font:540 clamp(42px,6.7vw,104px)/1.02 var(--body);letter-spacing:-.065em}
+.service-menu-heading em {font:italic 500 .98em/1 Bodoni,Georgia,serif}
+.service-line {border-top:1px solid #b5aea3}
+.service-line:last-child {border-bottom:1px solid #b5aea3}
+.service-entry {display:grid;grid-template-columns:3ch minmax(0,1fr) clamp(72px,15vw,240px) 7ch minmax(10ch,auto) 20px;gap:clamp(12px,2vw,36px);align-items:center;padding:16px 4px;min-height:clamp(95px,8vw,130px);color:inherit}
+.service-entry>.ui-icon {display:none}
+.service-order,.service-duration,.service-value {font-variant-numeric:tabular-nums}
+.service-order {font-size:12px;color:#665e53}
+.service-name h3 {font:540 clamp(21px,2.35vw,39px)/1.07 var(--body);letter-spacing:-.055em}
+.service-name p {max-width:57ch;color:#514b43;font-size:clamp(13px,1.03vw,16px);margin:7px 0 0;line-height:1.45}
+.service-value {white-space:nowrap;font:650 clamp(18px,1.7vw,28px)/1.12 var(--body);text-align:right}
+.service-value small {display:block;font-size:12px;font-weight:500}
+.service-duration {font-size:14px;color:#514b43}
+.service-object {position:relative;align-self:stretch;pointer-events:none}
+.service-object img {position:absolute;left:50%;top:50%;width:92%;height:145%;object-fit:contain;filter:drop-shadow(5px 10px 5px #30251d32);opacity:0;transform:translate(-42%,-44%) rotate(-4deg) scale(.95)}
+.service-entry:focus-visible {outline:2px solid #76452c;outline-offset:3px}
+.service-entry:focus-visible .service-object img,.service-line.is-current .service-object img {opacity:1;transform:translate(-50%,-50%)}
+.service-menu summary {display:flex;justify-content:space-between;align-items:center;font-weight:650;padding:22px 4px;cursor:pointer}
+.service-menu summary span {font-size:22px}
+.service-menu details[open] summary span {transform:rotate(45deg)}
+.service-menu .catalog-tools {color:#292420;padding:12px 0 24px;display:flex;gap:20px;align-items:end}
+.service-menu .catalog-tools input {background:transparent;color:inherit;border:0;border-bottom:1px solid #71695f;padding:8px}
+.service-index [hidden] {display:none}
+@media(hover:hover){
+ .service-list:has(.service-entry:hover) .service-line:not(:hover,:focus-within) .service-name h3 {color:#746d64}
+ .service-entry:hover .service-object img {opacity:1;transform:translate(-50%,-50%)}
+}
+@media(prefers-reduced-motion:no-preference){
+ .service-object img {transition:opacity .18s ease,transform .25s cubic-bezier(.2,.7,.3,1)}
+ .service-name h3 {transition:color .18s ease}
+}
+@media(max-width:720px){
+ .service-entry {grid-template-columns:minmax(0,1fr) 55px minmax(75px,auto);grid-template-rows:auto auto;gap:3px 8px;min-height:104px;padding:16px 0}
+ .service-order,.service-entry>.arrow {display:none}
+ .service-name {grid-column:1;grid-row:1/3}
+ .service-object {grid-column:2;grid-row:1/3}
+ .service-object img {height:90%;width:100%}
+ .service-value {grid-column:3;grid-row:1;align-self:end}
+ .service-duration {grid-column:3;grid-row:2;text-align:right;align-self:start}
+ .service-menu-heading h2 em {display:block}
+}

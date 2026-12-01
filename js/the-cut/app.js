@@ -1,3 +1,4 @@
+import {initExhibition} from './exhibition.js';
 /* The Cut — functional interaction layer. Native links and content remain
  * operable without this enhancement; data is supplied by the existing modules. */
 import professionals from '../data/professionals.js';
@@ -143,7 +144,7 @@ function initCatalogue(type){
  const category=isProduct?$('#product-category',details):null;
  const count=$(isProduct?'#product-count':'#service-count',details);
  const empty=$('.catalog-empty',details);
- const items=$$(isProduct?'.all-products article':'.all-services article',details);
+ const items=$$(isProduct?'.all-products article':'.service-index article',details);
  const allData=isProduct?products:services;
  const normalize=text=>String(text||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
  function update(){
@@ -424,136 +425,6 @@ function initProductExperience(){
 }
 
 
-function initWorkShowcase(){
- const root=$('[data-work-showcase]');
- if(!root)return;
- const stage=$('.workroom-feature__stage',root);
- const layers=$$('.workroom-feature__photo',stage);
- const choices=$$('.workroom-choice',root);
- const title=$('[data-work-title]',root);
- const subtitle=$('[data-work-subtitle]',root);
- const number=$('.workroom-feature__number',root);
- const progress=$('.workroom-feature__progress>span',root);
- const expand=$('.workroom-feature__zoom',root);
- const section=root.closest('section');
- const photos=[
-  {id:'servico-comb-cort-barb-simples',title:'Corte e barba',description:'O clássico da casa · acabamento completo'},
-  {id:'servico-barba-simples',title:'Desenho de barba',description:'Linhas limpas e contornos precisos'},
-  {id:'servico-luzes',title:'Corte e textura',description:'Movimento, luz e personalidade'},
-  {id:'servico-barboterapia',title:'Barboterapia',description:'Cuidado completo para a barba'},
-  {id:'servico-corte-infantil',title:'Corte infantil',description:'Atenção a cada detalhe'},
-  {id:'servico-platinado',title:'Platinado',description:'Transformação e identidade'}
- ];
- let selected=0,active=0,serial=0,flight=null;
- const imageUrl=index=>'assets/images/v8/'+photos[index].id+'-960.webp';
- const cache=new Map();
- const warm=index=>{
-  if(cache.has(index))return cache.get(index);
-  const image=new Image();image.decoding='async';image.src=imageUrl(index);
-  cache.set(index,image);return image;
- };
- const details=index=>{
-  const item=photos[index];
-  if(title)title.textContent=item.title;
-  if(subtitle)subtitle.textContent=item.description;
-  if(number)number.innerHTML=String(index+1).padStart(2,'0')+' <span>/ 06</span>';
-  if(progress)progress.style.transform='scaleX('+((index+1)/photos.length)+')';
-  if(expand){expand.dataset.openGallery=String(index);expand.setAttribute('aria-label','Ampliar foto de '+item.title);}
-  const viewAll=$('.workroom-view-all',section);
-  if(viewAll)viewAll.dataset.openGallery=String(index);
-  choices.forEach((button,i)=>{
-   button.classList.toggle('is-selected',i===index);
-   button.setAttribute('aria-pressed',String(i===index));
-  });
- };
- const settle=()=>{
-  if(!flight)return;
-  const was=flight;
-  flight=null;
-  layers.forEach(img=>img.getAnimations().forEach(a=>a.cancel()));
-  active=was.to;
-  layers.forEach((img,i)=>{
-   img.classList.toggle('is-active',i===active);
-   img.classList.remove('is-incoming');
-   if(i===active)img.removeAttribute('aria-hidden');
-   else img.setAttribute('aria-hidden','true');
-  });
- };
- async function select(index){
-  if(index===selected||index<0||index>=photos.length)return;
-  const token=++serial;
-  const prepared=warm(index);
-  try{await prepared.decode()}catch{
-   if(!prepared.complete||prepared.naturalWidth===0)return;
-  }
-  if(token!==serial)return;
-  settle();
-  const previous=selected;
-  selected=index;
-  const next=1-active,incoming=layers[next],current=layers[active];
-  incoming.src=imageUrl(index);incoming.alt=photos[index].title;
-  incoming.classList.add('is-incoming');incoming.removeAttribute('aria-hidden');
-  details(index);
-  if(!motion()||!incoming.animate){
-   current.classList.remove('is-active');current.setAttribute('aria-hidden','true');
-   incoming.classList.remove('is-incoming');incoming.classList.add('is-active');active=next;
-  }else{
-   const forward=index>previous?1:-1;
-   const effects=[
-    current.animate([
-     {opacity:1,transform:'translate3d(0,0,0) scale(1)'},
-     {opacity:0,transform:`translate3d(${-forward*17}px,0,0) scale(.985)`}
-    ],{duration:330,easing:'cubic-bezier(.4,.1,.4,1)',fill:'both'}),
-    incoming.animate([
-     {opacity:0,transform:`translate3d(${forward*22}px,0,0) scale(1.012)`},
-     {opacity:1,transform:'translate3d(0,0,0) scale(1)'}
-    ],{duration:420,easing:'cubic-bezier(.16,1,.3,1)',fill:'both'})
-   ];
-   flight={to:next};
-   await Promise.allSettled(effects.map(a=>a.finished));
-   if(token===serial)settle();
-  }
-  const neighbor=(index+1)%photos.length;
-  if(!cache.has(neighbor)&&!navigator.connection?.saveData)warm(neighbor);
- }
- choices.forEach((button,i)=>{
-  on(button,'click',()=>select(i));
-  on(button,'keydown',event=>{
-   if(!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(event.key))return;
-   event.preventDefault();
-   const diff=['ArrowDown','ArrowRight'].includes(event.key)?1:-1;
-   const next=(i+diff+choices.length)%choices.length;
-   choices[next]?.focus();select(next);
-  });
- });
- const visibility='IntersectionObserver' in window?new IntersectionObserver(entries=>{
-  for(const entry of entries)document.documentElement.classList.toggle('folio-in-view',entry.isIntersecting);
- },{threshold:0}):null;
- visibility?.observe(section);
- // A short editorial rise, activated only in view and never hiding real HTML
- // for users with JS disabled, slow images or reduced-motion preferences.
- if(motion()&&'IntersectionObserver' in window){
-  const targets=[...$$('.workroom-intro',section),stage,...choices];
-  const show=new IntersectionObserver(entries=>{
-   for(const entry of entries){
-    if(!entry.isIntersecting)continue;
-    show.unobserve(entry.target);
-    if(!motion())continue;
-    const stagger=targets.indexOf(entry.target);
-    // List rows keep their grid geometry throughout the stagger: never let
-    // neighboring choices overlap, even during their first painted frames.
-    const isRow=entry.target.classList.contains('workroom-choice');
-    entry.target.animate(isRow
-     ?[{opacity:.28},{opacity:1}]
-     :[{opacity:.45,transform:'translate3d(0,19px,0)'},{opacity:1,transform:'translate3d(0,0,0)'}],
-     {duration:570,delay:Math.min(stagger*55,370),easing:'cubic-bezier(.16,1,.3,1)'});
-   }
-  },{threshold:.08,rootMargin:'60px 0px'});
-  targets.forEach(el=>show.observe(el));
- }
- details(0);
-}
-
 function initGallery(){
  const dialog=$('.gallery-dialog');
  if(!dialog||typeof dialog.showModal!=='function')return;
@@ -733,8 +604,32 @@ function boot(){
  initNav();
  initTeam();
  initCatalogue('service');
+ if (matchMedia('(hover: none)').matches) {
+  const visible=new Set();
+  let current;
+  const observe=new IntersectionObserver(entries=>{
+   for(const entry of entries){
+    if(entry.isIntersecting)visible.add(entry.target);else visible.delete(entry.target);
+   }
+   current?.classList.remove('is-current');
+   current=[...visible].sort((a,b)=>Math.abs(a.getBoundingClientRect().top-innerHeight*.42)-Math.abs(b.getBoundingClientRect().top-innerHeight*.42))[0];
+   current?.classList.add('is-current');
+  },{rootMargin:'-34% 0px -40%'});
+  $$('.service-line').forEach(row=>observe.observe(row));
+ }
  initProductExperience();
- initWorkShowcase();
+ initExhibition();
+ const chair = $('.chair-subject');
+ if (chair && !navigator.connection?.saveData) {
+  const observer = new IntersectionObserver(([entry]) => {
+   if (!entry.isIntersecting) return;
+   observer.disconnect();
+   import('./chair.js').then(module => module.mountChair(chair)).catch(() => {
+    // The local poster remains visible when WebGL is unavailable.
+   });
+  });
+  observer.observe(chair);
+ }
  initGallery();
  initReviews();
  initBooking();
