@@ -35,6 +35,24 @@ try {
    await page.locator('#produtos .product-object').count()===3&&
    await page.locator('#produtos .product-note').count()===21);
   check(width+' 4 editorial service rows',await page.locator('#servicos > .service-list .service-line').count()===4);
+  check(width+' every service has a local instrument',await page.locator('.service-index .service-object img[src*="/the-cut/tools/"]').count()===42);
+  check(width+' services retain their grid despite legacy icon styles',await page.locator('#servicos > .service-list .service-entry').first().evaluate(n=>getComputedStyle(n).display==='grid'));
+  const row=page.locator('#servicos > .service-list .service-entry').first();
+  await row.scrollIntoViewIfNeeded();
+  await row.hover();
+  await page.waitForFunction(()=>Number(getComputedStyle(document.querySelector('#servicos > .service-list .service-object img')).opacity)>.95,null,{timeout:3000});
+  check(width+' instrument appears without covering the price',await row.evaluate(n=>{
+   const tool=n.querySelector('.service-object img').getBoundingClientRect(),value=n.querySelector('.service-value').getBoundingClientRect();
+   return tool.right<=value.left+2&&n.scrollWidth<=n.clientWidth+2;
+  }));
+  if(width===390||width===1440)await page.screenshot({path:output+'/services-'+width+'.png'});
+  if(width===390||width===1440){
+   const chair=page.locator('.chair-subject');
+   await chair.scrollIntoViewIfNeeded();
+   await page.waitForFunction(()=>{const p=document.querySelector('.chair-subject img');return p.complete&&p.naturalWidth>0});
+   check(width+' realistic local chair poster fallback',await chair.locator('img[src="assets/models/barber-chair.webp"]').count()===1);
+   await page.screenshot({path:output+'/chair-'+width+'.png'});
+  }
   check(width+' simple homepage booking entrance',await page.locator('#agendamento .booking-form').count()===0&&
    await page.locator('#agendamento .booking-cta-button[href="agendar.html"]').count()===1);
   check(width+' centered developer credit and retained reviews access',await page.locator('.footer-legal .footer-credit').count()===1&&
