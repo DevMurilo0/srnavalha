@@ -42,10 +42,10 @@ $('#admin-login').addEventListener('submit',async event=>{
  const email=$('#admin-email').value.trim().toLowerCase();
  const password=$('#admin-password').value;
  if(sharedMode){
-  try{const r=await fetch('/api/session',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,password})});if(!r.ok)throw Error('E-mail ou senha incorretos.')}
+  try{const r=await fetch('/api/session',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,password})});if(!r.ok)throw Error('Email ou senha incorretos.')}
   catch(e){$('#admin-login-error').textContent=e.message;return}
  }else if(email!==DEMO_EMAIL||password!==DEMO_PASSWORD){
-  $('#admin-login-error').textContent='Confira o e-mail e a senha utilizados na apresentação.';return;
+  $('#admin-login-error').textContent='Confira o email e a senha utilizados na apresentação.';return;
  }
  $('#admin-login-error').textContent='';
  if(!sharedMode)sessionStorage.setItem(LOGIN_KEY,'on');

@@ -335,7 +335,7 @@ function refreshSlots() {
     $('#bk-step-error').textContent = 'O horário de teste anterior não está mais disponível. Escolha outro horário aqui.';
   }
   $('#bk-slot-state').textContent = state.slots.length
-    ? state.slots.length + (sharedMode?' horário(s) nesta data.':' horário(s) ilustrativo(s) nesta data — não são vagas reais.')
+    ? state.slots.length + (sharedMode?' horário(s) nesta data.':' horário(s) ilustrativo(s) nesta data. Não são vagas reais.')
     : 'Nenhum horário disponível. Experimente outro dia ou profissional.';
   const token=++slotCheckToken;
   if(sharedMode){
@@ -397,7 +397,7 @@ async function submitBooking(event) {
     $('#bk-confirm-service').textContent = entry.service_name;
     $('#bk-confirm-prof').textContent = entry.professional_name;
     $('#bk-confirm-name').textContent = $('#bk-name').value.trim();
-    $('#bk-confirm-phone').textContent = $('#bk-phone').value.trim();
+    $('#bk-confirm-phone').textContent = $('#bk-phone').value.trim().replace(/[-\u2010-\u2015]/g,' ');
     $('#bk-confirm-state').textContent = sharedMode
       ? 'Solicitação registrada na agenda da barbearia. O contato de confirmação será feito pela equipe, sem envio automático neste momento.'
       : 'Demonstração local: nenhum horário real foi reservado e nenhuma mensagem foi enviada. A conexão da agenda compartilhada ainda não está ativa.';

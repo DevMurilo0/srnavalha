@@ -25,7 +25,7 @@ const serviceTools={
  "barba-simples": "navalha",
  "comb-cort-barb-simples": "maquina",
  "barboterapia": "pincel",
- "comb-corte-barboterapia": "pincel",
+ "comb-corte-barboterapia": "toalha",
  "barba-premium": "oleo",
  "acabamento-com-navalha": "navalha",
  "adicional-barba": "navalha",
@@ -72,12 +72,11 @@ const descriptions={
  "comb-corte-barboterapia": "Corte e cuidado com a barba.",
  "barba-premium": "Acabamento e cuidado completo."
 };
-function serviceRow(service,index){
+function serviceRow(service){
  const {id,name,duration,price,category,description,fromPrice}=service;
  const tool=serviceTools[id];
  return `<article class="service-line" data-service="${esc(id)}" data-search="${esc(name+' '+category)}">
  <a class="service-entry" href="${booking(id)}" aria-label="Agendar ${esc(name)}, ${esc(duration)}, ${fromPrice?'a partir de ':''}${esc(price)}">
-  <span class="service-order" aria-hidden="true">#${String(index+1).padStart(2,'0')}</span>
   <div class="service-name"><h3>${esc(name)}</h3><p>${esc(descriptions[id]||description||category)}</p></div>
   <span class="service-duration">${esc(duration)}</span>
   <span class="service-object" aria-hidden="true"><img src="assets/images/the-cut/tools/${tool}.webp" width="400" height="400" loading="lazy" decoding="async" alt=""></span>
@@ -86,7 +85,7 @@ function serviceRow(service,index){
  </a>
 </article>`;
 }
-const featured=selected.map((id,i)=>serviceRow(services.find(s=>s.id===id),i)).join('\n');
+const featured=selected.map(id=>serviceRow(services.find(s=>s.id===id))).join('\n');
 const allServices=services.map(serviceRow).join('\n');
 const productIds=['pomada-fox-premium','oleo-para-barba','pomada-orange'];
 const teamFirst=['eduardo','damiao','kaua','rafael','yan'];
@@ -102,7 +101,7 @@ const tokens={
  ALL_SERVICES:allServices,
  TEAM_CONTROLS:teamSorted.map(p=>`<button type="button" data-person="${p.id}" aria-pressed="${p.id==='eduardo'}" aria-controls="person-name"><span>${p.name}</span>${arrow}</button>`).join(''),
  GALLERY_FEATURED:gallery.slice(0,3).map(([id,name],i)=>`<figure class="work-print print-${i}"><div data-depth="${8+i*3}"><a href="assets/images/v8/${id}-960.webp" data-open-gallery="${i}" aria-label="Ampliar: ${name}"><img src="assets/images/v8/${id}-640.webp" width="640" height="640" alt="${name}" loading="lazy"></a></div></figure>`).join(''),
- PRODUCT_OBJECTS:featuredProducts.map((p,i)=>`<div class="product-object product-object-${i}"><img src="assets/images/the-cut/products/${p.id}.webp" alt="${esc(p.name)} — embalagem original" width="640" height="640" loading="lazy"></div>`).join(''),
+ PRODUCT_OBJECTS:featuredProducts.map((p,i)=>`<div class="product-object product-object-${i}"><img src="assets/images/the-cut/products/${p.id}.webp" alt="${esc(p.name)} · embalagem original" width="640" height="640" loading="lazy"></div>`).join(''),
  FEATURED_PRODUCTS:featuredProducts.map((p,i)=>`<article data-reveal="pending"><img src="assets/images/the-cut/products/${p.id}.webp" width="100" height="100" alt="" loading="lazy"><div><h3>${productNames[i]}</h3><span class="product-note">Consulte na barbearia</span></div></article>`).join(''),
  PRODUCT_CATEGORIES:productCategories.map(c=>`<option>${esc(c)}</option>`).join(''),
  PRODUCT_FILTERS:productCategories.map(c=>`<button type="button" class="product-filter" data-category="${esc(c)}" aria-pressed="${c==='Todos'}"><span>${esc(c)}</span><span class="product-filter__count">${c==='Todos'?products.length:products.filter(p=>p.category===c).length}</span></button>`).join(''),
@@ -119,7 +118,7 @@ const tokens={
  </div>
  <button type="button" class="product-card__open" data-inspect-product="${esc(p.id)}" aria-label="Ver detalhes de ${esc(p.name)}"></button>
 </article>`).join(''),
- SERVICE_OPTIONS:services.map(s=>`<option value="${s.id}">${esc(s.name)} — ${s.fromPrice?'a partir de ':''}${esc(s.price)}</option>`).join(''),
+ SERVICE_OPTIONS:services.map(s=>`<option value="${s.id}">${esc(s.name)} · ${s.fromPrice?'a partir de ':''}${esc(s.price)}</option>`).join(''),
  TEAM_OPTIONS:professionals.map(p=>`<option value="${p.id}">${p.name}</option>`).join(''),
  REVIEWS:reviews.items.map(r=>`<blockquote><p>“${esc(r.text)}”</p><cite><a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${esc(r.author)}</a></cite></blockquote>`).join('')
 };
@@ -131,7 +130,7 @@ html=html.replace(/\{\{([A-Z_]+)\}\}/g,(_,key)=>{if(!(key in tokens))throw new E
 function noVisibleHyphens(html){
  return html.replace(/>([^<>]*)</g,(match,text)=>{
   if(text.trimStart().startsWith('{"@context":'))return match;
-  return '>'+text.replace(/[–—]/g,' · ').replace(/[‐‑-]/g,' ')+'<';
+  return '>'+text.replace(/\s+[\u2010-\u2015-]\s+/g,' · ').replace(/[-\u00ad\u2010-\u2015\u2212]/g,' ')+'<';
  });
 }
 html=decorateLinks(html);

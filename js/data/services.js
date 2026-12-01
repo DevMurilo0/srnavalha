@@ -304,7 +304,7 @@ export default [
     "price": "R$ 60,00",
     "fromPrice": false,
     "duration": "30 min",
-    "description": "Aliviar o estresse, reduzir a tensão muscular e promover uma sensação geral de bem-estar.",
+    "description": "Aliviar o estresse, reduzir a tensão muscular e promover uma sensação geral de conforto.",
     "sourceDescription": "Aliviar o estresse, reduzir a tensão muscular e promover uma sensação geral de bem-estar."
   },
   {
