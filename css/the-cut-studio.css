@@ -17,3 +17,11 @@
 .chair-subject {inset:49% auto auto 50%;transform:translate(-50%,-50%);height:auto;width:min(78%,63svh,675px);aspect-ratio:680/760}
 .chair-theatre h2 em {bottom:4%;right:5%;z-index:2;font-size:.68em}
 @media(max-width:700px){.chair-subject{width:min(95%,54svh)}.chair-theatre h2 em{font-size:.85em;bottom:6%}}
+
+/* The spotlight is centered over the chair, not over the typography. */
+.chair-theatre .chair-light::before {inset:0; background:linear-gradient(180deg,#e0e5e73b 0%,#cbd4dc22 54%,#bfcbd20a 88%,transparent 100%);clip-path:polygon(46% 0,54% 0,76% 88%,24% 88%);mask-image:linear-gradient(#000 0%,#000c 65%,transparent 100%)}
+.chair-theatre .chair-light {background:radial-gradient(ellipse 29% 7% at 50% 83%,#c8d2da35,transparent 96%),radial-gradient(ellipse 44% 26% at 50% 80%,#687b8b23,transparent 85%)}
+.chair-theatre h2 span {left:6%;top:12%;color:#b7bcc0}
+.chair-theatre h2 em {z-index:0;right:5%;bottom:5%;color:#9ca3a8}
+.chair-theatre .chair-subject {z-index:1;inset:49% auto auto 50%;width:min(72%,69svh,720px)}
+@media(max-width:700px){.chair-theatre h2 span{left:5%;top:9%}.chair-theatre h2 em{right:5%;bottom:6%}.chair-theatre .chair-subject{width:min(94%,58svh)}}
