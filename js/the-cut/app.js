@@ -604,7 +604,7 @@ function boot(){
  initNav();
  initTeam();
  initCatalogue('service');
- if (matchMedia('(hover: none)').matches) {
+ if (matchMedia('(hover: none)').matches && 'IntersectionObserver' in window) {
   const visible=new Set();
   let current;
   const observe=new IntersectionObserver(entries=>{
@@ -612,7 +612,7 @@ function boot(){
     if(entry.isIntersecting)visible.add(entry.target);else visible.delete(entry.target);
    }
    current?.classList.remove('is-current');
-   current=[...visible].sort((a,b)=>Math.abs(a.getBoundingClientRect().top-innerHeight*.42)-Math.abs(b.getBoundingClientRect().top-innerHeight*.42))[0];
+   current=[...visible].filter(row=>!row.hidden&&row.querySelector('.service-object img')).sort((a,b)=>Math.abs(a.getBoundingClientRect().top-innerHeight*.42)-Math.abs(b.getBoundingClientRect().top-innerHeight*.42))[0];
    current?.classList.add('is-current');
   },{rootMargin:'-34% 0px -40%'});
   $$('.service-line').forEach(row=>observe.observe(row));
@@ -620,7 +620,7 @@ function boot(){
  initProductExperience();
  initExhibition();
  const chair = $('.chair-subject');
- if (chair && !navigator.connection?.saveData) {
+ if (chair && 'IntersectionObserver' in window && !navigator.connection?.saveData && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
   const observer = new IntersectionObserver(([entry]) => {
    if (!entry.isIntersecting) return;
    observer.disconnect();
