@@ -72,13 +72,11 @@ const productCategories=['Todos',...new Set(products.map(p=>p.category))];
 const priceNumber=p=>Number(p.price.replace(/[^0-9,]/g,'').replace(',','.'))||0;
 const featuredProducts=productIds.map(id=>products.find(p=>p.id===id));
 const productNames=['Pomada Fox<br>Premium','Óleo para barba<br>Fox','Pomada<br>Orange'];
-const gallery=[['servico-comb-cort-barb-simples','Corte e barba'],['servico-barba-simples','Precisão no desenho da barba'],['servico-luzes','Corte e textura'],['servico-barboterapia','Barboterapia'],['servico-corte-infantil','Corte infantil'],['servico-platinado','Platinado']];
 const tokens={
  ARROW:arrow,NAV:nav,LOGO_HEADER:logo('header'),LOGO_HERO:logo('hero'),LOGO_FOOTER:logo('footer'),POLE:pole,
  FEATURED_SERVICES:featured,
  ALL_SERVICES:allServices,
  TEAM_CONTROLS:teamSorted.map(p=>`<button type="button" data-person="${p.id}" aria-pressed="${p.id==='eduardo'}" aria-controls="person-name"><span>${p.name}</span>${arrow}</button>`).join(''),
- WORK_PRINTS:gallery.map(([id,name],i)=>`<li><a class="folio-link" href="assets/images/v8/${id}-960.webp" data-open-gallery="${i}" aria-label="Ampliar fotografia de ${esc(name)}"><img src="assets/images/the-cut/work/${id}.webp" width="640" height="640" alt="" loading="lazy"><span class="exhibition-caption"><small>${String(i+1).padStart(2,'0')} / 06</small><strong>${esc(name)}</strong>${arrow}</span></a></li>`).join(''),
  PRODUCT_OBJECTS:featuredProducts.map((p,i)=>`<div class="product-object product-object-${i}"><img src="assets/images/the-cut/products/${p.id}.webp" alt="${esc(p.name)}, embalagem original" width="640" height="640" loading="lazy"></div>`).join(''),
  FEATURED_PRODUCTS:featuredProducts.map((p,i)=>`<article data-reveal="pending"><img src="assets/images/the-cut/products/${p.id}.webp" width="100" height="100" alt="" loading="lazy"><div><h3>${productNames[i]}</h3><span class="product-note">Consulte na barbearia</span></div></article>`).join(''),
  PRODUCT_CATEGORIES:productCategories.map(c=>`<option>${esc(c)}</option>`).join(''),
@@ -100,7 +98,7 @@ const tokens={
  TEAM_OPTIONS:professionals.map(p=>`<option value="${p.id}">${p.name}</option>`).join(''),
  REVIEWS:reviews.items.map(r=>`<blockquote><p>“${esc(r.text)}”</p><cite><a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${esc(r.author)}</a></cite></blockquote>`).join('')
 };
-const sections=['inicio','cadeira','casa','servicos','equipe','trabalhos','produtos','agendamento','localizacao'];
+const sections=['inicio','casa','servicos','equipe','trabalhos','produtos','agendamento','localizacao'];
 let html=`<!doctype html>\n<html lang="pt-BR">\n<head>${await read('head')}</head>\n<body>\n${await read('header')}\n<main id="conteudo">${(await Promise.all(sections.map(read))).join('\n')}</main>\n${await read('footer')}\n</body>\n</html>\n`;
 html=html.replace(/\{\{([A-Z_]+)\}\}/g,(_,key)=>{if(!(key in tokens))throw new Error('Unknown template token: '+key);return tokens[key]});
 // Decorative dashes have been removed from visible typography only.
