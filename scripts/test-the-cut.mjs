@@ -29,12 +29,27 @@ try {
   check(width+' five original transparent portraits',
    await page.locator('.team-list button[data-person]').count()===5&&
    await page.locator('.portrait-stage img[src*="/the-cut/team/"]').count()===1);
-  check(width+' catalogues preserve data',await page.locator('.all-services article').count()===42&&
+  check(width+' catalogues preserve data',await page.locator('.service-index article').count()===42&&
    await page.locator('.all-products article').count()===18);
   check(width+' products no longer link to WhatsApp',await page.locator('#produtos a[href*="wa.me"]').count()===0&&
    await page.locator('#produtos .product-object').count()===3&&
    await page.locator('#produtos .product-note').count()===21);
-  check(width+' 3 editorial service panels',await page.locator('.service-panel').count()===3);
+  check(width+' 6 editorial service rows',await page.locator('.service-featured .service-line').count()===6);
+  check(width+' original dark services background',await page.locator('#servicos').evaluate(n=>n.classList.contains('dark')&&getComputedStyle(n).backgroundColor==='rgb(20, 20, 18)'));
+  check(width+' all 42 services have an instrument',await page.locator('.service-index .service-object img').count()===42);
+  if(width===1440){
+   const row=page.locator('.service-featured .service-entry').first();
+   await row.scrollIntoViewIfNeeded();
+   const name=await row.locator('.service-name').boundingBox(),tool=await row.locator('.service-object').boundingBox();
+   await page.mouse.move(name.x+10,name.y+name.height/2);
+   await page.waitForFunction(()=>document.querySelector('.service-featured .service-entry').style.getPropertyValue('--tool-scale')!=='');
+   const far=await row.evaluate(n=>Number(n.style.getPropertyValue('--tool-scale')));
+   await page.mouse.move(tool.x+tool.width/2,tool.y+tool.height/2);
+   await page.waitForFunction(f=>Number(document.querySelector('.service-featured .service-entry').style.getPropertyValue('--tool-scale'))>f,far);
+   check(width+' instrument reacts to cursor proximity',await row.evaluate((n,f)=>Number(n.style.getPropertyValue('--tool-scale'))>f,far));
+   await page.waitForTimeout(450);
+   await page.screenshot({path:output+'/service-hover-desktop.png'});
+  }
   check(width+' simple homepage booking entrance',await page.locator('#agendamento .booking-form').count()===0&&
    await page.locator('#agendamento .booking-cta-button[href="agendar.html"]').count()===1);
   check(width+' centered developer credit and retained reviews access',await page.locator('.footer-legal .footer-credit').count()===1&&
@@ -74,8 +89,8 @@ try {
     await page.locator('#person-name').textContent()==='Eduardo');
    await page.locator('.services-catalog>summary').click();
    await page.locator('#service-search').fill('barboterapia');
-   check(width+' service filter',await page.locator('.all-services article:visible').count()>0&&
-    await page.locator('.all-services article[hidden]').count()>0);
+   check(width+' service filter',await page.locator('.service-index article:visible').count()>0&&
+    await page.locator('.service-index article[hidden]').count()>0);
    await page.locator('.product-catalog>summary').click();
    await page.locator('#product-search').fill('pomada');
    check(width+' product filter',await page.locator('.all-products article:visible').count()>0&&

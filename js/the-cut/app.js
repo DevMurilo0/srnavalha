@@ -1,3 +1,4 @@
+import {initServiceObjects} from './service-objects.js';
 /* The Cut — functional interaction layer. Native links and content remain
  * operable without this enhancement; data is supplied by the existing modules. */
 import professionals from '../data/professionals.js';
@@ -143,7 +144,7 @@ function initCatalogue(type){
  const category=isProduct?$('#product-category',details):null;
  const count=$(isProduct?'#product-count':'#service-count',details);
  const empty=$('.catalog-empty',details);
- const items=$$(isProduct?'.all-products article':'.all-services article',details);
+ const items=$$(isProduct?'.all-products article':'.service-index article',details);
  const allData=isProduct?products:services;
  const normalize=text=>String(text||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
  function update(){
@@ -733,6 +734,7 @@ function boot(){
  initNav();
  initTeam();
  initCatalogue('service');
+ initServiceObjects();
  initProductExperience();
  initWorkShowcase();
  initGallery();

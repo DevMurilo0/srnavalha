@@ -19,9 +19,75 @@ const nav=[['casa','A casa'],['servicos','Serviços'],['equipe','Nossa equipe'],
 const logo=id=>`<svg class="official-logo" viewBox="0 34 640 330" role="img" aria-label="Sr. Navalha Barbearia"><defs><filter id="logo-${id}" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 .078 0 0 0 0 .078 0 0 0 0 .07 .466 .466 .466 0 -.34"/></filter></defs><image href="assets/images/v8/logo-640.webp" width="640" height="412" filter="url(#logo-${id})"/></svg>`;
 const pole='<div class="barber-pole" aria-hidden="true"><span class="pole-cap"></span><span class="pole-ring"></span><span class="pole-glass"><span class="pole-cylinder"></span></span><span class="pole-ring"></span><span class="pole-cap pole-bottom"></span></div>';
 const booking=id=>'agendar.html?servico='+encodeURIComponent(id);
-const selected=['cortee','barba-simples','comb-cort-barb-simples'];
-const featured=selected.map((id,i)=>{const s=services.find(s=>s.id===id);const price=s.price.match(/R\$ (\d+),(\d+)/);return `<article class="service-panel ${i===2?'service-wood':''}"><div class="service-top"><h3>${i===1?'Barba<br>simples':i===2?'Corte +<br>barba simples':'Corte'}</h3><div class="service-numbers"><span>${esc(s.duration)}</span><p><small>R$</small> <strong>${price[1]}</strong><small>,${price[2]}</small></p></div></div><p class="service-description">${['Seu corte. Sua marca.','Precisão nos detalhes.','O clássico da casa.'][i]}</p><a href="${booking(id)}">${['Agendar corte','Agendar barba','Agendar combo'][i]} ${arrow}</a></article>`}).join('');
-const allServices=services.map(s=>`<article data-service="${esc(s.id)}" data-search="${esc(s.name+' '+s.category)}"><div><h3>${esc(s.name)}</h3><p>${esc(s.category)} · ${esc(s.duration)}</p>${s.description?`<p>${esc(s.description)}</p>`:''}</div><strong>${s.fromPrice?'A partir de ':''}${esc(s.price)}</strong><a href="${booking(s.id)}" aria-label="Agendar ${esc(s.name)}">Agendar ${arrow}</a></article>`).join('');
+const selected=["cortee","barba-simples","comb-cort-barb-simples","barboterapia","comb-corte-barboterapia","barba-premium"];
+const serviceTools={
+ "cortee": "tesoura",
+ "barba-simples": "navalha",
+ "comb-cort-barb-simples": "maquina",
+ "barboterapia": "pincel",
+ "comb-corte-barboterapia": "pincel",
+ "barba-premium": "oleo",
+ "acabamento-com-navalha": "navalha",
+ "adicional-barba": "navalha",
+ "alisamento": "secador",
+ "assinatura-barba": "navalha",
+ "assinatura-corte": "tesoura",
+ "assinatura-corte-barba": "maquina",
+ "barba-pigmentada": "pincel",
+ "camuflagem-barba": "pincel",
+ "camuflagem-capilar": "pente",
+ "corte-atipico": "tesoura",
+ "corte-exclusivo": "pomada",
+ "corte-infantil": "pente",
+ "cristalisacao": "pomada",
+ "depilacao-naris": "toalha",
+ "depilacao-orelha": "toalha",
+ "hidratacao": "pulverizador",
+ "lavagem-capilar": "toalha",
+ "limpeza-de-pele": "toalha",
+ "luzes": "pincel",
+ "mascara-black": "pincel",
+ "massagem-desportiva": "toalha",
+ "massagem-relaxante": "toalha",
+ "pigmentacao-capilar": "pincel",
+ "platinado": "pincel",
+ "primeiro-corte": "tesoura",
+ "remocao-de-cravos": "toalha",
+ "selagem-g": "secador",
+ "selagem-gg": "secador",
+ "selagem-m": "secador",
+ "selagem-p": "secador",
+ "selgem-m": "secador",
+ "sobrancelha": "navalha",
+ "sobrancelha-cera": "toalha",
+ "sobrancelha-lavagem": "pente",
+ "sobranselha-hidratacao": "pulverizador",
+ "ventosaterapia-1hr": "toalha"
+};
+const descriptions={
+ "cortee": "Seu corte. Sua marca.",
+ "barba-simples": "Precisão nos detalhes.",
+ "comb-cort-barb-simples": "O clássico da casa.",
+ "barboterapia": "Cuidado completo para a barba.",
+ "comb-corte-barboterapia": "Corte e cuidado com a barba.",
+ "barba-premium": "Acabamento e cuidado completo."
+};
+function serviceRow(service,index){
+ const {id,name,duration,price,category,description,fromPrice}=service;
+ const tool=serviceTools[id];
+ return `<article class="service-line" data-service="${esc(id)}" data-search="${esc(name+' '+category)}">
+ <a class="service-entry" href="${booking(id)}" aria-label="Agendar ${esc(name)}, ${esc(duration)}, ${fromPrice?'a partir de ':''}${esc(price)}">
+  <span class="service-order" aria-hidden="true">#${String(index+1).padStart(2,'0')}</span>
+  <div class="service-name"><h3>${esc(name)}</h3><p>${esc(descriptions[id]||description||category)}</p></div>
+  <span class="service-duration">${esc(duration)}</span>
+  <span class="service-object" aria-hidden="true"><img src="assets/images/the-cut/tools/${tool}.webp" width="400" height="400" loading="lazy" decoding="async" alt=""></span>
+  <strong class="service-value">${fromPrice?'<small>A partir de</small>':''}${esc(price)}</strong>
+  <span class="service-action" aria-hidden="true">Agendar ${arrow}</span>
+ </a>
+</article>`;
+}
+const featured=selected.map((id,i)=>serviceRow(services.find(s=>s.id===id),i)).join('\n');
+const allServices=services.map(serviceRow).join('\n');
 const productIds=['pomada-fox-premium','oleo-para-barba','pomada-orange'];
 const teamFirst=['eduardo','damiao','kaua','rafael','yan'];
 const teamSorted=[...professionals].sort((a,b)=>teamFirst.indexOf(a.id)-teamFirst.indexOf(b.id));
@@ -33,7 +99,6 @@ const gallery=[['servico-comb-cort-barb-simples','Corte e barba'],['servico-barb
 const tokens={
  ARROW:arrow,NAV:nav,LOGO_HEADER:logo('header'),LOGO_HERO:logo('hero'),LOGO_FOOTER:logo('footer'),POLE:pole,
  FEATURED_SERVICES:featured,
- EXTRA_SERVICES:['barboterapia','comb-corte-barboterapia','barba-premium'].map(id=>{const s=services.find(s=>s.id===id);return `<a href="${booking(id)}"><span>${esc(s.name)}</span><strong>${esc(s.price)}</strong></a>`}).join(''),
  ALL_SERVICES:allServices,
  TEAM_CONTROLS:teamSorted.map(p=>`<button type="button" data-person="${p.id}" aria-pressed="${p.id==='eduardo'}" aria-controls="person-name"><span>${p.name}</span>${arrow}</button>`).join(''),
  GALLERY_FEATURED:gallery.slice(0,3).map(([id,name],i)=>`<figure class="work-print print-${i}"><div data-depth="${8+i*3}"><a href="assets/images/v8/${id}-960.webp" data-open-gallery="${i}" aria-label="Ampliar: ${name}"><img src="assets/images/v8/${id}-640.webp" width="640" height="640" alt="${name}" loading="lazy"></a></div></figure>`).join(''),
