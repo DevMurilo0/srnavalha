@@ -83,7 +83,6 @@ async function test(width,reducedMotion='no-preference'){
  await page.locator('.services-catalog>summary').click();
  await page.waitForFunction(()=>!document.querySelector('.services-catalog').open,null,{timeout:4000});
  check(width+' catalogue closes smoothly',!await page.locator('.services-catalog').evaluate(x=>x.open));
- await page.evaluate(()=>{const s=document.querySelector('#trabalhos');window.scrollTo({top:window.scrollY+s.getBoundingClientRect().top,behavior:'instant'})});
  await page.locator('[data-open-gallery="0"]').first().click();
  check(width+' gallery opens',await page.locator('.gallery-dialog').evaluate(x=>x.open));
  await page.locator('.gallery-dialog .dialog-close').click();
