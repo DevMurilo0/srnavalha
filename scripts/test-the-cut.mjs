@@ -47,12 +47,7 @@ try {
   }));
   if(width===390||width===1440)await page.screenshot({path:output+'/services-'+width+'.png'});
   if(width===390||width===1440){
-   const chair=page.locator('.chair-subject');
-   await chair.scrollIntoViewIfNeeded();
-   await page.waitForFunction(()=>{const p=document.querySelector('.chair-subject img');return p.complete&&p.naturalWidth>0});
-   check(width+' realistic local chair poster fallback',await chair.locator('img[src="assets/models/barber-chair.webp"]').count()===1);
-   await page.waitForTimeout(500);
-   await page.locator('.chair-theatre').screenshot({path:output+'/chair-'+width+'.png'});
+   check(width+' chair and scroll-driven exhibition removed',await page.locator('.chair-theatre,.exhibition').count()===0);
    const house=page.locator('#casa');
    await house.scrollIntoViewIfNeeded();
    await page.waitForTimeout(700);
@@ -61,7 +56,7 @@ try {
    const team=page.locator('#equipe');
    await team.scrollIntoViewIfNeeded();
    await page.waitForTimeout(700);
-   check(width+' team has no exhibition title',await team.locator('#work-title').count()===0&&await page.locator('#trabalhos #work-title.sr-only').count()===1&&await page.getByText('Cortes da casa. Em detalhe.',{exact:true}).count()===0);
+   check(width+' team has no stray gallery title',await team.locator('#work-title').count()===0&&await page.locator('#trabalhos #work-title.sr-only').count()===1&&await page.getByText('Cortes da casa. Em detalhe.',{exact:true}).count()===0);
    await team.screenshot({path:output+'/team-'+width+'.png'});
   }
   check(width+' simple homepage booking entrance',await page.locator('#agendamento .booking-form').count()===0&&
@@ -84,7 +79,7 @@ try {
     await page.waitForTimeout(160);
    }
    const photoAudit=await page.evaluate(async()=>{
-    const watched=[...document.querySelectorAll('.exhibition-track img,.product-object img,.product-selection img,.facade img')];
+    const watched=[...document.querySelectorAll('.workroom-feature__photo.is-active,.workroom-choice img,.product-object img,.product-selection img,.facade img')];
     await Promise.all(watched.map(img=>{
      if(img.complete)return Promise.resolve();
      return new Promise(resolve=>{img.addEventListener('load',resolve,{once:true});img.addEventListener('error',resolve,{once:true});setTimeout(resolve,3500)});
@@ -109,7 +104,6 @@ try {
    await page.locator('#product-search').fill('pomada');
    check(width+' product filter',await page.locator('.all-products article:visible').count()>0&&
     await page.locator('.all-products article[hidden]').count()>0);
-   await page.evaluate(()=>{const s=document.querySelector('#trabalhos');window.scrollTo(0,window.scrollY+s.getBoundingClientRect().top)});
    await page.locator('[data-open-gallery="0"]').first().click();
    check(width+' gallery modal opens',await page.locator('.gallery-dialog').evaluate(d=>d.open));
    await page.locator('[data-gallery-next]').click();
