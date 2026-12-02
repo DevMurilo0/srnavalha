@@ -15,7 +15,8 @@ const widths=[320,390,768,900,1366,1440];
 try {
  for(const width of widths){
   const context=await browser.newContext({viewport:{width,height:width===900?550:width<=390?844:900},deviceScaleFactor:1});
-  await context.route(/https:\/\/.*/,route=>route.abort());
+  // Isolate third-party HTTPS requests, but never block the site under test.
+  await context.route(/https:\/\/.*/,route=>new URL(route.request().url()).origin===new URL(site).origin?route.continue():route.abort());
   const page=await context.newPage();
   page.on('pageerror',e=>errors.push({width,error:e.message,stack:e.stack}));
   const missing=[];
@@ -69,6 +70,15 @@ try {
    for(const id of ['casa','equipe','trabalhos','produtos','localizacao']){
     await page.locator('#'+id).scrollIntoViewIfNeeded();
     await page.waitForTimeout(160);
+   }
+   // The vertical editorial portfolio extends beyond one lazy-load viewport.
+   // Bring every actual photograph into view and wait for its load result.
+   // A missing or undecodable image still fails the audit below.
+   for(const photo of await page.locator('.portfolio-print img').all()){
+    await photo.scrollIntoViewIfNeeded();
+    await photo.evaluate(async img=>{
+     try{await img.decode()}catch{}
+    });
    }
    const photoAudit=await page.evaluate(async()=>{
     const watched=[...document.querySelectorAll('.portfolio-print img,.product-object img,.product-selection img,.facade img')];
