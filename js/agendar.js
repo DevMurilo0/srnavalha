@@ -3,7 +3,7 @@ import professionals from './data/professionals.js';
 import { availableSlots, saveDemoBooking, BOOKING_STORAGE_KEY } from './booking-local.js';
 
 const $ = selector => document.querySelector(selector);
-const state = { service: null, professional: null, slot: null, filter: 'Destaques', slots: [], busy: false };
+const state = { service: null, professional: null, slot: null, filter: 'Destaques', slots: [], busy: false, step:0, professionalChosen:false, dateChosen:false };
 const featured = ['cortee', 'barba-simples', 'comb-cort-barb-simples'];
 const qs = new URLSearchParams(location.search);
 const tz = 'America/Recife';
@@ -26,6 +26,56 @@ const connectionReady=fetch('/api/health',{cache:'no-store',signal:AbortSignal.t
  refreshSlots();
  return enabled;
 });
+const panels=[...document.querySelectorAll('.bk-step')];
+const progress=[...document.querySelectorAll('[data-book-step]')];
+const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
+let transition;
+function maxStep(){
+ if(!state.service||state.service.category==='Assinantes')return 0;
+ if(!state.professionalChosen)return 1;
+ if(!state.dateChosen||!validSelectedDay())return 2;
+ return state.slot?4:3;
+}
+function validSelectedDay(){
+ const field=$('#bk-date'),day=field.value;
+ return Boolean(day&&day>=dateAtRecife()&&day<=addDays(dateAtRecife(),30)&&new Date(day+'T12:00:00Z').getUTCDay()!==0);
+}
+function syncProgress(){
+ const max=maxStep();
+ progress.forEach((button,i)=>{
+  button.disabled=requestInFlight||i>max;
+  button.classList.toggle('is-complete',i<state.step);
+  if(i===state.step)button.setAttribute('aria-current','step');else button.removeAttribute('aria-current');
+ });
+ $('#bk-back').hidden=state.step===0;
+ $('#bk-back').disabled=requestInFlight;
+ $('#bk-submit').hidden=state.step!==4;
+}
+function showStep(index,{focus=true}={}){
+ if(requestInFlight||index<0||index>maxStep())return;
+ transition?.cancel();
+ state.step=index;
+ panels.forEach((panel,i)=>panel.hidden=i!==index);
+ $('#bk-inline-error').textContent='';
+ syncProgress();
+ if(index===1)previewProfessional(state.professionalChosen?state.professional:professionals.find(p=>p.id==='eduardo'));
+ const panel=panels[index],heading=panel.querySelector('h3');
+ if(focus){
+  heading.tabIndex=-1;heading.focus({preventScroll:true});
+  if(panel.getBoundingClientRect().top<0||panel.getBoundingClientRect().top>innerHeight*.45)$('#escolhas').scrollIntoView({block:'start',behavior:reduceMotion.matches?'instant':'smooth'});
+  if(!reduceMotion.matches&&panel.animate){transition=panel.animate([{opacity:.35,transform:'translateY(7px)'},{opacity:1,transform:'none'}],{duration:210,easing:'ease-out'});transition.finished.catch(()=>{});}
+ }
+ updateSummary();
+}
+function previewProfessional(pro){
+ const image=$('#bk-pro-preview'),caption=$('#bk-pro-preview-name'),figure=image.closest('figure');
+ if(!pro){figure.classList.add('is-any');image.alt='';caption.textContent='Primeiro profissional disponível';return;}
+ figure.classList.remove('is-any');
+ const url='assets/images/the-cut/team/'+pro.id+'.webp';
+ if(image.getAttribute('src')!==url)image.src=url;
+ image.alt=pro.name+', profissional da Sr. Navalha';
+ caption.textContent=pro.name;
+}
 function dateAtRecife(value = new Date()) {
   const parts = new Intl.DateTimeFormat('en-US', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(value);
   const find = type => parts.find(part => part.type === type)?.value;
@@ -57,15 +107,16 @@ function updateSummary() {
   $('#bk-recap-price').textContent = state.service
     ? (state.service.fromPrice ? 'A partir de ' : '') + state.service.price + ' · ' + state.service.duration
     : 'Conforme o catálogo';
-  $('#bk-recap-prof').textContent = state.slot?.professional_name || state.professional?.name || 'Sem preferência';
+  $('#bk-recap-prof').textContent = state.slot?.professional_name || state.professional?.name || (state.professionalChosen?'Sem preferência':'A escolher');
   $('#bk-recap-date').textContent = state.slot
     ? readableDate($('#bk-date').value) + ' às ' + formatHour(state.slot.slot_at)
-    : readableDate($('#bk-date').value) + ' · horário a escolher';
+    : state.dateChosen?readableDate($('#bk-date').value) + ' · horário a escolher':'A escolher';
 
-  const canBook = Boolean(connectionKnown && !agendaLoading && state.service && state.slot && !requestInFlight);
+  const canBook = Boolean(state.step===4 && connectionKnown && !agendaLoading && state.service && state.slot && !requestInFlight);
   $('#bk-date').disabled=requestInFlight;
   const submit = $('#bk-submit');
   submit.disabled = !canBook;
+  syncProgress();
   submit.querySelector('.bk-submit-label').textContent = requestInFlight ? 'Enviando…' : sharedMode ? 'Solicitar agendamento' : 'Salvar teste local';
 }
 function formatHour(iso) {
@@ -74,6 +125,8 @@ function formatHour(iso) {
 function setSelectionFeedback() {
   if (!state.service) showStatus('Escolha um serviço para começar.', 'neutral');
   else if (state.service.category === 'Assinantes') showStatus('Planos de assinatura não podem ser agendados por aqui.', 'warning');
+  else if (!state.professionalChosen) showStatus('Escolha seu profissional.','neutral');
+  else if (!state.dateChosen) showStatus('Escolha a data do atendimento.','neutral');
   else if (agendaLoading) showStatus('Consultando a disponibilidade…','neutral');
   else if (!state.slot) showStatus(sharedMode?'Escolha o horário desejado.':'Escolha um horário de demonstração.', 'neutral');
   else showStatus(sharedMode?'Preencha os dados para enviar a solicitação à barbearia.':'Horário de teste escolhido. Preencha os dados para salvar apenas neste navegador.', 'good');
@@ -131,7 +184,9 @@ function renderServices() {
     button.append(info, price, check);
     button.addEventListener('click', () => {
       if (requestInFlight) return;
+      const changed=state.service?.id!==service.id;
       state.service = service;
+      if(changed)state.slot=null;
       for (const item of container.querySelectorAll('.bk-service')) {
         const active = item.dataset.id === service.id;
         item.classList.toggle('is-selected', active);
@@ -140,48 +195,39 @@ function renderServices() {
       }
       refreshSlots();
       $('#bk-step-error').textContent = '';
+      if(service.category==='Assinantes'){$('#bk-inline-error').textContent='Escolha um serviço avulso para agendar.';return;}
+      showStep(state.professionalChosen?2:1);
     });
     fragment.append(button);
   });
   container.replaceChildren(fragment);
   $('#bk-empty').hidden = !!selected.length;
 }
-function renderProfessionals() {
-  const container = $('#bk-professionals');
-  const fragment = document.createDocumentFragment();
-  [null, ...professionals].forEach(pro => {
-    const pressed = state.professional?.id === pro?.id || (!pro && !state.professional);
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'bk-prof';
-    button.setAttribute('aria-pressed', String(pressed));
-    if (pro) {
-      const img = document.createElement('img');
-      img.src = pro.image;
-      img.alt = '';
-      img.loading = 'lazy';
-      img.width = 92;
-      img.height = 92;
-      button.append(img);
-    } else {
-      const symbol = document.createElement('span');
-      symbol.className = 'bk-prof-symbol';
-      symbol.setAttribute('aria-hidden', 'true');
-      symbol.textContent = '✳';
-      button.append(symbol);
-    }
-    const name = document.createElement('span');
-    name.textContent = pro?.name || 'Sem preferência';
-    button.append(name);
-    button.addEventListener('click', () => {
-      if (requestInFlight) return;
-      state.professional = pro;
-      for (const item of container.querySelectorAll('.bk-prof')) item.setAttribute('aria-pressed', String(item === button));
-      refreshSlots();
-    });
-    fragment.append(button);
+function renderProfessionals(){
+ const container=$('#bk-professionals'),fragment=document.createDocumentFragment();
+ const ordered=[...professionals].sort((a,b)=>(a.id==='eduardo'?-1:b.id==='eduardo'?1:a.name.localeCompare(b.name,'pt-BR')));
+ for(const pro of [...ordered,null]){
+  const button=document.createElement('button');
+  button.type='button';button.className='bk-prof'+(!pro?' bk-prof-any':'');
+  button.dataset.pro=pro?.id||'any';
+  button.setAttribute('aria-pressed',String(state.professionalChosen&&(state.professional?.id||'any')===(pro?.id||'any')));
+  const name=document.createElement('span');name.textContent=pro?.name||'Sem preferência';
+  const arrow=document.createElement('span');arrow.setAttribute('aria-hidden','true');arrow.textContent='↗';
+  button.append(name,arrow);
+  button.addEventListener('pointerenter',()=>previewProfessional(pro));
+  button.addEventListener('focus',()=>previewProfessional(pro));
+  button.addEventListener('click',()=>{
+   if(requestInFlight)return;
+   if(state.professional?.id!==pro?.id)state.slot=null;
+   state.professional=pro;state.professionalChosen=true;
+   container.querySelectorAll('.bk-prof').forEach(item=>item.setAttribute('aria-pressed',String(item===button)));
+   refreshSlots();showStep(2);
   });
-  container.replaceChildren(fragment);
+  fragment.append(button);
+ }
+ container.replaceChildren(fragment);
+ container.onpointerleave=()=>previewProfessional(state.professionalChosen?state.professional:professionals.find(p=>p.id==='eduardo'));
+ previewProfessional(state.professionalChosen?state.professional:professionals.find(p=>p.id==='eduardo'));
 }
 function renderDays() {
   const wrapper = $('#bk-days');
@@ -206,8 +252,10 @@ function renderDays() {
     button.addEventListener('click', () => {
       if (requestInFlight) return;
       $('#bk-date').value = date;
+      state.dateChosen=true;
       renderDays();
       refreshSlots();
+      showStep(3);
     });
     return button;
   }));
@@ -239,7 +287,7 @@ function renderSlots() {
       for (const item of wrapper.querySelectorAll('.bk-slot')) item.setAttribute('aria-pressed', String(item === button));
       setSelectionFeedback();
       $('#bk-step-error').textContent = '';
-      updateSummary();
+      showStep(4);
     });
     fragment.append(button);
   }
@@ -257,6 +305,7 @@ async function refreshSlots() {
  if(!connectionKnown){status.textContent='Consultando a agenda…';setSelectionFeedback();return;}
  if(!state.service){status.textContent='Escolha o serviço para visualizar os horários.';setSelectionFeedback();return;}
  if(state.service.category==='Assinantes'){status.textContent='Escolha um serviço avulso para agendar.';setSelectionFeedback();return;}
+ if(!state.professionalChosen||!state.dateChosen){status.textContent='Escolha o profissional e a data para consultar os horários.';setSelectionFeedback();return;}
  if(!day||!$('#bk-date').checkValidity()||day<dateAtRecife()||day>addDays(dateAtRecife(),30)||new Date(day+'T12:00:00Z').getUTCDay()===0){
   status.textContent='Escolha uma data válida de segunda a sábado.';setSelectionFeedback();return;
  }
@@ -277,7 +326,7 @@ async function refreshSlots() {
   }catch{
    if(token!==slotCheckToken)return;
    agendaLoading=false;status.textContent='Não foi possível consultar a agenda. Tente novamente.';
-   $('#bk-slot-error').hidden=false;setSelectionFeedback();return;
+   $('#bk-slot-error').hidden=false;setSelectionFeedback();if(state.step===4)showStep(3);return;
   }
  }
  if(token!==slotCheckToken)return;
@@ -287,6 +336,7 @@ async function refreshSlots() {
  const count=state.professional?slots.length:new Set(slots.map(slot=>slot.slot_at)).size;
  status.textContent=count?count+' '+(sharedMode?'horários disponíveis':'horários de teste'):'Nenhum horário encontrado. Escolha outro dia ou profissional.';
  $('#bk-selected-day').textContent=readableDate(day);
+ if(!state.slot&&state.step===4){showStep(3);$('#bk-inline-error').textContent='Escolha outro horário disponível.';}
  if(previous&&!state.slot)$('#bk-step-error').textContent='O horário anterior não está disponível para esta escolha. Selecione outro.';
 }
 function validateFields() {
@@ -299,7 +349,7 @@ function validateFields() {
 }
 async function submitBooking(event) {
   event.preventDefault();
-  if (requestInFlight || agendaLoading || !connectionKnown) return;
+  if (state.step!==4 || requestInFlight || agendaLoading || !connectionKnown) return;
   const problem = validateFields();
   if (problem) {
     showStatus(problem, 'warning');
@@ -363,11 +413,7 @@ async function submitBooking(event) {
 const today = dateAtRecife();
 $('#bk-date').min = today;
 $('#bk-date').max = addDays(today, 30);
-let suggested=today;
-const localHour=Number(new Intl.DateTimeFormat('en-GB',{timeZone:tz,hour:'2-digit',hourCycle:'h23'}).format(new Date()));
-if(localHour>=18)suggested=addDays(suggested,1);
-if(new Date(suggested+'T12:00:00Z').getUTCDay()===0)suggested=addDays(suggested,1);
-$('#bk-date').value=suggested;
+$('#bk-date').value='';
 const initialService = services.find(s => s.id === qs.get('servico'));
 const initialPro = professionals.find(p => p.id === qs.get('profissional'));
 if (initialService) {
@@ -375,6 +421,7 @@ if (initialService) {
   state.filter = featured.includes(initialService.id) ? 'Destaques' : 'Todos';
 }
 state.professional = initialPro || null;
+state.professionalChosen=Boolean(initialPro);
 renderFilters();
 renderServices();
 renderProfessionals();
@@ -390,8 +437,9 @@ $('#bk-search').addEventListener('input', () => {
   renderServices();
 });
 $('#bk-date').addEventListener('change', () => {
-  renderDays();
-  refreshSlots();
+  state.dateChosen=validSelectedDay();
+  renderDays();refreshSlots();
+  if(state.dateChosen)showStep(3);else $('#bk-inline-error').textContent='Escolha uma data válida de segunda a sábado.';
 });
 $('#bk-slot-retry').addEventListener('click', refreshSlots);
 for (const input of ['#bk-name','#bk-phone','#bk-consent']) $(input).addEventListener('input', () => {$(input).removeAttribute('aria-invalid');$('#bk-form-error').textContent='';invalidateRequest()});
@@ -408,4 +456,7 @@ document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible' && !requestInFlight) refreshSlots();
 });
 
-$('#escolhas').classList.add('bk-direct');
+$('#escolhas').classList.add('bk-direct','bk-auto');
+$('#bk-back').addEventListener('click',()=>showStep(state.step-1));
+progress.forEach((button,i)=>button.addEventListener('click',()=>showStep(i)));
+showStep(state.service&&state.service.category!=='Assinantes'?(state.professionalChosen?2:1):0,{focus:false});

@@ -78,3 +78,56 @@
 .bk-hero-copy{min-width:0}.bk-service-info strong{overflow-wrap:anywhere}.bk-service .bk-service-meta{max-width:105px}.bk-prof{overflow-wrap:anywhere}.bk-day[aria-pressed=true]{color:#fff}.bk-day:disabled{opacity:1;color:#6b6f74;background:#f1f1f1}.bk-slot:focus-visible,.bk-day:focus-visible,.bk-service:focus-visible{outline-offset:1px}.bk-summary #bk-submit:focus-visible{outline-color:#e9e3d8}.bk-ticket-content #bk-status{color:#e9e9e9}.bk-consent input{margin:1px 0 0}.bk-form-error{scroll-margin:20px}.bk-step-heading h3{color:#17191c}
 
 .bk-mode{padding:5px 9px;border-radius:5px;background:#e7e8ea}.bk-service-explore .bk-filters button{min-height:36px}.bk-prof:focus-visible{outline-offset:1px}.bk-service:disabled{cursor:not-allowed}.bk-summary #bk-step-error:not(:empty){margin:8px 0 10px;line-height:1.5}.bk-slot-state{min-height:18px}@media(max-width:760px){.bk-service-explore .bk-search-shell input,#bk-step-2 .bk-preferences input{font-size:16px}.bk-prof{min-height:82px}.bk-step h3{font-size:20px}.bk-ticket-content #bk-submit{min-height:52px}}
+
+/* Automatic steps; editorial team selection uses the existing cutout portraits. */
+.bk-auto-progress{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin:0 0 16px}
+.bk-auto-progress button{min-height:43px;border:0;border-bottom:2px solid #d2d3d5;background:transparent;color:#41464b;text-align:left;padding:8px 5px;font:650 12px/1.3 var(--body)}
+.bk-auto-progress button[aria-current=step]{border-color:#202124;color:#17191c;font-weight:800}
+.bk-auto-progress button.is-complete{color:#3e444a;border-color:#85898e}
+.bk-auto-progress button:disabled{color:#73777b;cursor:default}
+.bk-auto .bk-stage{display:block;min-width:0}
+.bk-auto .bk-step{padding:clamp(16px,2.5vw,32px);border-radius:8px}
+.bk-auto .bk-step-heading{margin:0 0 20px}
+.bk-auto .bk-step h3{font-size:clamp(23px,2.8vw,38px);line-height:1.12}
+.bk-auto .bk-step-heading p{font-size:14px}
+.bk-auto .bk-services{max-height:350px}
+.bk-auto .bk-service{min-height:70px;padding:12px 14px}
+.bk-auto .bk-service-info strong{font-size:17px}
+.bk-auto .bk-service .bk-service-meta{font-size:14px;max-width:none}
+.bk-auto .bk-service:hover,.bk-auto .bk-service[aria-pressed=true]{padding:12px 14px}
+.bk-auto .bk-service-explore{margin-top:18px}
+.bk-auto .bk-service-explore .bk-search-shell input{font-size:16px}
+.bk-auto .bk-workshop-grid{grid-template-columns:minmax(0,1fr) 280px;gap:18px}
+.bk-auto-nav{display:flex;align-items:center;gap:12px;margin-top:12px;min-height:43px}
+.bk-auto-nav button{min-height:43px;border:1px solid #b8bbbf;background:#fff;border-radius:6px;padding:8px 16px;font-size:13px;font-weight:700;color:#202124}
+#bk-inline-error{margin:0;color:#832f25;font-size:12px;line-height:1.5}
+#bk-inline-error:empty{display:none}
+#bk-step-1{background:#ede8dc;border-color:#d4c9b8;overflow:hidden;position:relative}
+.bk-team-choice{display:grid;grid-template-columns:minmax(150px,.8fr) minmax(0,1.2fr);align-items:center;gap:14px}
+.bk-team-choice .bk-professionals{display:flex;flex-direction:column;gap:0}
+.bk-team-choice .bk-prof{display:flex;flex-direction:row;justify-content:space-between;align-items:center;gap:10px;min-height:51px;padding:10px 13px;border:0;border-bottom:1px solid #c6c0b4;border-radius:0;background:transparent;color:#1d1b18;text-align:left;font:750 clamp(15px,1.6vw,22px)/1.3 var(--body);box-shadow:none}
+.bk-team-choice .bk-prof span:last-child{opacity:0;font-size:17px}
+.bk-team-choice .bk-prof:is(:hover,:focus-visible,[aria-pressed=true]){background:#191816;color:#f7f2e9}
+.bk-team-choice .bk-prof:is(:hover,:focus-visible,[aria-pressed=true]) span:last-child{opacity:1}
+.bk-team-choice .bk-prof-any{font-size:13px;min-height:44px;margin-top:8px}
+.bk-team-portrait{position:relative;isolation:isolate;overflow:hidden;min-width:0;margin:0;align-self:stretch;display:grid;align-items:end;min-height:310px;background:linear-gradient(135deg,#f3efe5 0 62%,#d4cabc 62% 82%,#453126 82%);border-radius:0 0 6px 6px}
+.bk-team-portrait img{position:absolute;width:100%;height:100%;inset:0;object-fit:contain;object-position:center bottom;transition:opacity .2s ease}
+.bk-team-portrait figcaption{position:relative;z-index:1;justify-self:start;margin:0 0 10px 10px;background:#191816;color:#f7f2e9;padding:6px 10px;font-size:12px;font-weight:700}
+.bk-team-portrait.is-any img{opacity:.12}
+.bk-team-portrait.is-any figcaption{align-self:center;justify-self:center;margin:12px;text-align:center}
+.bk-auto #bk-step-3 .bk-slots{grid-template-columns:repeat(4,minmax(0,1fr));max-height:none}
+.bk-auto #bk-step-3 .bk-slot{min-height:62px}
+.bk-auto #bk-step-4 .bk-contact-heading{margin:0 0 16px;padding:0;border:0}
+.bk-auto #bk-step-4 .bk-contact-heading p{font-size:13px;color:#555a61}
+.bk-auto #bk-step-4 .bk-form{gap:10px;padding:0}
+.bk-auto #bk-step-4 .bk-name{min-height:48px;border-radius:6px;padding:10px 12px;width:100%}
+.bk-auto #bk-step-4 .bk-consent{margin-top:8px}
+.bk-auto #bk-step-2 .bk-day{min-height:74px}
+.bk-auto #bk-step-2 .bk-day strong{font-size:22px}
+.bk-auto #bk-step-2 .bk-day span{font-size:10px}
+.bk-auto #bk-step-2 .bk-preferences{margin-top:20px;max-width:360px}
+@media(max-width:900px){.bk-auto .bk-workshop-grid{grid-template-columns:minmax(0,1fr)}.bk-auto .bk-summary{position:static}}
+@media(max-width:600px){.bk-auto-progress{gap:3px}.bk-auto-progress button{font-size:10px;padding:7px 0;overflow-wrap:anywhere}.bk-auto .bk-step{padding:14px}.bk-auto .bk-step-heading{margin-bottom:14px}.bk-auto .bk-step h3{font-size:25px}.bk-auto .bk-step-heading p{font-size:12px}.bk-team-choice{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:8px}.bk-team-choice .bk-prof{font-size:14px;min-height:46px;padding:8px}.bk-team-choice .bk-prof-any{font-size:12px}.bk-team-portrait{min-height:275px}.bk-team-portrait figcaption{font-size:10px;padding:5px 7px}.bk-auto #bk-step-3 .bk-slots{grid-template-columns:repeat(3,minmax(0,1fr))}.bk-auto #bk-step-2 .bk-day{min-height:59px}.bk-auto #bk-step-2 .bk-day strong{font-size:18px}.bk-auto #bk-step-2 .bk-day span{font-size:8px}.bk-auto .bk-service .bk-service-meta{font-size:12px}.bk-auto .bk-service-info strong{font-size:15px}}
+@media(prefers-reduced-motion:reduce){.bk-auto *{animation:none!important;transition:none!important}}
+
+.bk-team-portrait.is-any img{visibility:hidden}.bk-auto .bk-step h3:focus{outline:none}.bk-auto .bk-slot:focus-visible{outline-offset:1px}.bk-auto-progress button:disabled{color:#666b70}.bk-auto .bk-team-choice .bk-prof:focus-visible{outline-offset:-3px}
