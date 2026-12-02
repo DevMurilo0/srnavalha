@@ -3,7 +3,7 @@
 .portfolio-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin-bottom:clamp(24px,3vw,44px)}
 .portfolio-kicker{color:var(--portfolio-copper);font:750 11px/1.4 var(--body);letter-spacing:.16em;margin-bottom:16px}
 .portfolio-heading h2{font:720 clamp(39px,5.4vw,80px)/1.01 var(--body);letter-spacing:-.065em;margin:0}
-.portfolio-heading h2 em{font:italic 500 .95em/1.04 Bodoni,Georgia,serif;color:var(--portfolio-copper);letter-spacing:-.055em}
+.portfolio-heading h2 em{font:600 normal .95em/1.04 var(--body);color:var(--portfolio-copper);letter-spacing:inherit}
 .portfolio-heading-note{flex:none;padding-bottom:4px;color:#d1c5b8;text-align:right}
 .portfolio-heading-note p{font:500 clamp(13px,1.25vw,18px)/1.5 var(--body);margin-bottom:15px}
 .portfolio-heading-note span{font:650 9px/1.4 var(--body);letter-spacing:.13em;color:#c9aa90}
