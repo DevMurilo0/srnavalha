@@ -274,3 +274,5 @@ body{background:var(--bk-bg);color:var(--bk-dark)}
  .bk-success-actions{flex-direction:column;align-items:stretch}
  .bk-success-actions button,.bk-success-actions a{text-align:center;justify-content:center}
 }
+
+@media(min-width:681px){.bk-wizard-nav{position:sticky;bottom:0;z-index:5}}

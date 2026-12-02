@@ -76,7 +76,7 @@ function serviceRow(service){
  const {id,name,duration,price,category,description,fromPrice}=service;
  const tool=serviceTools[id];
  return `<article class="service-line" data-service="${esc(id)}" data-search="${esc(name+' '+category)}">
- <a class="service-entry" href="${booking(id)}" aria-label="Agendar ${esc(name)}, ${esc(duration)}, ${fromPrice?'a partir de ':''}${esc(price)}">
+ <a class="service-entry" href="${booking(id)}">
   <div class="service-name"><h3>${esc(name)}</h3><p>${esc(descriptions[id]||description||category)}</p></div>
   <span class="service-duration">${esc(duration)}</span>
   <span class="service-object" aria-hidden="true"><img src="assets/images/the-cut/tools/${tool}.webp" width="400" height="400" loading="lazy" decoding="async" alt=""></span>
