@@ -137,13 +137,14 @@ try{
   new URL(await page.locator('#reply-choice').getAttribute('href')).searchParams.get('acao')==='escolher');
  await page.locator('#reply-choice').click();
  await page.locator('#confirm-action').waitFor({state:'visible'});
+ check('Página mostra serviço, profissional, data e hora separadamente',await page.locator('#confirm-service').isVisible()&&await page.locator('#confirm-professional').isVisible()&&await page.locator('#confirm-date').isVisible()&&await page.locator('#confirm-hour').isVisible());
  await page.locator('#cancel-action').waitFor({state:'visible'});
  await page.screenshot({path:'docs/admin-qa/confirmacao-cliente.png',fullPage:true});
  check('Cliente pode escolher confirmar ou cancelar',
   await page.locator('#confirm-action').isVisible()&&
   await page.locator('#cancel-action').isVisible());
  await page.locator('#cancel-action').click();
- check('Cancelamento exige confirmar a intenção',await page.locator('#decision-dialog').isVisible());
+ check('Cancelamento exige confirmar a intenção',await page.locator('#decision-dialog').isVisible()&&await page.locator('#decision-title').textContent()==='Tem certeza?');
  await page.locator('#decision-back').click();
  check('Voltar não altera o agendamento',await page.locator('#decision-dialog').isHidden()&&
   await page.locator('#confirm-action').isVisible());
@@ -158,6 +159,18 @@ try{
  check('Resposta pelo site aparece em consulta própria',
   await page.locator('#responses-view').isVisible()&&
   await page.locator('#responses-list .site-response-item').count()===1);
+ const directBooking=await page.evaluate(async previous=>{
+  const m=await import('./js/booking-local.js');
+  return m.saveDemoBooking({serviceId:previous.service_id,professionalId:previous.professional_id,slotAt:previous.starts_at,name:'Cliente confirmação direta',phone:'5581999999998'});
+ },replyBooking);
+ await page.goto(base+'/confirmar.html?ref='+encodeURIComponent(directBooking.id)+'&acao=escolher');
+ await page.locator('#confirm-action').waitFor({state:'visible'});
+ await page.locator('#confirm-action').click();
+ await page.waitForFunction(()=>document.querySelector('#confirmation-title').textContent==='Presença confirmada!');
+ check('Confirmação em um clique, sem diálogo adicional',await page.locator('#decision-dialog').isHidden());
+ await page.goto(base+'/admin.html#respostas',{waitUntil:'domcontentloaded'});
+ await page.locator('#responses-view').waitFor({state:'visible'});
+ check('Confirmação direta aparece no registro de respostas',await page.locator('#responses-list .site-response-item').count()===2);
  await page.locator('.dash-sidebar a[href="#main"]').click();
  await page.locator('#admin-logout').click();
  check('Sair retorna ao acesso',await page.locator('#admin-login').isVisible());

@@ -67,3 +67,38 @@ button:disabled{cursor:wait;opacity:.65}
 
 /* Keep the letterforms, not the source raster's opaque dark rectangle. */
 .confirm-logo img{filter:grayscale(1) contrast(2.4);mix-blend-mode:screen}
+
+/* Compact mobile-first confirmation, matching the team workspace. */
+:root{--ink:#211d19;--paper:#f3f1ed;--panel:#fffefa;--line:#ded9d1;--sub:#655e55;--forest:#284b35;--red:#853c30;--focus:#9d7554}
+body{min-height:100svh;display:flex;flex-direction:column}
+.confirm-header{min-height:76px;background:#1b1917;padding:12px clamp(16px,4vw,52px)}
+.confirm-brand-mark{display:block;width:122px;height:auto}
+.confirm-header>span{color:#d9ccbc;letter-spacing:.1em;font-size:10px}
+.confirm-main{flex:1;min-height:0;padding:clamp(20px,4vw,48px) 14px;align-items:center}
+.confirmation-card{width:min(100%,530px);padding:clamp(20px,3.6vw,34px);border-radius:12px;box-shadow:0 8px 30px #211d1909}
+.confirmation-icon{width:40px;height:40px;border-radius:8px;margin-bottom:14px;background:#f0e8de;border-color:#ded0bf;color:#79563c}
+.confirmation-card h1{font:750 clamp(26px,4vw,36px)/1.14 Sora,Manrope,sans-serif;letter-spacing:-.045em;margin-bottom:8px}
+#confirmation-description{font-size:14px;line-height:1.5;margin-bottom:18px}
+.confirmation-details{display:grid;grid-template-columns:1fr 1fr;background:#f7f4ef;border-color:#ded9d1;margin:16px 0 20px;border-radius:8px;padding:3px 14px}
+.confirmation-details>div{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:11px 0;min-width:0}
+.confirmation-details>div:nth-child(-n+3){grid-column:1/-1}
+.confirmation-details>div:nth-child(5){padding-left:12px;border-left:1px solid #ded9d1}
+.confirmation-details>div+div{border-color:#ded9d1}
+.confirmation-details span{font-size:10px;letter-spacing:.07em;color:#655e55}
+.confirmation-details strong{font-size:15px;font-weight:750;text-align:left;color:#211d19;line-height:1.4}
+.confirmation-actions{grid-template-columns:1fr;gap:9px;margin:0}
+.confirmation-actions button{min-height:50px;font-size:14px;border-radius:7px}
+.confirm-no{border-color:#d6c6ba;color:#853c30}
+.confirmation-footnote,.confirmation-help span{color:#655e55}
+.confirmation-footnote{margin-top:12px;font-size:12px}
+.confirmation-help{margin-top:17px;padding-top:15px;gap:6px}
+.confirmation-help a{color:#513725;text-decoration-color:#b99d82}
+.confirm-footer{min-height:0;background:transparent;padding:14px clamp(16px,4vw,52px);color:#655e55}
+.confirmation-mode,.confirmation-error{font-size:12px;padding:9px 11px;border-radius:6px;background:#f0e6d7;color:#61492c;margin:10px 0}
+.confirmation-error{background:#f3e2dd;color:#8a392c}
+.decision-dialog{border-color:#ded9d1;padding:25px;background:#fffefa}
+.decision-dialog>p{color:#655e55}
+.decision-actions button{min-height:48px;font-size:13px}
+.decision-back{border-color:#cfc7bd;color:#38302a}
+.decision-apply.is-cancel{background:#853c30;border-color:#853c30}
+@media(max-width:560px){.confirm-header{min-height:64px}.confirm-brand-mark{width:105px}.confirm-header>span{font-size:9px}.confirm-main{padding:16px 12px}.confirmation-card{padding:20px}.confirmation-icon{margin-bottom:12px}.confirmation-card h1{font-size:26px}.confirmation-details{margin:12px 0 15px}.confirmation-details>div{padding-block:9px}.confirmation-details strong{font-size:14px}.confirmation-actions button{min-height:48px}.confirmation-help{font-size:12px}.decision-actions{grid-template-columns:1fr}}

@@ -143,8 +143,8 @@
     <summary>Como funciona a confirmação pelo WhatsApp? <span aria-hidden="true">⌄</span></summary>
     <ol>
      <li>Toque em <strong>Mensagem</strong> para abrir o aplicativo com o texto e o link de resposta.</li>
-     <li>Confira o número, envie no WhatsApp e registre em <strong>Já enviei no WhatsApp</strong>.</li>
-     <li>O cliente abre o link, escolhe <strong>Confirmar</strong> ou <strong>Cancelar</strong> e confirma a decisão. A resposta aparece neste painel.</li>
+     <li>Confira o número, envie no WhatsApp e registre em <strong>Já enviei</strong>.</li>
+     <li>O cliente abre o link e confirma a presença ou cancela o horário. A resposta aparece automaticamente neste painel.</li>
     </ol>
     <p id="whatsapp-mode-details">O envio é manual. As respostas pelo link só sincronizam entre dispositivos com a agenda compartilhada configurada.</p>
     <a href="https://www.whatsapp.com/download/desktop" target="_blank" rel="noopener noreferrer">Instalar WhatsApp no Windows ↗</a>
@@ -184,16 +184,17 @@
  </main>
 </section>
 <dialog id="message-dialog" class="message-dialog" aria-labelledby="message-title">
- <div class="message-dialog-head"><div><h2 id="message-title">Confirmar envio</h2><p class="message-step-note">Depois de enviar a mensagem no aplicativo, registre o contato aqui.</p></div><button id="message-close" class="dialog-x" type="button" aria-label="Fechar mensagem">×</button></div>
+ <div class="message-dialog-head"><div><h2 id="message-title">Enviar confirmação</h2><p class="message-step-note">O cliente responde pelo link individual do agendamento.</p></div><button id="message-close" class="dialog-x" type="button" aria-label="Fechar mensagem">×</button></div>
  <p id="message-recipient" class="message-recipient"></p>
- <div class="message-preview-head"><span>TEXTO DA MENSAGEM</span><span>WHATSAPP</span></div>
+ <div class="message-preview-head"><span>Mensagem pronta</span><span>WhatsApp</span></div>
  <div class="message-preview"><p id="message-preview"></p></div>
- <p class="message-info" id="message-info">Confira o destinatário e envie no WhatsApp. Depois registre o envio no painel.</p>
+ <p id="message-send-error" class="message-send-error" role="alert" hidden></p>
+ <p class="message-info" id="message-info">Envie a mensagem e registre o envio ao retornar.</p>
  <a class="message-demo-link" id="message-demo-link" href="confirmar.html" hidden>Testar página de resposta neste navegador ↗</a>
  <div class="message-destinations" aria-label="Abrir a mensagem no aplicativo">
-  <a id="message-app-link" class="message-app-link" href="whatsapp://send">Abrir conversa no aplicativo WhatsApp ↗</a>
+  <a id="message-app-link" class="message-app-link" href="whatsapp://send">Abrir WhatsApp ↗</a>
  </div>
- <div class="message-dialog-actions"><button id="message-copy" type="button">Copiar texto</button><button id="message-dismiss" type="button">Ainda não enviei</button><button id="message-confirm-sent" type="button">Já enviei no WhatsApp</button></div>
+ <div class="message-dialog-actions"><button id="message-copy" type="button">Copiar mensagem</button><button id="message-dismiss" type="button">Fechar</button><button id="message-confirm-sent" type="button">Já enviei</button></div>
 </dialog>
 <dialog id="status-dialog" class="status-dialog" aria-labelledby="status-title">
  <p class="micro-label">REVISAR AGENDAMENTO</p>

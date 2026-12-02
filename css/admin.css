@@ -931,3 +931,20 @@ body{background:var(--paper);color:var(--ink)}
 @media(max-width:360px){.mobile-admin-nav{gap:9px}.mobile-admin-nav a{font-size:10px}.agenda-quick-tools{grid-template-columns:1fr}.stats .stat{padding:10px}.auth-main{padding-inline:16px}}
 
 .demo-credentials[hidden]{display:none!important}.auth-message>p.auth-kicker{color:#c8a588}.dash-content,.dash-wrap,.appointment,.agenda-controls{min-width:0}.dash-sidebar .side-booking-link{color:#e4d7c7}.dash-sidebar .side-bottom button{color:#f2e7da}.agenda-quick-tools select:focus-visible,.agenda-quick-tools input:focus-visible{outline:2px solid #79563c;outline-offset:2px}.appointment-actions .action-main a,.appointment-actions .action-main button{min-height:42px}.appointment-actions .action-main .action-confirm{white-space:normal}.auth-main .login-card input{max-width:100%}@media(max-width:800px){.auth-art{min-height:0}.auth-layout{min-height:100svh}.auth-message{margin:0}.auth-brand{gap:8px}.auth-foot{position:static;margin:28px 0 0}.auth-main{padding-bottom:25px}}@media(prefers-reduced-motion:reduce){.stats .stat{transition:none}}
+
+/* Confirmation message: one primary action, concise preview and clear delivery status. */
+.message-dialog{width:min(94vw,510px);max-height:90svh;overflow:auto;padding:24px;background:#fffefa;border:1px solid #ded9d1;border-radius:12px}
+.message-dialog-head h2{font-size:24px;color:#211d19}
+.message-step-note,.message-info{color:#655e55}
+.message-recipient{font-size:14px;color:#211d19;font-weight:750;margin:14px 0}
+.message-preview-head{color:#655e55;font-size:11px;letter-spacing:0}
+.message-preview{padding:12px 14px;background:#f5f2ed;border:1px solid #ded9d1;border-radius:7px}
+.message-preview p{font-size:13px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+.message-info{background:none;border:0;padding:0;margin:12px 0;font-size:12px;line-height:1.55}
+.message-destinations .message-app-link{display:flex;justify-content:center;align-items:center;background:#284b35;color:white;min-height:48px;border:0;border-radius:7px;font-size:14px;font-weight:750}
+.message-dialog-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px}
+.message-dialog-actions #message-confirm-sent{grid-column:1/-1;min-height:48px;background:#211d19;color:#fff;border-color:#211d19;border-radius:7px}
+.message-dialog-actions #message-copy,.message-dialog-actions #message-dismiss{background:#fff;color:#51473e;border-color:#cfc7bd;border-radius:6px;font-size:12px}
+.message-send-error{background:#f3e2dd;color:#8a392c;padding:9px 12px;border-radius:5px;font-size:12px}
+.message-send-error[hidden]{display:none!important}
+@media(max-width:560px){.message-dialog{padding:19px}.message-dialog-head h2{font-size:21px}.message-preview p{font-size:12px}}

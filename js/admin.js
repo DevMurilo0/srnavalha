@@ -150,16 +150,16 @@ function composeMessage(booking){
  const name=String(booking.customer_name||'Cliente').trim().split(/\s+/)[0];
  const link=booking.links?.reply;
  const lines=[
-  'Olá, '+name+'! Tudo bem? 😊',
-  'Aqui é da Barbearia Sr. Navalha.',
+  'Olá, '+name+'! Aqui é da Barbearia Sr. Navalha.',
   '',
-  'Seu horário: '+fmtDay(booking.starts_at)+' às '+fmtHour(booking.starts_at)+'.',
-  booking.service_name+' com '+booking.professional_name+'.',
+  'Seu agendamento:',
+  'Serviço: '+booking.service_name,
+  'Profissional: '+booking.professional_name,
+  'Data: '+fmtFull(booking.starts_at),
+  'Horário: '+fmtHour(booking.starts_at),
   '',
-  ...(link?['Confirme ou cancele seu horário neste link:',link]
-   :['Para confirmar ou cancelar, entre em contato com a barbearia.']),
-  '',
-  'Ficou com alguma dúvida? Pode responder esta mensagem por aqui! 💈'
+  ...(link?['Você vai comparecer? Confirme ou cancele pelo link:',link]
+   :['Para confirmar ou cancelar, entre em contato com a barbearia.'])
  ];
  return lines.join('\n');
 }
@@ -168,11 +168,13 @@ function prepareMessage(booking,appLink){
  $('#message-app-link').href=appLink;
  $('#message-recipient').textContent=booking.customer_name+' · '+String(booking.customer_phone||'').replace(/^55/,'+55 ');
  $('#message-preview').textContent=composeMessage(booking);
- $('#message-copy').textContent='Copiar texto';
+ $('#message-copy').textContent='Copiar mensagem';
+ $('#message-send-error').hidden=true;
+ $('#message-send-error').textContent='';
  const link=booking.links?.reply;
  $('#message-info').textContent=link
-  ?'O WhatsApp abrirá com a mensagem e o link de confirmação. Confira o número, envie e registre o contato ao voltar.'
-  :'Modo demonstração: o WhatsApp abrirá com a mensagem, mas sem link público. Para testar a confirmação entre dispositivos, configure a agenda compartilhada.';
+  ?'Envie a mensagem no WhatsApp. Ao retornar, toque em Já enviei. A presença só muda quando o cliente responder ou a equipe confirmar manualmente.'
+  :'Demonstração local. Não há link válido para outro dispositivo. Use a prévia abaixo para testar a resposta neste navegador.';
  const demo=$('#message-demo-link');
  demo.hidden=Boolean(link);
  if(!link)demo.href=confirmationUrls(booking).reply;
@@ -224,10 +226,10 @@ $('#message-confirm-sent').addEventListener('click',async()=>{
    if(!reply.ok)throw Error('Não foi possível registrar o envio. Tente novamente.');
   }else markDemoMessageSent(previewBooking.id);
   $('#message-dialog').close();
-  feedback('Envio registrado pela equipe. O agendamento continua aguardando a resposta do cliente.');
+  feedback('Envio registrado. A resposta do cliente será exibida na agenda.');
   previewBooking=null;
   await renderDashboard();
- }catch(error){feedback(error.message||'Não foi possível registrar o envio.','error')}
+ }catch(error){const node=$('#message-send-error');node.textContent=error.message||'Não foi possível registrar o envio.';node.hidden=false;}
  finally{button.disabled=false}
 });
 function actionButton(text,kind,fn,disabled=false){
@@ -297,8 +299,8 @@ function createRow(booking){
  const pill=el('span','status '+(status==='pending'?'':status),STATUS[status]?.[0]||'Aguardando');
  state.append(pill);
  const messageSent=Boolean(booking.whatsapp_manual_sent_at);
- state.append(el('span','contact-chip '+(messageSent?'is-sent':'is-pending'),messageSent?'Mensagem enviada':'Envio não registrado'));
- if(messageSent)state.append(el('small','message-indicator','Registrado pela equipe'));
+ state.append(el('span','contact-chip '+(messageSent?'is-sent':'is-pending'),messageSent?'Mensagem enviada':'Sem mensagem'));
+ if(messageSent)state.append(el('small','message-indicator sr-only','Registrado pela equipe'));
  if(status!=='pending')state.append(el('small','reply-channel',responseSourceLabel(booking)));
  const actions=el('div','appointment-actions');
  const group=el('div','action-main');
@@ -310,7 +312,7 @@ function createRow(booking){
  const options=el('div','manage-actions');
  options.append(
   actionButton('Cancelar horário','action-danger',()=>changeStatus(booking,'cancelled'),status==='cancelled'),
-  actionButton('Simular resposta','action-secondary',()=>openResponsePreview(booking))
+  actionButton(sharedMode?'Abrir link de resposta':'Simular resposta','action-secondary',()=>openResponsePreview(booking))
  );
  menu.append(toggle,options);
  actions.append(group,menu);
@@ -582,5 +584,5 @@ window.addEventListener('storage',event=>{if(event.key===BOOKING_STORAGE_KEY)ren
 window.addEventListener('pageshow',()=>renderDashboard());
 window.addEventListener('visibilitychange',()=>{if(!document.hidden)void renderDashboard()});
 // Server webhooks persist responses asynchronously; refresh the live panel automatically.
-setInterval(()=>{if(sharedMode&&!document.hidden&&!$('#dashboard').hidden)void renderDashboard()},15000);
+setInterval(()=>{if(sharedMode&&!document.hidden&&!$('#dashboard').hidden)void renderDashboard()},10000);
 void presentDashboard();

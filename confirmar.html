@@ -3,7 +3,9 @@
 <head>
  <meta charset="utf-8">
  <meta name="viewport" content="width=device-width,initial-scale=1">
- <meta name="theme-color" content="#1d2821">
+ <meta name="theme-color" content="#1b1917">
+ <meta name="robots" content="noindex, nofollow">
+ <meta name="referrer" content="no-referrer">
  <meta name="description" content="Confirme ou cancele seu agendamento na Barbearia Sr. Navalha.">
  <title>Confirmar horário · Sr. Navalha</title>
  <link rel="icon" href="assets/decor/favicon-v8.png">
@@ -12,27 +14,30 @@
 </head>
 <body>
  <header class="confirm-header">
-  <a href="index.html" class="confirm-logo" aria-label="Sr. Navalha · início"><img src="assets/images/v8/logo-320.webp" alt="Sr. Navalha" width="130" height="95"></a>
-  <span>AGENDAMENTO · GRAVATÁ / PE</span>
+  <a href="index.html" class="confirm-logo" aria-label="Sr. Navalha · início"><svg class="confirm-brand-mark" viewBox="0 34 640 330" aria-hidden="true" focusable="false"><defs><filter id="confirmation-logo-filter" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 .965 0 0 0 0 .95 0 0 0 0 .925 .466 .466 .466 0 -.34"/></filter></defs><image href="assets/images/v8/logo-640.webp" width="640" height="412" filter="url(#confirmation-logo-filter)"/></svg></a>
+  <span>CONFIRMAÇÃO DE HORÁRIO</span>
  </header>
  <main class="confirm-main">
   <section class="confirmation-card" aria-labelledby="confirmation-title">
    <div class="confirmation-icon" id="confirmation-icon" aria-hidden="true">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" width="25" height="25"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18M8 15l3 3 5-5"/></svg>
    </div>
-   <h1 id="confirmation-title">Vamos confirmar seu horário?</h1>
-   <p id="confirmation-description">Confira os detalhes e escolha uma opção abaixo.</p>
+   <h1 id="confirmation-title">Consultando seu horário…</h1>
+   <p id="confirmation-description">Aguarde enquanto carregamos os dados do atendimento.</p>
+   <p id="confirmation-mode" class="confirmation-mode" hidden>Modo de demonstração. A resposta fica neste navegador.</p>
    <div class="confirmation-details" id="confirmation-details" hidden>
     <div><span>CLIENTE</span><strong id="confirm-client">Não informado</strong></div>
     <div><span>SERVIÇO</span><strong id="confirm-service">Não informado</strong></div>
     <div><span>PROFISSIONAL</span><strong id="confirm-professional">Não informado</strong></div>
-    <div><span>DATA E HORÁRIO</span><strong id="confirm-date">Não informado</strong></div>
+    <div><span>DATA</span><strong id="confirm-date">Não informado</strong></div>
+    <div><span>HORÁRIO</span><strong id="confirm-hour">Não informado</strong></div>
    </div>
    <div class="confirmation-actions" id="confirmation-actions" hidden>
-    <button type="button" class="confirm-yes" id="confirm-action">Vou comparecer</button>
-    <button type="button" class="confirm-no" id="cancel-action">Cancelar horário</button>
+    <button type="button" class="confirm-yes" id="confirm-action">Confirmar presença</button>
+    <button type="button" class="confirm-no" id="cancel-action">Cancelar agendamento</button>
    </div>
-   <p class="confirmation-footnote" id="confirmation-footnote">Sua escolha será registrada na agenda da barbearia após a confirmação.</p>
+   <p id="confirmation-error" class="confirmation-error" role="alert" hidden></p>
+   <p class="confirmation-footnote" id="confirmation-footnote">Sua resposta será registrada na agenda da barbearia.</p>
    <div class="confirmation-help">
     <span>Ficou com alguma dúvida?</span>
     <a href="https://wa.me/5581995722396" target="_blank" rel="noopener noreferrer">Falar com a barbearia</a>
@@ -44,8 +49,8 @@
   <p id="decision-description">Confirme sua escolha para atualizar a agenda.</p>
   <p id="decision-error" class="decision-error" role="alert" hidden></p>
   <div class="decision-actions">
-   <button id="decision-back" type="button" class="decision-back">Voltar</button>
-   <button id="decision-apply" type="button" class="decision-apply">Sim, confirmar</button>
+   <button id="decision-back" type="button" class="decision-back" autofocus>Manter horário</button>
+   <button id="decision-apply" type="button" class="decision-apply is-cancel">Sim, cancelar</button>
   </div>
  </dialog>
  <footer class="confirm-footer"><span>SR. NAVALHA · GRAVATÁ</span><a href="index.html">Voltar ao site</a></footer>

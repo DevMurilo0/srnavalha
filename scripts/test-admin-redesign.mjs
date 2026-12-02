@@ -80,3 +80,6 @@ console.log('Sr. Navalha admin redesign checks passed.');
 check('Team area includes direct professional and day filters',html.includes('id="admin-professional"')&&html.includes('id="admin-day"')&&js.includes("professionalFilter!=='all'"));
 check('Login distinguishes unavailable and demo modes',html.includes('id="auth-mode"')&&js.includes('healthKnown')&&js.includes('loginBusy'));
 check('Pending bookings have direct confirmation action',js.includes("group.append(actionButton('Confirmar presença','action-confirm'"));
+
+check('Confirmation page separates date and time and only cancellation opens the dialog',customer.includes('id="confirm-hour"')&&customerJs.includes("if(decision==='confirmar'){void applyDecision();return;}")&&customerJs.includes("cancel?'Tem certeza?':"));
+check('Signed links cannot silently use the demo store',customerJs.includes('if(exp||sig){shared=true;}'));
