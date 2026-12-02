@@ -67,14 +67,60 @@ function showStep(index,{focus=true}={}){
  }
  updateSummary();
 }
-function previewProfessional(pro){
- const image=$('#bk-pro-preview'),caption=$('#bk-pro-preview-name'),figure=image.closest('figure');
- if(!pro){figure.classList.add('is-any');image.alt='';caption.textContent='Primeiro profissional disponível';return;}
- figure.classList.remove('is-any');
- const url='assets/images/the-cut/team/'+pro.id+'.webp';
- if(image.getAttribute('src')!==url)image.src=url;
- image.alt=pro.name+', profissional da Sr. Navalha';
- caption.textContent=pro.name;
+// Match the home team's left-to-right portrait choreography.
+const portraitCache=new Map();
+let portraitSerial=0,requestedPortrait;
+function portraitSource(pro){return 'assets/images/the-cut/team/'+pro.id+'.webp'}
+function preloadPortrait(pro){
+ if(!portraitCache.has(pro.id)){const image=new Image();image.src=portraitSource(pro);portraitCache.set(pro.id,image);}
+ return portraitCache.get(pro.id);
+}
+function settlePortraits(){
+ const stage=$('.bk-portrait-stage');
+ if(!stage)return;
+ stage.querySelectorAll('img').forEach(img=>{
+  img.getAnimations().forEach(animation=>animation.cancel());
+  if(img.classList.contains('is-departing'))img.remove();
+ });
+}
+reduceMotion.addEventListener('change',()=>{if(reduceMotion.matches)settlePortraits()});
+async function previewProfessional(pro){
+ const stage=$('.bk-portrait-stage'),figure=stage.closest('figure'),caption=$('#bk-pro-preview-name');
+ const id=pro?.id||'any';
+ if(requestedPortrait===id)return;
+ requestedPortrait=id;
+ const token=++portraitSerial;
+ if(!pro){
+  settlePortraits();figure.classList.add('is-any');
+  caption.textContent='Primeiro profissional disponível';return;
+ }
+ const prepared=preloadPortrait(pro);
+ try{await prepared.decode()}catch{
+  if(!prepared.complete||!prepared.naturalWidth){if(token===portraitSerial)requestedPortrait=undefined;return;}
+ }
+ if(token!==portraitSerial)return;
+ const wasAny=figure.classList.contains('is-any');
+ figure.classList.remove('is-any');caption.textContent=pro.name;
+ const existing=stage.querySelector('img.is-current');
+ if(existing?.getAttribute('src')===portraitSource(pro))return;
+ const startTransform=existing?getComputedStyle(existing).transform:'none';
+ const startOpacity=existing?getComputedStyle(existing).opacity:'1';
+ const departing=[...stage.querySelectorAll('img.is-departing')];
+ departing.slice(0,Math.max(0,departing.length-1)).forEach(img=>{img.getAnimations().forEach(a=>a.cancel());img.remove()});
+ if(existing){existing.getAnimations().forEach(a=>a.cancel());existing.removeAttribute('id');existing.removeAttribute('alt');existing.setAttribute('aria-hidden','true');existing.classList.replace('is-current','is-departing');}
+ const next=document.createElement('img');
+ next.id='bk-pro-preview';next.className='is-current';next.src=portraitSource(pro);next.alt=pro.name+', profissional da Sr. Navalha';next.width=pro.id==='damiao'?725:800;next.height=next.width;
+ stage.append(next);
+ if(!reduceMotion.matches&&typeof next.animate==='function'&&!$('#bk-step-1').hidden){
+  const distance=Math.max(100,Math.ceil(stage.clientWidth*1.2));
+  const config={duration:1650,easing:'cubic-bezier(.4,.03,.19,1)',fill:'both'};
+  if(existing&&!wasAny){
+   const exit=existing.animate([{offset:0,opacity:Number(startOpacity),transform:startTransform},{offset:.76,opacity:1,transform:'translate3d('+distance*.82+'px,0,0)'},{offset:1,opacity:0,transform:'translate3d('+distance+'px,0,0)'}],config);
+   exit.finished.catch(()=>{}).finally(()=>{exit.cancel();existing.remove()});
+  }else existing?.remove();
+  const enter=next.animate([{offset:0,opacity:0,transform:'translate3d('+(-distance)+'px,0,0)'},{offset:.24,opacity:1,transform:'translate3d('+(-distance*.72)+'px,0,0)'},{offset:.88,opacity:1,transform:'translate3d(5px,0,0)'},{offset:1,opacity:1,transform:'translate3d(0,0,0)'}],{...config,duration:1760});
+  enter.finished.catch(()=>{}).finally(()=>enter.cancel());
+ }else existing?.remove();
 }
 function dateAtRecife(value = new Date()) {
   const parts = new Intl.DateTimeFormat('en-US', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(value);
@@ -211,9 +257,12 @@ function renderProfessionals(){
   button.type='button';button.className='bk-prof'+(!pro?' bk-prof-any':'');
   button.dataset.pro=pro?.id||'any';
   button.setAttribute('aria-pressed',String(state.professionalChosen&&(state.professional?.id||'any')===(pro?.id||'any')));
-  const name=document.createElement('span');name.textContent=pro?.name||'Sem preferência';
-  const arrow=document.createElement('span');arrow.setAttribute('aria-hidden','true');arrow.textContent='↗';
-  button.append(name,arrow);
+  const thumb=document.createElement('span');thumb.className='bk-prof-thumb';thumb.setAttribute('aria-hidden','true');
+  if(pro){const image=document.createElement('img');image.src=pro.image;image.alt='';image.width=48;image.height=48;image.decoding='async';thumb.append(image);preloadPortrait(pro);}
+  else{thumb.textContent='✳';}
+  const name=document.createElement('span');name.className='bk-prof-name';name.textContent=pro?.name||'Sem preferência';
+  const arrow=document.createElement('span');arrow.className='bk-prof-arrow';arrow.setAttribute('aria-hidden','true');arrow.textContent='↗';
+  button.append(thumb,name,arrow);
   button.addEventListener('pointerenter',()=>previewProfessional(pro));
   button.addEventListener('focus',()=>previewProfessional(pro));
   button.addEventListener('click',()=>{
@@ -226,7 +275,8 @@ function renderProfessionals(){
   fragment.append(button);
  }
  container.replaceChildren(fragment);
- container.onpointerleave=()=>previewProfessional(state.professionalChosen?state.professional:professionals.find(p=>p.id==='eduardo'));
+ // Keep the last preview in view until another name is hovered or focused.
+ container.onpointerleave=null;
  previewProfessional(state.professionalChosen?state.professional:professionals.find(p=>p.id==='eduardo'));
 }
 function renderDays() {

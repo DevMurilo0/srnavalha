@@ -131,3 +131,26 @@
 @media(prefers-reduced-motion:reduce){.bk-auto *{animation:none!important;transition:none!important}}
 
 .bk-team-portrait.is-any img{visibility:hidden}.bk-auto .bk-step h3:focus{outline:none}.bk-auto .bk-slot:focus-visible{outline-offset:1px}.bk-auto-progress button:disabled{color:#666b70}.bk-auto .bk-team-choice .bk-prof:focus-visible{outline-offset:-3px}
+
+/* Booking brand uses the same cropped, high-resolution mark as the home. */
+.bk-header{height:80px;padding-inline:clamp(16px,4vw,56px);gap:16px}
+.bk-brand{gap:18px}
+.bk-brand .bk-official-logo{display:block;width:clamp(108px,10vw,142px);height:auto;aspect-ratio:640/330;flex:none;overflow:visible}
+.bk-brand span{color:#d1d0ce;font-size:10px;letter-spacing:.15em}
+.bk-return{margin-left:auto;border:0;padding:12px 0;color:#f4f2ed}
+.bk-hero .bk-mode{margin-top:6px}
+.bk-team-choice .bk-prof{display:grid;grid-template-columns:44px minmax(0,1fr) 16px;justify-content:initial;gap:10px;min-height:60px;padding:8px 10px}
+.bk-team-choice .bk-prof-thumb{display:grid;place-items:center;width:44px;height:44px;overflow:hidden;border-radius:50%;background:#d6c9b9;color:#302820;flex:none;font-size:19px}
+.bk-team-choice .bk-prof-thumb img{width:100%;height:100%;object-fit:cover;object-position:center 30%;border-radius:50%;filter:none;margin:0}
+.bk-team-choice .bk-prof-name{min-width:0;overflow-wrap:anywhere}
+.bk-team-choice .bk-prof-arrow{opacity:0;font-size:17px}
+.bk-team-choice .bk-prof:is(:hover,:focus-visible,[aria-pressed=true]) .bk-prof-arrow{opacity:1}
+.bk-team-choice .bk-prof-any{font-size:13px;margin-top:5px}
+.bk-team-portrait{min-height:370px}
+.bk-portrait-stage{position:absolute;inset:0;overflow:hidden;isolation:isolate}
+.bk-portrait-stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center bottom;transform:translate3d(0,0,0);opacity:1;transition:none;pointer-events:none}
+.bk-portrait-stage img.is-departing{z-index:0}
+.bk-portrait-stage img.is-current{z-index:1}
+@media(max-width:760px){.bk-header{height:70px}.bk-brand .bk-official-logo{width:112px}.bk-brand span{display:none}.bk-return{font-size:12px}}
+@media(max-width:600px){.bk-team-choice .bk-prof{grid-template-columns:30px minmax(0,1fr) 11px;gap:5px;padding:7px 4px;min-height:49px;font-size:13px}.bk-team-choice .bk-prof-thumb{width:30px;height:30px;font-size:14px}.bk-team-choice .bk-prof-any{font-size:11px}.bk-team-choice .bk-prof-arrow{font-size:13px}.bk-team-portrait{min-height:302px}}
+@media(prefers-reduced-motion:reduce){.bk-portrait-stage img{transform:none!important}}

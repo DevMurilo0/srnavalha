@@ -8,7 +8,7 @@ await ctx.route('**/api/health',r=>r.fulfill({json:{enabled:false}}));
 try{
  const p=await ctx.newPage();await p.goto(base+'/agendar.html?servico=cortee&profissional=damiao');await p.waitForSelector('.bk-direct');
  await p.waitForFunction(()=>document.querySelector('#bk-mode').textContent.includes('Modo de teste'));
- assert.equal(await p.locator('.bk-prof[aria-pressed=true]').textContent(),'Damião');
+ assert.equal(await p.locator('.bk-prof[aria-pressed=true] .bk-prof-name').textContent(),'Damião');
  assert.equal(await p.locator('.bk-service[data-id=cortee]').getAttribute('aria-pressed'),'true');
  let day=await p.locator('#bk-date').getAttribute('min');let d=new Date(day+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+1);if(d.getUTCDay()===0)d.setUTCDate(d.getUTCDate()+1);day=d.toISOString().slice(0,10);
  await p.locator('#bk-date').fill(day);await p.locator('#bk-date').dispatchEvent('change');await p.locator('.bk-slot').last().click();
