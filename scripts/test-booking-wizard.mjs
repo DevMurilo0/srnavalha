@@ -22,16 +22,22 @@ try{
   await p.locator('.bk-service[data-id=cortee]').click();
   check(width+' serviço avança para equipe',await p.locator('#bk-step-1:visible').count()===1);
   check(width+' miniaturas dos cinco profissionais',await p.locator('.bk-prof-thumb img').count()===5);
-  await p.locator('[data-pro=damiao]').hover();
+  if(width<=760){
+   check(width+' confirmação inicialmente escondida',await p.locator('#bk-confirm-pro').isHidden());
+   await p.locator('[data-pro=damiao]').click();
+   check(width+' toque não avança e botão mostra nome',await p.locator('#bk-step-1').isVisible()&&(await p.locator('#bk-confirm-pro-label').textContent())==='Cortar com Damião?');
+  }else await p.locator('[data-pro=damiao]').hover();
   await p.waitForFunction(()=>document.querySelector('#bk-pro-preview')?.getAttribute('src')==='assets/images/the-cut/team/damiao.webp');
   check(width+' foto troca no hover',await p.locator('#bk-pro-preview').getAttribute('src')==='assets/images/the-cut/team/damiao.webp');
-  await p.locator('[data-pro=eduardo]').hover();
+  if(width<=760)await p.locator('[data-pro=eduardo]').click();else await p.locator('[data-pro=eduardo]').hover();
   await p.waitForFunction(()=>document.querySelector('#bk-pro-preview')?.getAttribute('src')==='assets/images/the-cut/team/eduardo.webp');
   check(width+' retrato da equipe',await p.locator('#bk-pro-preview').getAttribute('src')==='assets/images/the-cut/team/eduardo.webp');
   await p.locator('#bk-pro-preview').evaluate(img=>img.decode());
   await p.screenshot({path:'docs/booking-v5/team-'+width+'.png',fullPage:true});
   await p.locator('[data-pro=any]').click();
+  if(width<=760){check(width+' sem preferência aguarda confirmação',await p.locator('#bk-step-1').isVisible()&&await p.locator('#bk-confirm-pro').isVisible());await p.locator('#bk-confirm-pro').click();}else check(width+' desktop não tem confirmação extra',await p.locator('#bk-confirm-pro').isHidden());
   check(width+' profissional avança para data',await p.locator('#bk-step-2:visible').count()===1);
+  check(width+' hoje tem destaque e data completa',await p.locator('.bk-day.is-today[aria-current=date]').count()===1&&(await p.locator('#bk-today-date').textContent()).length>8);
   const day=await p.locator('#bk-date').getAttribute('min');const d=new Date(day+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+1);if(d.getUTCDay()===0)d.setUTCDate(d.getUTCDate()+1);
   await p.locator('#bk-date').fill(d.toISOString().slice(0,10));await p.locator('#bk-date').dispatchEvent('change');
   await p.locator('.bk-slot').first().waitFor();check(width+' data avança para horários',await p.locator('#bk-step-3:visible').count()===1&&await p.locator('.bk-slot').count()>0);

@@ -30,9 +30,11 @@ const panels=[...document.querySelectorAll('.bk-step')];
 const progress=[...document.querySelectorAll('[data-book-step]')];
 const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
 let transition;
+const mobileBooking=matchMedia('(max-width: 760px)');
+let draftProfessional;
 function maxStep(){
  if(!state.service||state.service.category==='Assinantes')return 0;
- if(!state.professionalChosen)return 1;
+ if(!state.professionalChosen||(mobileBooking.matches&&state.step===1&&draftProfessional!==undefined&&draftProfessional!==state.professional))return 1;
  if(!state.dateChosen||!validSelectedDay())return 2;
  return state.slot?4:3;
 }
@@ -55,6 +57,8 @@ function showStep(index,{focus=true}={}){
  if(requestInFlight||index<0||index>maxStep())return;
  transition?.cancel();
  state.step=index;
+ if(index===1){draftProfessional=state.professionalChosen?state.professional:undefined;syncProfessionalChoice();}
+ if(index===2)renderDays();
  panels.forEach((panel,i)=>panel.hidden=i!==index);
  $('#bk-inline-error').textContent='';
  syncProgress();
@@ -249,6 +253,32 @@ function renderServices() {
   container.replaceChildren(fragment);
   $('#bk-empty').hidden = !!selected.length;
 }
+function syncProfessionalChoice(){
+ const selected=mobileBooking.matches?draftProfessional:(state.professionalChosen?state.professional:undefined);
+ const button=$('#bk-confirm-pro');
+ document.querySelectorAll('#bk-professionals .bk-prof').forEach(item=>item.setAttribute('aria-pressed',String(selected!==undefined&&item.dataset.pro===(selected?.id||'any'))));
+ button.hidden=!mobileBooking.matches||draftProfessional===undefined;
+ button.disabled=requestInFlight;
+ if(draftProfessional!==undefined)$('#bk-confirm-pro-label').textContent=draftProfessional?'Cortar com '+draftProfessional.name+'?':'Continuar sem preferência';
+}
+function commitProfessional(pro){
+ if(requestInFlight)return;
+ if(state.professional?.id!==pro?.id)state.slot=null;
+ state.professional=pro;state.professionalChosen=true;
+ draftProfessional=pro;
+ syncProfessionalChoice();
+ refreshSlots();showStep(2);
+}
+$('#bk-confirm-pro').addEventListener('click',()=>{
+ if(mobileBooking.matches&&state.step===1&&draftProfessional!==undefined)commitProfessional(draftProfessional);
+});
+mobileBooking.addEventListener('change',()=>{
+ if(state.step===1){
+  draftProfessional=state.professionalChosen?state.professional:undefined;
+  syncProfessionalChoice();syncProgress();
+  previewProfessional(state.professionalChosen?state.professional:professionals.find(p=>p.id==='eduardo'));
+ }
+});
 function renderProfessionals(){
  const container=$('#bk-professionals'),fragment=document.createDocumentFragment();
  const ordered=[...professionals].sort((a,b)=>(a.id==='eduardo'?-1:b.id==='eduardo'?1:a.name.localeCompare(b.name,'pt-BR')));
@@ -263,14 +293,16 @@ function renderProfessionals(){
   const name=document.createElement('span');name.className='bk-prof-name';name.textContent=pro?.name||'Sem preferência';
   const arrow=document.createElement('span');arrow.className='bk-prof-arrow';arrow.setAttribute('aria-hidden','true');arrow.textContent='↗';
   button.append(thumb,name,arrow);
-  button.addEventListener('pointerenter',()=>previewProfessional(pro));
-  button.addEventListener('focus',()=>previewProfessional(pro));
+  button.addEventListener('pointerenter',event=>{if(!mobileBooking.matches&&event.pointerType!=='touch')previewProfessional(pro)});
+  button.addEventListener('focus',()=>{if(!mobileBooking.matches)previewProfessional(pro)});
   button.addEventListener('click',()=>{
    if(requestInFlight)return;
-   if(state.professional?.id!==pro?.id)state.slot=null;
-   state.professional=pro;state.professionalChosen=true;
-   container.querySelectorAll('.bk-prof').forEach(item=>item.setAttribute('aria-pressed',String(item===button)));
-   refreshSlots();showStep(2);
+   if(mobileBooking.matches){
+    draftProfessional=pro;void previewProfessional(pro);
+    syncProfessionalChoice();syncProgress();
+    return;
+   }
+   commitProfessional(pro);
   });
   fragment.append(button);
  }
@@ -282,6 +314,7 @@ function renderProfessionals(){
 function renderDays() {
   const wrapper = $('#bk-days');
   const today = dateAtRecife();
+  $('#bk-today-date').textContent=new Intl.DateTimeFormat('pt-BR',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'}).format(new Date(today+'T12:00:00Z')).replace('-feira','');
   const chosen = $('#bk-date').value;
   const focusedDay = wrapper.contains(document.activeElement) ? document.activeElement.dataset.day : null;
   wrapper.replaceChildren(...Array.from({ length: 7 }, (_, index) => {
@@ -289,10 +322,11 @@ function renderDays() {
     const button = document.createElement('button');
     const weekday = new Intl.DateTimeFormat('pt-BR', { weekday: 'short', timeZone: 'UTC' }).format(new Date(date + 'T12:00:00Z')).replace('.', '');
     button.type = 'button';
-    button.className = 'bk-day';
+    button.className = 'bk-day'+(index===0?' is-today':'');
+    if(index===0)button.setAttribute('aria-current','date');
     button.dataset.day = date;
     button.setAttribute('aria-pressed', String(date === chosen));
-    button.setAttribute('aria-label', readableDate(date));
+    button.setAttribute('aria-label', (index===0?'Hoje, ':'')+readableDate(date));
      button.disabled=new Date(date+'T12:00:00Z').getUTCDay()===0;
     const heading = document.createElement('span');
     heading.textContent = index === 0 ? 'HOJE' : weekday.toUpperCase();
