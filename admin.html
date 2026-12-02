@@ -41,9 +41,11 @@
   <div class="side-caption">GESTÃO DA BARBEARIA</div>
   <nav aria-label="Navegação administrativa">
    <a class="active" href="#main" data-admin-nav="overview" aria-current="page">Visão geral</a>
+   <a href="#mensagens" data-admin-nav="send">Enviar mensagem <span class="side-response-count" title="Agendamentos de amanhã sem mensagem" id="side-send-count">0</span></a>
+   <a href="#sem-confirmacao" data-admin-nav="waiting">Presenças sem confirmação <span class="side-response-count" title="Aguardando resposta de hoje e amanhã" id="side-waiting-count">0</span></a>
+   <a href="#confirmados" data-admin-nav="confirmed">Presenças confirmadas <span class="side-confirmed-count" title="Presenças confirmadas de hoje" id="side-confirmed-count">0</span></a>
    <a href="#agenda-list" data-admin-nav="agenda">Agenda completa</a>
    <a href="#respostas" data-admin-nav="responses">Respostas dos clientes <span class="side-response-count" id="side-response-count">0</span></a>
-   <a href="#confirmados" data-admin-nav="confirmed">Presenças confirmadas <span class="side-confirmed-count" id="side-confirmed-count">0</span></a>
   </nav>
   <a class="side-booking-link" href="agendar.html">Abrir agendamento <span aria-hidden="true">↗</span></a>
   <div class="side-bottom"><span>GRAVATÁ · PERNAMBUCO</span><button id="admin-logout" type="button">Sair do painel ↗</button></div>
@@ -52,7 +54,7 @@
   <header class="dash-top"><div class="dash-breadcrumb">SR. NAVALHA <span class="breadcrumb-separator">/</span> <span id="current-view-label">VISÃO GERAL</span></div><div class="dash-top-right"><span id="delivery-mode" class="delivery-mode">WhatsApp · aplicativo</span><span id="dash-clock"></span><span class="admin-avatar" aria-label="Equipe Sr. Navalha">SN</span></div></header>
   <nav class="mobile-admin-nav" aria-label="Telas da área administrativa">
    <a href="#main" data-admin-nav="overview" aria-current="page">Visão geral</a>
-   <a href="#agenda-list" data-admin-nav="agenda">Agenda</a>
+   <a href="#mensagens" data-admin-nav="send">Enviar mensagem</a><a href="#sem-confirmacao" data-admin-nav="waiting">Sem confirmação</a><a href="#agenda-list" data-admin-nav="agenda">Agenda</a>
    <a href="#respostas" data-admin-nav="responses">Respostas</a>
    <a href="#confirmados" data-admin-nav="confirmed">Confirmados</a>
   </nav>
@@ -65,9 +67,9 @@
     <a class="new-booking" href="agendar.html"><span aria-hidden="true">＋</span> Novo agendamento</a>
    </header>
    <div class="stats" aria-label="Resumo da agenda">
-    <button type="button" class="stat stat-attention" data-quick-filter="unsent"><span>Contatos para enviar</span><strong id="stat-contact-waiting">0</strong><small>próximos clientes sem mensagem</small></button>
-    <button type="button" class="stat" data-quick-filter="pending"><span>Aguardando confirmação</span><strong id="stat-pending">0</strong><small>aguardando resposta do cliente</small></button>
-    <button type="button" class="stat" data-quick-filter="confirmed"><span>Presenças confirmadas</span><strong id="stat-confirmed">0</strong><small>agendamentos confirmados</small></button>
+    <button type="button" class="stat stat-attention" data-quick-filter="unsent"><span>Enviar mensagem</span><strong id="stat-contact-waiting">0</strong><small>sem mensagem para amanhã</small></button>
+    <button type="button" class="stat" data-quick-filter="pending"><span>Presenças sem confirmação</span><strong id="stat-pending">0</strong><small>mensagens enviadas para hoje e amanhã</small></button>
+    <button type="button" class="stat" data-quick-filter="confirmed"><span>Presenças confirmadas</span><strong id="stat-confirmed">0</strong><small>confirmados de hoje</small></button>
     <button type="button" class="stat stat-minor" data-quick-filter="responses"><span>Clientes responderam pelo link</span><strong id="stat-site-responses">0</strong><small><span id="stat-total">0</span> agendamentos · <span id="stat-cancelled">0</span> cancelados</small></button>
    </div>
    <div class="day-response-grid">
@@ -166,14 +168,24 @@
      <button id="responses-clear" type="button">Limpar filtros</button>
     </div>
    </section>
+<section id="send-view" class="dash-view workflow-view" aria-labelledby="send-title" hidden>
+ <header class="confirmed-heading"><div><h1 id="send-title">Enviar mensagem</h1><p>Clientes que ainda precisam receber a mensagem. Por padrão, aparecem os horários de amanhã.</p></div><div class="confirmed-count"><strong id="send-count">0</strong><span>agendamentos no filtro</span></div></header>
+ <div class="workflow-toolbar"><label>Período<select id="send-period"><option value="today">Hoje</option><option value="tomorrow" selected>Amanhã</option><option value="next2">Hoje e amanhã</option><option value="week">Próximos 7 dias</option><option value="all">Todas as datas</option></select></label><label>Escolher data<input type="date" id="send-day"></label><label>Buscar cliente<input type="search" id="send-search" placeholder="Nome, serviço ou barbeiro"></label><button type="button" id="send-clear">Restaurar filtros</button></div>
+ <div id="send-list" class="workflow-list" aria-live="polite"></div><p id="send-empty" class="workflow-empty" hidden>Nenhum agendamento neste período. Você pode consultar outras datas acima.</p>
+ </section>
+<section id="waiting-view" class="dash-view workflow-view" aria-labelledby="waiting-title" hidden>
+ <header class="confirmed-heading"><div><h1 id="waiting-title">Presenças sem confirmação</h1><p>Mensagens enviadas para clientes que ainda não responderam.</p></div><div class="confirmed-count"><strong id="waiting-count">0</strong><span>agendamentos no filtro</span></div></header>
+ <div class="workflow-toolbar"><label>Período<select id="waiting-period"><option value="today">Hoje</option><option value="tomorrow">Amanhã</option><option value="next2" selected>Hoje e amanhã</option><option value="week">Próximos 7 dias</option><option value="all">Todas as datas</option></select></label><label>Escolher data<input type="date" id="waiting-day"></label><label>Buscar cliente<input type="search" id="waiting-search" placeholder="Nome, serviço ou barbeiro"></label><button type="button" id="waiting-clear">Restaurar filtros</button></div>
+ <div id="waiting-list" class="workflow-list" aria-live="polite"></div><p id="waiting-empty" class="workflow-empty" hidden>Nenhum agendamento neste período. Você pode consultar outras datas acima.</p>
+ </section>
    <section id="confirmed-view" class="dash-view confirmed-view" aria-labelledby="confirmed-title" hidden>
     <div class="confirmed-heading">
-     <div><h1 id="confirmed-title">Presenças confirmadas</h1><p>Consulte os clientes que vão comparecer, com telefone e horário.</p></div>
-     <div class="confirmed-count"><strong id="confirmed-count">0</strong><span>confirmados para os<br>próximos dias</span></div>
+     <div><h1 id="confirmed-title">Presenças confirmadas</h1><p>Consulte as presenças de hoje ou selecione outra data.</p></div>
+     <div class="confirmed-count"><strong id="confirmed-count">0</strong><span>confirmados no período</span></div>
     </div>
     <div class="confirmed-toolbar">
      <label class="confirmed-search"><span>Encontrar cliente</span><input id="confirmed-search" type="search" autocomplete="off" placeholder="Nome, telefone, serviço ou código"></label>
-     <label class="confirmed-period"><span>Mostrar</span><select id="confirmed-period"><option value="upcoming">Próximos atendimentos</option><option value="all">Todos os confirmados</option><option value="past">Histórico anterior</option></select></label>
+     <label class="confirmed-period"><span>Mostrar</span><select id="confirmed-period"><option value="today" selected>Hoje</option><option value="tomorrow">Amanhã</option><option value="next2">Hoje e amanhã</option><option value="week">Próximos 7 dias</option><option value="all">Todas as datas</option><option value="past">Histórico anterior</option></select></label><label class="confirmed-period"><span>Escolher data</span><input type="date" id="confirmed-day"></label>
     </div>
     <div class="confirmed-table-head" aria-hidden="true"><span>CLIENTE / CONTATO</span><span>SERVIÇO / PROFISSIONAL</span><span>DATA / HORÁRIO</span><span>SITUAÇÃO</span></div>
     <div class="confirmed-list" id="confirmed-list" aria-live="polite"></div>

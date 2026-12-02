@@ -83,3 +83,5 @@ check('Pending bookings have direct confirmation action',js.includes("group.appe
 
 check('Confirmation page separates date and time and only cancellation opens the dialog',customer.includes('id="confirm-hour"')&&customerJs.includes("if(decision==='confirmar'){void applyDecision();return;}")&&customerJs.includes("cancel?'Tem certeza?':"));
 check('Signed links cannot silently use the demo store',customerJs.includes('if(exp||sig){shared=true;}'));
+
+check('Operational queues have distinct navigation and date defaults',html.includes('id="send-view"')&&html.includes('id="waiting-view"')&&js.includes("workflowDefaults={send:'tomorrow',waiting:'next2'}")&&js.includes("confirmedPeriod='today'"));

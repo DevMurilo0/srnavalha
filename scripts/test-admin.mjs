@@ -31,12 +31,12 @@ try{
  await page.locator('#fill-demo').click();
  await page.locator('#admin-login button[type="submit"]').click();
  check('Painel é exibido após acesso',await page.locator('#dashboard').isVisible());
- check('Agendamento aparece na agenda administrativa',await page.locator('.appointment').count()===1&&await page.locator('#stat-pending').textContent()==='1');
+ check('Agendamento aparece na agenda administrativa',await page.locator('.appointment').count()===1&&await page.locator('#stat-pending').textContent()==='0');
  check('Mensagem é a ação principal',await page.locator('.appointment a.message').textContent()==='Mensagem');
  check('Próximo atendimento em destaque',await page.locator('#upcoming-list .upcoming-item').count()===1);
  await page.screenshot({path:'docs/admin-qa/dashboard-desktop.png',fullPage:true});
  check('Painel apresenta contatos pendentes com mensagem pronta',
-  await page.locator('#stat-contact-waiting').textContent()==='1'&&
+  await page.locator('#msg-unsent-count').textContent()==='1'&&
   await page.locator('#contact-queue-list .contact-queue-item').count()===1&&
   (await page.locator('#contact-queue-list a.message').getAttribute('href')).startsWith('whatsapp://send?'));
  await page.locator('#open-pending-contacts').click();
@@ -64,16 +64,33 @@ try{
   await page.locator('#msg-unsent-count').textContent()==='1'&&
   await page.locator('#msg-sent-count').textContent()==='0');
  await page.locator('#message-dismiss').click();
+ await page.locator('.dash-sidebar a[href="#mensagens"]').click();
+ await page.locator('#send-view').waitFor({state:'visible'});
+ check('Mensagens começa em amanhã',await page.locator('#send-period').inputValue()==='tomorrow');
+ await page.locator('#send-period').selectOption('all');
+ const bookingDay=await page.evaluate(value=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/Recife',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(value)),booking.starts_at);
+ await page.locator('#send-day').fill(bookingDay);
+ check('Filtro de data específica encontra agendamento',await page.locator('#send-list .workflow-item').count()===1);
+ await page.locator('#send-day').fill('');
+ check('Fila de mensagens contém cliente pendente',await page.locator('#send-list .workflow-item').count()===1);
+ await page.locator('.dash-sidebar a[href="#main"]').click();
+ await page.locator('#overview-view').waitFor({state:'visible'});
  await page.locator('.appointment a.message').click();
  await page.locator('#message-confirm-sent').click();
  check('Staff marks message sent without confirming attendance',
   await page.locator('.appointment .message-indicator').textContent()==='Registrado pela equipe'&&
-  await page.locator('#stat-pending').textContent()==='1');
+  await page.locator('#msg-sent-count').textContent()==='1');
  check('Contact status counters reflect manual confirmation',
   await page.locator('#msg-unsent-count').textContent()==='0'&&
   await page.locator('#msg-sent-count').textContent()==='1'&&
   await page.locator('#stat-contact-waiting').textContent()==='0'&&
   await page.locator('#contact-queue-list .contact-queue-item').count()===0);
+ await page.locator('.dash-sidebar a[href="#sem-confirmacao"]').click();
+ await page.locator('#waiting-view').waitFor({state:'visible'});
+ await page.locator('#waiting-period').selectOption('all');
+ check('Cliente enviado passa à fila sem confirmação',await page.locator('#send-list .workflow-item').count()===0&&await page.locator('#waiting-list .workflow-item').count()===1);
+ await page.locator('.dash-sidebar a[href="#main"]').click();
+ await page.locator('#overview-view').waitFor({state:'visible'});
  await page.locator('[data-message-filter="unsent"]').click();
  check('Pending-contact filter excludes sent messages',await page.locator('.appointment').count()===0);
  await page.locator('[data-message-filter="sent"]').click();
@@ -98,9 +115,12 @@ try{
  check('Confirmar presença usa diálogo próprio',await page.locator('#status-dialog').isVisible()&&
   (await page.locator('#status-title').textContent()).includes('Confirmar'));
  await page.locator('#status-apply').click();
- check('Status confirmado e contagem atualizados',await page.locator('#stat-confirmed').textContent()==='1'&&await page.locator('.appointment .status.confirmed').count()===1);
+ check('Status confirmado e contagem atualizados',await page.locator('#stat-confirmed').textContent()==='0'&&await page.locator('.appointment .status.confirmed').count()===1);
  await page.locator('.dash-sidebar a[href="#confirmados"]').click();
  await page.locator('#confirmed-view').waitFor({state:'visible'});
+ check('Confirmados inicia em hoje e exclui agendamento futuro',await page.locator('#confirmed-period').inputValue()==='today'&&await page.locator('#confirmed-list .confirmed-item').count()===0);
+ await page.locator('#confirmed-period').selectOption('all');
+ check('Após confirmar, cliente não está mais na fila de espera',await page.locator('#waiting-list .workflow-item').count()===0);
  check('Tela separada de confirmados mostra nome e telefone',await page.locator('#confirmed-view').isVisible()&&
   await page.locator('.confirmed-item').count()===1&&
   (await page.locator('.confirmed-client').textContent()).includes('Cliente de teste')&&
