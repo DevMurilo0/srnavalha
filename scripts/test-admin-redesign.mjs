@@ -76,3 +76,7 @@ check('Customer is not required to have a WhatsApp API account to use site links
  js.includes('booking.links?.reply')&&
  !js.includes('WHATSAPP_ACCESS_TOKEN'));
 console.log('Sr. Navalha admin redesign checks passed.');
+
+check('Team area includes direct professional and day filters',html.includes('id="admin-professional"')&&html.includes('id="admin-day"')&&js.includes("professionalFilter!=='all'"));
+check('Login distinguishes unavailable and demo modes',html.includes('id="auth-mode"')&&js.includes('healthKnown')&&js.includes('loginBusy'));
+check('Pending bookings have direct confirmation action',js.includes("group.append(actionButton('Confirmar presença','action-confirm'"));

@@ -80,6 +80,11 @@ try{
  check('Sent-message filter shows marked client',await page.locator('.appointment').count()===1);
  await page.locator('[data-message-filter="all"]').click();
 
+ await page.locator('#admin-professional').selectOption('eduardo');
+ check('Filtro de profissional exclui outros barbeiros',await page.locator('.appointment').count()===0);
+ await page.locator('#admin-professional').selectOption('damiao');
+ check('Filtro de profissional encontra o atendimento',await page.locator('.appointment').count()===1);
+ await page.locator('#admin-clear-filters').click();
  await page.locator('#agenda-advanced summary').click();
  check('Filtros avançados são acessíveis quando solicitados',await page.locator('#agenda-advanced').getAttribute('open')!==null);
  await page.locator('#admin-period').selectOption('today');

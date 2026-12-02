@@ -14,30 +14,30 @@
 <a class="skip" href="#main">Ir para a agenda</a>
 <section id="login-screen" class="auth-layout">
  <aside class="auth-art">
-  <div class="auth-brand"><img src="assets/images/v8/logo-320.webp" alt="Sr. Navalha" width="156" height="112"><span>BARBEARIA · GRAVATÁ / PE</span></div>
-  <div class="auth-message"><h1>Todos os horários.<br><em>Uma só agenda.</em></h1><span>Uma rotina mais simples para cuidar de cada cliente.</span></div>
+  <div class="auth-brand"><svg class="team-brand-mark" viewBox="0 34 640 330" aria-hidden="true" focusable="false"><defs><filter id="auth-logo-filter" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 .965 0 0 0 0 .95 0 0 0 0 .925 .466 .466 .466 0 -.34"/></filter></defs><image href="assets/images/v8/logo-640.webp" width="640" height="412" filter="url(#auth-logo-filter)"/></svg><span>BARBEARIA · GRAVATÁ / PE</span></div>
+  <div class="auth-message"><p class="auth-kicker">ÁREA DA EQUIPE</p><h1>Seu dia.<br><em>Bem organizado.</em></h1><span>Gerencie os horários da barbearia, acompanhe os pedidos e cuide de cada atendimento.</span></div>
   <p class="auth-bottom">SR. NAVALHA · EQUIPE</p>
  </aside>
  <main class="auth-main">
   <a class="auth-back" href="agendar.html">← Voltar ao agendamento</a>
   <div class="login-card">
-   <h2>Acessar agenda</h2>
-   <p>Consulte os atendimentos e organize as confirmações do dia.</p>
-   <form id="admin-login" autocomplete="off" novalidate>
+   <p class="login-kicker">ACESSO RESTRITO</p><h2>Entrar na área da equipe</h2>
+   <p>Use suas credenciais para acessar a agenda.</p><p id="auth-mode" class="auth-mode" role="status">Verificando conexão com a agenda…</p>
+   <form id="admin-login" novalidate>
     <label for="admin-email">Email</label><input id="admin-email" type="email" autocomplete="username" placeholder="seu@email.com" required>
     <label for="admin-password">Senha</label>
-    <div class="password-wrap"><input id="admin-password" type="password" autocomplete="current-password" placeholder="Digite sua senha" required><button type="button" id="show-password" aria-label="Mostrar senha">Mostrar</button></div>
+    <div class="password-wrap"><input id="admin-password" type="password" autocomplete="current-password" placeholder="Digite sua senha" required><button type="button" id="show-password" aria-label="Mostrar senha" aria-pressed="false">Mostrar</button></div>
     <p id="admin-login-error" class="form-error" role="alert" aria-live="polite"></p>
-    <button class="primary-action" type="submit">Entrar no painel <span aria-hidden="true">↗</span></button>
+    <button class="primary-action" type="submit" id="login-submit" disabled>Entrar no painel <span aria-hidden="true">↗</span></button>
    </form>
-   <details class="demo-credentials"><summary>Dados para apresentar o painel</summary><p>Email: <code>equipe@srnavalha.demo</code></p><p>Senha: <code>Navalha2026!</code></p><button id="fill-demo" type="button">Preencher acesso</button></details>
+   <details class="demo-credentials" hidden><summary>Acesso de demonstração</summary><p>Email: <code>equipe@srnavalha.demo</code></p><p>Senha: <code>Navalha2026!</code></p><button id="fill-demo" type="button">Preencher acesso</button></details>
   </div>
   <p class="auth-foot">SR. NAVALHA · GESTÃO DA EQUIPE</p>
  </main>
 </section>
 <section class="dashboard" id="dashboard" hidden>
  <aside class="dash-sidebar">
-  <a class="dash-logo" href="index.html"><img src="assets/images/v8/logo-320.webp" alt="Sr. Navalha" width="150" height="101"></a>
+  <a class="dash-logo" href="index.html" aria-label="Sr. Navalha, página inicial"><svg class="team-brand-mark" viewBox="0 34 640 330" aria-hidden="true" focusable="false"><defs><filter id="dash-logo-filter" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 .965 0 0 0 0 .95 0 0 0 0 .925 .466 .466 .466 0 -.34"/></filter></defs><image href="assets/images/v8/logo-640.webp" width="640" height="412" filter="url(#dash-logo-filter)"/></svg></a>
   <div class="side-caption">GESTÃO DA BARBEARIA</div>
   <nav aria-label="Navegação administrativa">
    <a class="active" href="#main" data-admin-nav="overview" aria-current="page">Visão geral</a>
@@ -57,33 +57,18 @@
    <a href="#confirmados" data-admin-nav="confirmed">Confirmados</a>
   </nav>
   <div class="dash-wrap">
+   <p id="agenda-mode" class="agenda-mode" role="status"></p>
+   <p class="admin-feedback" id="admin-feedback" role="status" aria-live="polite" hidden></p>
    <section id="overview-view" class="dash-view" aria-label="Visão geral da agenda">
    <header class="dash-intro">
-    <div class="intro-copy"><h1>Agenda da barbearia</h1><p>Horários, clientes e confirmações organizados em um só lugar.</p><p class="dash-date" id="dash-date"></p></div>
+    <div class="intro-copy"><h1>Agenda da barbearia</h1><p>Veja os atendimentos e organize as confirmações.</p><p class="dash-date" id="dash-date"></p></div>
     <a class="new-booking" href="agendar.html"><span aria-hidden="true">＋</span> Novo agendamento</a>
    </header>
    <div class="stats" aria-label="Resumo da agenda">
-    <div class="stat stat-attention"><span>Contatos para enviar</span><strong id="stat-contact-waiting">0</strong><small>próximos clientes sem mensagem</small></div>
-    <div class="stat"><span>Aguardando confirmação</span><strong id="stat-pending">0</strong><small>aguardando resposta do cliente</small></div>
-    <div class="stat"><span>Presenças confirmadas</span><strong id="stat-confirmed">0</strong><small>agendamentos confirmados</small></div>
-    <div class="stat stat-minor"><span>Clientes responderam pelo link</span><strong id="stat-site-responses">0</strong><small><span id="stat-total">0</span> agendamentos · <span id="stat-cancelled">0</span> cancelados</small></div>
-   </div>
-   <div class="operations-grid">
-    <section class="upcoming" id="upcoming-section" aria-labelledby="upcoming-title">
-     <div class="upcoming-head"><div><h2 id="upcoming-title">Próximos horários</h2><p>Os cinco atendimentos mais próximos.</p></div><span class="upcoming-window" id="upcoming-window">Próximos horários</span></div>
-     <div id="upcoming-list" class="upcoming-list" aria-live="polite"></div>
-     <p id="upcoming-empty" class="upcoming-empty" hidden>Nenhum horário futuro agendado.</p>
-     <a class="section-bottom-link" href="#agenda-list">Ver agenda completa <span aria-hidden="true">↗</span></a>
-    </section>
-    <section class="contact-queue" id="contact-queue" aria-labelledby="contact-queue-title">
-     <div class="contact-queue-head">
-      <h2 id="contact-queue-title">Contatos pendentes</h2>
-      <p>Mensagens ainda não registradas como enviadas.</p>
-     </div>
-     <div class="contact-queue-list" id="contact-queue-list" aria-live="polite"></div>
-     <p class="contact-queue-empty" id="contact-queue-empty" hidden>Nenhum contato pendente nos próximos horários.</p>
-     <button id="open-pending-contacts" class="section-bottom-link" type="button">Ver todos os pendentes <span aria-hidden="true">↗</span></button>
-    </section>
+    <button type="button" class="stat stat-attention" data-quick-filter="unsent"><span>Contatos para enviar</span><strong id="stat-contact-waiting">0</strong><small>próximos clientes sem mensagem</small></button>
+    <button type="button" class="stat" data-quick-filter="pending"><span>Aguardando confirmação</span><strong id="stat-pending">0</strong><small>aguardando resposta do cliente</small></button>
+    <button type="button" class="stat" data-quick-filter="confirmed"><span>Presenças confirmadas</span><strong id="stat-confirmed">0</strong><small>agendamentos confirmados</small></button>
+    <button type="button" class="stat stat-minor" data-quick-filter="responses"><span>Clientes responderam pelo link</span><strong id="stat-site-responses">0</strong><small><span id="stat-total">0</span> agendamentos · <span id="stat-cancelled">0</span> cancelados</small></button>
    </div>
    <div class="day-response-grid">
     <section class="day-overview" aria-labelledby="today-title">
@@ -109,9 +94,26 @@
      <a class="section-bottom-link" href="#respostas">Ver todas as respostas <span aria-hidden="true">↗</span></a>
     </section>
    </div>
+   <div class="operations-grid">
+    <section class="upcoming" id="upcoming-section" aria-labelledby="upcoming-title">
+     <div class="upcoming-head"><div><h2 id="upcoming-title">Próximos horários</h2><p>Os cinco atendimentos mais próximos.</p></div><span class="upcoming-window" id="upcoming-window">Próximos horários</span></div>
+     <div id="upcoming-list" class="upcoming-list" aria-live="polite"></div>
+     <p id="upcoming-empty" class="upcoming-empty" hidden>Nenhum horário futuro agendado.</p>
+     <a class="section-bottom-link" href="#agenda-list">Ver agenda completa <span aria-hidden="true">↗</span></a>
+    </section>
+    <section class="contact-queue" id="contact-queue" aria-labelledby="contact-queue-title">
+     <div class="contact-queue-head">
+      <h2 id="contact-queue-title">Contatos pendentes</h2>
+      <p>Mensagens ainda não registradas como enviadas.</p>
+     </div>
+     <div class="contact-queue-list" id="contact-queue-list" aria-live="polite"></div>
+     <p class="contact-queue-empty" id="contact-queue-empty" hidden>Nenhum contato pendente nos próximos horários.</p>
+     <button id="open-pending-contacts" class="section-bottom-link" type="button">Ver todos os pendentes <span aria-hidden="true">↗</span></button>
+    </section>
+   </div>
    <section class="appointments" id="agenda-list" aria-labelledby="agenda-title">
-    <div class="section-heading"><div><h2 id="agenda-title">Todos os agendamentos</h2><p id="agenda-description">Busque um cliente e acompanhe cada horário.</p></div><button type="button" id="refresh-bookings" class="refresh-bookings" aria-label="Atualizar lista de agendamentos">Atualizar lista <span aria-hidden="true">↻</span></button></div>
-    <p class="admin-feedback" id="admin-feedback" role="status" aria-live="polite" hidden></p>
+    <div class="section-heading"><div><h2 id="agenda-title">Gerenciar agendamentos</h2><p id="agenda-description">Encontre pedidos por cliente, profissional, data e situação.</p></div><button type="button" id="refresh-bookings" class="refresh-bookings" aria-label="Atualizar lista de agendamentos">Atualizar lista <span aria-hidden="true">↻</span></button></div>
+
     <div class="agenda-controls">
      <label class="search-box" for="admin-search"><span class="sr-only">Buscar cliente, telefone ou serviço</span><input id="admin-search" type="search" placeholder="Buscar nome, telefone ou serviço" autocomplete="off"></label>
      <div class="contact-filters" role="group" aria-label="Situação das mensagens">
@@ -120,8 +122,9 @@
       <button type="button" data-message-filter="sent" aria-pressed="false">Mensagem enviada <span id="msg-sent-count">0</span></button>
      </div>
     </div>
+    <div class="agenda-quick-tools"><label for="admin-professional">Profissional <select id="admin-professional"><option value="all">Todos os barbeiros</option></select></label><label for="admin-day">Dia específico <input type="date" id="admin-day"></label><button type="button" id="admin-clear-filters">Limpar filtros</button></div>
     <details class="agenda-advanced" id="agenda-advanced">
-     <summary>Mais filtros <span aria-hidden="true">⌄</span></summary>
+     <summary>Situação e período <span aria-hidden="true">⌄</span></summary>
      <div class="agenda-advanced-content">
       <div class="filters" role="group" aria-label="Filtrar situação do agendamento">
        <button type="button" data-status="all" aria-pressed="true">Todas as situações</button>
@@ -134,7 +137,7 @@
     </details>
     <div class="list-overview"><span id="result-count">0 agendamentos</span><span class="overview-hint">Ordenados pela data do horário</span></div>
     <div id="appointments-list" class="appointments-list" aria-live="polite"></div>
-    <div id="empty-list" class="empty-list" hidden><span aria-hidden="true">✳</span><h3>Nenhum horário por aqui.</h3><p>Os agendamentos realizados neste navegador aparecerão nesta agenda.</p><a href="agendar.html">Criar agendamento de demonstração ↗</a></div>
+    <div id="empty-list" class="empty-list" hidden><span aria-hidden="true">✳</span><h3>Nenhum horário por aqui.</h3><p>Os agendamentos aparecerão nesta agenda.</p><a href="agendar.html">Abrir agendamento ↗</a></div>
    </section>
    <details class="workflow-guide">
     <summary>Como funciona a confirmação pelo WhatsApp? <span aria-hidden="true">⌄</span></summary>

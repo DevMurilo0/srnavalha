@@ -1,14 +1,22 @@
 import {BOOKING_STORAGE_KEY,readDemoBookings,normalizedStatus,updateDemoBookingStatus,markDemoMessageSent} from './booking-local.js';
+import professionals from './data/professionals.js';
 const $ = selector => document.querySelector(selector);
 const STATUS = Object.freeze({pending:['Aguardando','pending'],confirmed:['Confirmado','confirmed'],cancelled:['Cancelado','cancelled']});
 const TZ = 'America/Recife';
 const LOGIN_KEY = 'srnavalha:admin-apresentacao:v1';
-let sharedMode=false;
-try{const r=await fetch('/api/health',{cache:'no-store'});if(r.ok)sharedMode=(await r.json()).enabled===true}catch{}
-if(sharedMode)document.querySelector('.demo-credentials').hidden=true;
+let sharedMode=false,healthKnown=false;
+const localHost=['localhost','127.0.0.1','::1'].includes(location.hostname)||location.protocol==='file:';
+try{const r=await fetch('/api/health',{cache:'no-store',signal:AbortSignal.timeout?.(8000)});if(r.ok){const data=await r.json();healthKnown=typeof data.enabled==='boolean';sharedMode=data.enabled===true;}}catch{}
+if(localHost&&!healthKnown)healthKnown=true;
+const modeLabel=sharedMode?'Agenda compartilhada':healthKnown?'Demonstração local · não sincroniza entre dispositivos':'Agenda indisponível · tente recarregar a página';
+$('#auth-mode').textContent=modeLabel;
+$('#agenda-mode').textContent=modeLabel;
+$('#auth-mode').dataset.mode=$('#agenda-mode').dataset.mode=sharedMode?'live':healthKnown?'demo':'offline';
+document.querySelector('.demo-credentials').hidden=sharedMode||!healthKnown;
+$('#login-submit').disabled=!healthKnown;
 const DEMO_EMAIL = 'equipe@srnavalha.demo';
 const DEMO_PASSWORD = 'Navalha2026!';
-let currentFilter='all', currentSearch='', currentPeriod='all', messageFilter='all', previewBooking=null, confirmedSearch='', confirmedPeriod='upcoming', responseSearch='',responsePeriod='all',renderCounter=0;
+let currentFilter='all', currentSearch='', currentPeriod='all', messageFilter='all', previewBooking=null, confirmedSearch='', confirmedPeriod='upcoming', responseSearch='',responsePeriod='all',renderCounter=0,professionalFilter='all',dayFilter='',loginBusy=false;
 const dateKey = value => {
  const parts=new Intl.DateTimeFormat('en-US',{timeZone:TZ,day:'2-digit',month:'2-digit',year:'numeric'}).formatToParts(new Date(value));
  const p=key=>parts.find(part=>part.type===key)?.value||'';
@@ -27,29 +35,46 @@ const el=(tag,cls,content)=>{
  if(content!==undefined)node.textContent=String(content);
  return node;
 };
+function clearPrivateRows(){
+ for(const id of ['appointments-list','upcoming-list','contact-queue-list','today-list','recent-replies-list','responses-list','confirmed-list'])document.getElementById(id).replaceChildren();
+ previewBooking=null;
+ for(const dialog of document.querySelectorAll('dialog[open]'))dialog.close();
+ $('#message-preview').textContent='';$('#message-recipient').textContent='';
+}
 async function presentDashboard() {
- let authorized=sessionStorage.getItem(LOGIN_KEY)==='on';
+ let authorized=healthKnown&&!sharedMode&&sessionStorage.getItem(LOGIN_KEY)==='on';
  if(sharedMode){
   try{const r=await fetch('/api/session',{credentials:'same-origin',cache:'no-store'});authorized=r.ok&&(await r.json()).authenticated===true}
   catch{authorized=false}
  }
  $('#login-screen').hidden=authorized;$('#dashboard').hidden=!authorized;
  if(authorized){updateWhatsAppMode();showView();void renderDashboard();}
- else document.title='Entrar na agenda · Sr. Navalha';
+ else {clearPrivateRows();document.title='Entrar na agenda · Sr. Navalha';}
 }
 $('#admin-login').addEventListener('submit',async event=>{
  event.preventDefault();
+ if(loginBusy||!healthKnown)return;
  const email=$('#admin-email').value.trim().toLowerCase();
  const password=$('#admin-password').value;
- if(sharedMode){
-  try{const r=await fetch('/api/session',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,password})});if(!r.ok)throw Error('Email ou senha incorretos.')}
-  catch(e){$('#admin-login-error').textContent=e.message;return}
- }else if(email!==DEMO_EMAIL||password!==DEMO_PASSWORD){
-  $('#admin-login-error').textContent='Confira o email e a senha utilizados na apresentação.';return;
- }
- $('#admin-login-error').textContent='';
- if(!sharedMode)sessionStorage.setItem(LOGIN_KEY,'on');
- await presentDashboard();
+ const error=$('#admin-login-error'),submit=$('#login-submit');
+ error.textContent='';
+ if(!email||!$('#admin-email').checkValidity()){error.textContent='Informe um email válido.';$('#admin-email').focus();return;}
+ if(!password){error.textContent='Informe sua senha.';$('#admin-password').focus();return;}
+ loginBusy=true;submit.disabled=true;submit.textContent='Entrando…';
+ try{
+  if(sharedMode){
+   const r=await fetch('/api/session',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,password}),signal:AbortSignal.timeout?.(10000)});
+   if(!r.ok)throw Error(r.status===401?'Email ou senha incorretos.':'Não foi possível acessar a agenda. Tente novamente.');
+  }else{
+   if(email!==DEMO_EMAIL||password!==DEMO_PASSWORD)throw Error('Email ou senha de demonstração incorretos.');
+   sessionStorage.setItem(LOGIN_KEY,'on');
+  }
+  await presentDashboard();
+  if($('#dashboard').hidden)throw Error('Não foi possível iniciar a sessão. Tente novamente.');
+  $('#admin-password').value='';
+ }catch(e){error.textContent=e.message||'Não foi possível entrar.';}
+ finally{loginBusy=false;submit.disabled=!healthKnown;submit.textContent='Entrar no painel';}
+
 });
 $('#fill-demo').addEventListener('click',()=>{
  $('#admin-email').value=DEMO_EMAIL;
@@ -61,11 +86,13 @@ $('#show-password').addEventListener('click',()=>{
  const input=$('#admin-password');
  input.type=input.type==='password'?'text':'password';
  $('#show-password').textContent=input.type==='password'?'Mostrar':'Ocultar';
+ $('#show-password').setAttribute('aria-label',input.type==='password'?'Mostrar senha':'Ocultar senha');
+ $('#show-password').setAttribute('aria-pressed',String(input.type==='text'));
 });
 $('#admin-logout').addEventListener('click',async()=>{
- if(sharedMode)await fetch('/api/session',{method:'DELETE',credentials:'same-origin'}).catch(()=>{});
+ if(sharedMode){try{const r=await fetch('/api/session',{method:'DELETE',credentials:'same-origin'});if(!r.ok)throw Error();}catch{feedback('Não foi possível sair. Tente novamente.','error');return;}}
  else sessionStorage.removeItem(LOGIN_KEY);
- await presentDashboard();$('#admin-email').focus();
+ renderCounter++;$('#admin-password').value='';await presentDashboard();$('#admin-email').focus();
 });
 function feedback(message,tone='success'){
  const node=$('#admin-feedback');
@@ -77,7 +104,7 @@ function updateWhatsAppMode(){
  const badge=$('#delivery-mode');
  badge.textContent='WhatsApp · aplicativo';
  badge.dataset.mode='manual';
- $('#whatsapp-mode-details').textContent='O WhatsApp é enviado manualmente. O link de confirmação permite ao cliente escolher e registrar sua resposta na agenda compartilhada.';
+ $('#whatsapp-mode-details').textContent=sharedMode?'O WhatsApp é enviado manualmente. O link de confirmação registra a resposta na agenda compartilhada.':'Demonstração local. Os pedidos e as respostas ficam apenas neste navegador. A sincronização entre dispositivos depende da agenda compartilhada.';
 }
 function showView(){
  const confirmed=location.hash==='#confirmados';
@@ -167,7 +194,7 @@ function messageAction(booking,status){
  }
  const link=el('a','message',label);
  link.href=whatsappAppLink(phone,composeMessage(booking));
- link.setAttribute('aria-label','Abrir o WhatsApp de '+booking.customer_name+' com mensagem de confirmação pronta');
+ link.setAttribute('aria-label',label+' para '+booking.customer_name+' pelo WhatsApp');
  link.addEventListener('click',()=>prepareMessage(booking,link.href));
  return link;
 }
@@ -246,7 +273,7 @@ async function changeStatus(booking,next){
   feedback(next==='confirmed'?'Presença registrada como confirmada.':'Agendamento cancelado; horário liberado.');
   document.querySelectorAll('.appointment-manage[open]').forEach(menu=>{menu.open=false});
   await renderDashboard();
- }catch{feedback('Não foi possível atualizar este registro no navegador.')}
+ }catch{feedback('Não foi possível atualizar o agendamento. Tente novamente.','error')}
 }
 function openResponsePreview(booking){
  const urls=booking.links||confirmationUrls(booking);
@@ -277,11 +304,11 @@ function createRow(booking){
  const group=el('div','action-main');
  const msg=messageAction(booking,status);
  group.append(msg);
+ if(status==='pending')group.append(actionButton('Confirmar presença','action-confirm',()=>changeStatus(booking,'confirmed')));
  const menu=el('details','appointment-manage');
  const toggle=el('summary','', 'Gerenciar');toggle.setAttribute('aria-label','Gerenciar agendamento de '+booking.customer_name);
  const options=el('div','manage-actions');
  options.append(
-  actionButton('Confirmar presença','',()=>changeStatus(booking,'confirmed'),status==='confirmed'),
   actionButton('Cancelar horário','action-danger',()=>changeStatus(booking,'cancelled'),status==='cancelled'),
   actionButton('Simular resposta','action-secondary',()=>openResponsePreview(booking))
  );
@@ -310,6 +337,7 @@ function createContactQueueRow(booking){
  );
  const action=messageAction(booking,'pending');
  action.textContent='Mensagem';
+ if(action.tagName==='A')action.setAttribute('aria-label','Mensagem para '+booking.customer_name+' pelo WhatsApp');
  row.append(details,action);
  return row;
 }
@@ -375,10 +403,11 @@ async function renderDashboard(){
  if(sharedMode){
   try{
    const res=await fetch('/api/bookings',{credentials:'same-origin',cache:'no-store'});
-   if(!res.ok)throw Error('Não foi possível carregar a agenda. Confira seu acesso.');
+   if(res.status===401){renderCounter++;$('#dashboard').hidden=true;$('#login-screen').hidden=false;clearPrivateRows();$('#admin-login-error').textContent='Sua sessão expirou. Entre novamente.';$('#admin-email').focus();return false;}
+   if(!res.ok)throw Error('Não foi possível carregar a agenda. Confira sua conexão.');
    entries=(await res.json()).items;
-   if(request!==renderCounter)return;
-  }catch(e){if(request===renderCounter)feedback(e.message,'error');return}
+   if(request!==renderCounter||$('#dashboard').hidden)return false;
+  }catch(e){if(request===renderCounter)feedback(e.message,'error');return false}
  }else entries=readDemoBookings().filter(b=>b&&b.id&&b.starts_at);
  const counts={pending:0,confirmed:0,cancelled:0};
  entries.forEach(b=>{const status=normalizedStatus(b);if(status in counts)counts[status]++});
@@ -387,7 +416,7 @@ async function renderDashboard(){
  $('#stat-confirmed').textContent=String(counts.confirmed);
  $('#stat-cancelled').textContent=String(counts.cancelled);
  const sentCount=entries.filter(b=>Boolean(b.whatsapp_manual_sent_at)).length;
- const waitingCount=entries.filter(b=>!b.whatsapp_manual_sent_at&&normalizedStatus(b)!=='cancelled').length;
+ const waitingCount=entries.filter(b=>!b.whatsapp_manual_sent_at&&normalizedStatus(b)==='pending').length;
  $('#msg-total-count').textContent=String(entries.length);
  $('#msg-sent-count').textContent=String(sentCount);
  $('#msg-unsent-count').textContent=String(waitingCount);
@@ -442,10 +471,12 @@ async function renderDashboard(){
 
  const query=currentSearch.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
  const matching=entries.filter(b=>{
+  if(professionalFilter!=='all'&&b.professional_id!==professionalFilter)return false;
+  if(dayFilter&&dateKey(b.starts_at)!==dayFilter)return false;
   if(currentFilter!=='all'&&normalizedStatus(b)!==currentFilter)return false;
   const hasSent=Boolean(b.whatsapp_manual_sent_at);
   if(messageFilter==='sent'&&!hasSent)return false;
-  if(messageFilter==='unsent'&&(hasSent||normalizedStatus(b)==='cancelled'))return false;
+  if(messageFilter==='unsent'&&(hasSent||normalizedStatus(b)!=='pending'))return false;
   const day=dateKey(b.starts_at);
   if(currentPeriod==='today'&&day!==today)return false;
   if(currentPeriod==='week'&&(day<today||day>week))return false;
@@ -455,7 +486,9 @@ async function renderDashboard(){
  const expandedIds=new Set([...document.querySelectorAll('.appointment-manage[open]')].map(node=>node.closest('.appointment')?.dataset.id));
  const rows=matching.map(createRow);
  rows.forEach(row=>{const menu=row.querySelector('.appointment-manage');if(menu&&expandedIds.has(row.dataset.id))menu.open=true});
- $('#appointments-list').replaceChildren(...rows);
+ const grouped=[];let previousDay='';
+ for(const [index,row] of rows.entries()){const booking=matching[index],day=dateKey(booking.starts_at);if(day!==previousDay){grouped.push(el('h3','agenda-day-heading',fmtFull(booking.starts_at)));previousDay=day;}grouped.push(row);}
+ $('#appointments-list').replaceChildren(...grouped);
  $('#result-count').textContent=matching.length+(matching.length===1?' agendamento encontrado':' agendamentos encontrados');
  $('#empty-list').hidden=matching.length>0;
  if(!matching.length){
@@ -483,11 +516,12 @@ async function renderDashboard(){
  if(!visible.length){
   $('#confirmed-empty-detail').textContent=confirmed.length?'Nenhum confirmado corresponde a essa busca ou período.':'Ainda não há clientes confirmados. Quando uma presença for confirmada, ela aparecerá aqui.';
  }
+ return true;
 }
 $('#open-pending-contacts').addEventListener('click',()=>{
  messageFilter='unsent';
- currentFilter='all';currentPeriod='all';currentSearch='';
- $('#admin-search').value='';$('#admin-period').value='all';
+ currentFilter='all';currentPeriod='all';currentSearch='';professionalFilter='all';dayFilter='';
+ $('#admin-search').value='';$('#admin-period').value='all';$('#admin-professional').value='all';$('#admin-day').value='';
  document.querySelectorAll('.filters button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.status==='all')));
  document.querySelectorAll('[data-message-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.messageFilter==='unsent')));
  void renderDashboard();
@@ -520,8 +554,30 @@ $('#confirmed-clear').addEventListener('click',()=>{
  void renderDashboard();
 });
 
-$('#admin-period').addEventListener('change',event=>{currentPeriod=event.target.value;void renderDashboard()});
-$('#refresh-bookings').addEventListener('click',()=>{renderDashboard();feedback('Agenda atualizada.')});
+$('#admin-period').addEventListener('change',event=>{currentPeriod=event.target.value;dayFilter='';$('#admin-day').value='';void renderDashboard()});
+$('#refresh-bookings').addEventListener('click',async()=>{
+ const button=$('#refresh-bookings');button.disabled=true;button.textContent='Atualizando…';
+ try{if(await renderDashboard())feedback('Agenda atualizada.');}finally{button.disabled=false;button.textContent='Atualizar lista ↻';}
+});
+for(const pro of professionals){const option=el('option','',pro.name);option.value=pro.id;$('#admin-professional').append(option)}
+$('#admin-professional').addEventListener('change',e=>{professionalFilter=e.target.value;void renderDashboard()});
+$('#admin-day').addEventListener('change',e=>{dayFilter=e.target.value;if(dayFilter){currentPeriod='all';$('#admin-period').value='all';}void renderDashboard()});
+function clearAgendaFilters(status='all',message='all'){
+ currentFilter=status;messageFilter=message;currentSearch='';currentPeriod='all';professionalFilter='all';dayFilter='';
+ $('#admin-search').value='';$('#admin-period').value='all';$('#admin-professional').value='all';$('#admin-day').value='';
+ document.querySelectorAll('.filters button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.status===status)));
+ document.querySelectorAll('[data-message-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.messageFilter===message)));
+ void renderDashboard();
+}
+$('#admin-clear-filters').addEventListener('click',()=>clearAgendaFilters());
+document.querySelectorAll('[data-quick-filter]').forEach(button=>button.addEventListener('click',()=>{
+ const kind=button.dataset.quickFilter;
+ if(kind==='responses'){location.hash='#respostas';return;}
+ if(kind==='unsent'){clearAgendaFilters('pending','unsent');}else clearAgendaFilters(kind);
+ if(kind!=='unsent')$('#agenda-advanced').open=true;
+ location.hash='#agenda-list';$('#agenda-list').scrollIntoView({block:'start',behavior:'smooth'});
+}));
+
 window.addEventListener('storage',event=>{if(event.key===BOOKING_STORAGE_KEY)renderDashboard()});
 window.addEventListener('pageshow',()=>renderDashboard());
 window.addEventListener('visibilitychange',()=>{if(!document.hidden)void renderDashboard()});
