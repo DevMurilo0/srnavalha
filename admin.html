@@ -41,11 +41,11 @@
   <div class="side-caption">GESTÃO DA BARBEARIA</div>
   <nav aria-label="Navegação administrativa">
    <a class="active" href="#main" data-admin-nav="overview" aria-current="page">Visão geral</a>
-   <a href="#mensagens" data-admin-nav="send">Enviar mensagem <span class="side-response-count" title="Agendamentos de amanhã sem mensagem" id="side-send-count">0</span></a>
-   <a href="#sem-confirmacao" data-admin-nav="waiting">Presenças sem confirmação <span class="side-response-count" title="Aguardando resposta de hoje e amanhã" id="side-waiting-count">0</span></a>
-   <a href="#confirmados" data-admin-nav="confirmed">Presenças confirmadas <span class="side-confirmed-count" title="Presenças confirmadas de hoje" id="side-confirmed-count">0</span></a>
    <a href="#agenda-list" data-admin-nav="agenda">Agenda completa</a>
-   <a href="#respostas" data-admin-nav="responses">Respostas dos clientes <span class="side-response-count" id="side-response-count">0</span></a>
+   <a href="#mensagens" data-admin-nav="send">Enviar mensagem <span class="side-response-count side-nav-count" title="Agendamentos de amanhã sem mensagem" id="side-send-count">0</span></a>
+   <a href="#sem-confirmacao" data-admin-nav="waiting">Presenças sem confirmação <span class="side-response-count side-nav-count" title="Aguardando resposta de hoje e amanhã" id="side-waiting-count">0</span></a>
+   <a href="#confirmados" data-admin-nav="confirmed">Presenças confirmadas <span class="side-confirmed-count side-nav-count" title="Presenças confirmadas de hoje" id="side-confirmed-count">0</span></a>
+   <a href="#respostas" data-admin-nav="responses">Respostas dos clientes <span class="side-response-count side-nav-count" id="side-response-count">0</span></a>
   </nav>
   <a class="side-booking-link" href="agendar.html">Abrir agendamento <span aria-hidden="true">↗</span></a>
   <div class="side-bottom"><span>GRAVATÁ · PERNAMBUCO</span><button id="admin-logout" type="button">Sair do painel ↗</button></div>
@@ -54,9 +54,11 @@
   <header class="dash-top"><div class="dash-breadcrumb">SR. NAVALHA <span class="breadcrumb-separator">/</span> <span id="current-view-label">VISÃO GERAL</span></div><div class="dash-top-right"><span id="delivery-mode" class="delivery-mode">WhatsApp · aplicativo</span><span id="dash-clock"></span><span class="admin-avatar" aria-label="Equipe Sr. Navalha">SN</span></div></header>
   <nav class="mobile-admin-nav" aria-label="Telas da área administrativa">
    <a href="#main" data-admin-nav="overview" aria-current="page">Visão geral</a>
-   <a href="#mensagens" data-admin-nav="send">Enviar mensagem</a><a href="#sem-confirmacao" data-admin-nav="waiting">Sem confirmação</a><a href="#agenda-list" data-admin-nav="agenda">Agenda</a>
-   <a href="#respostas" data-admin-nav="responses">Respostas</a>
+   <a href="#agenda-list" data-admin-nav="agenda">Agenda completa</a>
+   <a href="#mensagens" data-admin-nav="send">Enviar mensagem</a>
+   <a href="#sem-confirmacao" data-admin-nav="waiting">Sem confirmação</a>
    <a href="#confirmados" data-admin-nav="confirmed">Confirmados</a>
+   <a href="#respostas" data-admin-nav="responses">Respostas</a>
   </nav>
   <div class="dash-wrap">
    <p id="agenda-mode" class="agenda-mode" role="status"></p>
