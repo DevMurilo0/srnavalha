@@ -1,23 +1,42 @@
-import {createRequire} from 'node:module';import {writeFileSync} from 'node:fs';
+import {createRequire} from 'node:module';
+import assert from 'node:assert/strict';
 const require=createRequire(process.env.PLAYWRIGHT_PACKAGE||new URL('../package.json',import.meta.url));const {chromium}=require('playwright-core');
-const b=await chromium.launch({headless:true,executablePath:process.env.CHROME_PATH||chromium.executablePath()});const ctx=await b.newContext({viewport:{width:390,height:800},reducedMotion:'reduce'});const p=await ctx.newPage();const results=[];const check=(name,pass)=>{results.push({name,pass:!!pass});console.log(pass?'PASS':'FAIL',name)};const base=process.env.SITE_URL||'http://127.0.0.1:8047';
-const step=()=>p.locator('.bk-step:not([hidden])').getAttribute('id');
-async function setup(){await p.goto(base+'/agendar.html?servico=cortee&profissional=damiao',{waitUntil:'domcontentloaded'});await p.waitForSelector('.bk-wizard');await p.locator('#bk-next').click();await p.locator('#bk-next').click();const day=await p.locator('#bk-date').getAttribute('max');await p.locator('#bk-date').fill(day);await p.locator('#bk-date').dispatchEvent('change');await p.locator('#bk-next').click();return day}
+const b=await chromium.launch({headless:true,executablePath:process.env.CHROME_PATH||chromium.executablePath()});
+const ctx=await b.newContext({viewport:{width:390,height:800},reducedMotion:'reduce'});
+const base=process.env.SITE_URL||'http://127.0.0.1:8047';
+await ctx.route('**/api/health',r=>r.fulfill({json:{enabled:false}}));
 try{
- await setup();await p.locator('.bk-slot').last().click();const choice=await p.locator('#bk-recap-date').textContent();await p.locator('#bk-name').fill('Cliente teste');await p.locator('#bk-phone').fill('81999999999');
- await p.locator('[data-step="0"]').click();await p.locator('.bk-service[data-id=cortee]').click();check('Reescolher serviço preserva horário válido',await p.locator('#bk-recap-date').textContent()===choice);
- await p.locator('[data-step="3"]').click();check('Voltar por indicador preserva dados',await step()==='bk-step-3'&&await p.locator('#bk-name').inputValue()==='Cliente teste');
- await p.locator('[data-step="0"]').click();await p.locator('#bk-search').fill('Barboterapia');await p.locator('.bk-service[data-id=barboterapia]').click();check('Serviço mais longo invalida somente horário',await p.locator('#bk-recap-date').textContent()!==choice&&await p.locator('#bk-recap-prof').textContent()==='Damião');
- await p.locator('[data-step="3"]').click();check('Nova escolha de serviço exige novo horário na etapa final',await step()==='bk-step-3'&&await p.locator('#bk-form:visible').count()===0&&await p.locator('#bk-submit').isDisabled());
- await p.locator('[data-step="0"]').click();await p.locator('[data-filter="Assinantes"]').click();check('Filtro mantém foco',await p.evaluate(()=>document.activeElement.dataset.filter==='Assinantes'));await p.locator('.bk-service').first().click();await p.locator('#bk-next').click();check('Assinatura não cria agenda fictícia',await step()==='bk-step-0'&&(await p.locator('#bk-step-error').textContent()).includes('assinatura'));
- const day=await setup();await p.locator('.bk-slot').first().click();
- const other=await ctx.newPage();await other.goto(base+'/agendar.html',{waitUntil:'domcontentloaded'});
- await other.evaluate(async day=>{const m=await import('./js/booking-local.js');const slot=m.availableSlots('cortee',day,'damiao')[0];m.saveDemoBooking({serviceId:'cortee',professionalId:'damiao',slotAt:slot.slot_at,name:'Teste outra aba',phone:'5581999999999'})},day);
- await p.waitForTimeout(150);check('Conflito entre abas pede outro horário sem voltar à data',await step()==='bk-step-3'&&await p.locator('.bk-slot[aria-pressed=true]').count()===0&&await p.locator('#bk-form:visible').count()===0);
- await other.close();await p.locator('.bk-slot').first().click();await p.locator('#bk-name').fill('Teste');await p.locator('#bk-phone').fill('81999999999');await p.locator('#bk-submit').click();check('Consentimento obrigatório e foco',await p.evaluate(()=>document.activeElement.id==='bk-consent'));
- await p.locator('#bk-consent').check();await p.evaluate(()=>{Storage.prototype.setItem=function(){throw new DOMException('blocked','SecurityError')}});await p.locator('#bk-submit').click();check('Armazenamento bloqueado preserva formulário',await step()==='bk-step-3'&&(await p.locator('#bk-form-error').textContent()).includes('armazenamento')&&await p.locator('#bk-name').inputValue()==='Teste');
- await p.setViewportSize({width:390,height:480});await p.locator('#bk-phone').focus();check('Viewport curta: campo pode receber foco',await p.locator('#bk-phone').evaluate(e=>{const r=e.getBoundingClientRect();return document.activeElement===e&&r.top>=0&&r.bottom<=innerHeight}));
- await p.setViewportSize({width:1024,height:768});await p.waitForFunction(()=>document.querySelectorAll('.bk-workshop-grid > .bk-summary').length===1,{timeout:5000});check('Resize mantém um resumo no desktop',await p.locator('.bk-workshop-grid > .bk-summary').count()===1&&await p.locator('.bk-summary').count()===1);
- await p.setViewportSize({width:320,height:640});await p.waitForFunction(()=>document.querySelectorAll('#bk-step-3 > .bk-summary').length===1,null,{timeout:5000});check('Resize devolve resumo à revisão mobile',await p.locator('#bk-step-3 > .bk-summary').count()===1&&await p.locator('#bk-submit').count()===1);
-}catch(e){results.push({name:'execução',pass:false,error:e.stack});console.error(e)}
-writeFileSync('docs/booking-v5/state-results.json',JSON.stringify(results,null,2));await b.close();if(results.some(r=>!r.pass))process.exitCode=1;
+ const p=await ctx.newPage();await p.goto(base+'/agendar.html?servico=cortee&profissional=damiao');await p.waitForSelector('.bk-direct');
+ await p.waitForFunction(()=>document.querySelector('#bk-mode').textContent.includes('Modo de teste'));
+ assert.equal(await p.locator('.bk-prof[aria-pressed=true]').textContent(),'Damião');
+ assert.equal(await p.locator('.bk-service[data-id=cortee]').getAttribute('aria-pressed'),'true');
+ let day=await p.locator('#bk-date').getAttribute('min');let d=new Date(day+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+1);if(d.getUTCDay()===0)d.setUTCDate(d.getUTCDate()+1);day=d.toISOString().slice(0,10);
+ await p.locator('#bk-date').fill(day);await p.locator('#bk-date').dispatchEvent('change');await p.locator('.bk-slot').last().click();
+ await p.locator('#bk-name').fill('Cliente teste');await p.locator('#bk-phone').fill('81999999999');
+ await p.locator('.bk-service[data-id=cortee]').click();assert.equal(await p.locator('.bk-slot[aria-pressed=true]').count(),1);
+ await p.locator('#bk-search').fill('Barboterapia');await p.locator('.bk-service[data-id=barboterapia]').click();
+ assert.equal(await p.locator('#bk-name').inputValue(),'Cliente teste');assert.equal(await p.locator('#bk-recap-prof').textContent(),'Damião');
+ await p.locator('[data-filter="Assinantes"]').click();await p.locator('.bk-service').first().click();assert.equal(await p.locator('#bk-submit').isDisabled(),true);
+ await p.locator('[data-filter="Destaques"]').click();await p.locator('.bk-service[data-id=cortee]').click();await p.locator('.bk-slot').first().click();
+ const other=await ctx.newPage();await other.goto(base+'/agendar.html');await other.evaluate(async day=>{const m=await import('./js/booking-local.js');const slot=m.availableSlots('cortee',day,'damiao')[0];m.saveDemoBooking({serviceId:'cortee',professionalId:'damiao',slotAt:slot.slot_at,name:'Teste outra aba',phone:'5581999999999'})},day);
+ await p.waitForFunction(()=>!document.querySelector('.bk-slot[aria-pressed=true]'));assert.equal(await p.locator('#bk-submit').isDisabled(),true);await other.close();
+ await p.locator('.bk-slot').first().click();await p.locator('#bk-submit').click();assert.equal(await p.evaluate(()=>document.activeElement.id),'bk-consent');
+ await p.locator('#bk-consent').check();await p.evaluate(()=>{Storage.prototype.setItem=function(){throw new DOMException('blocked','SecurityError')}});await p.locator('#bk-submit').click();
+ assert.match(await p.locator('#bk-form-error').textContent(),/armazenamento/);assert.equal(await p.locator('#bk-name').inputValue(),'Cliente teste');
+ for(const width of [320,1024,1440,390]){await p.setViewportSize({width,height:800});assert.equal(await p.locator('.bk-summary').count(),1);assert.equal(await p.locator('#bk-submit').count(),1);assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true)}
+ console.log('PASS preseleção, troca de serviço, conflito entre abas, consentimento, armazenamento e resize');
+ // Shared agenda: never allow provisional slots or submit before a fresh availability response.
+ const real=await b.newContext({viewport:{width:1440,height:900}});
+ await real.route('**/api/health',r=>r.fulfill({json:{enabled:true}}));
+ let release;const gate=new Promise(resolve=>release=resolve);
+ await real.route('**/api/blocked?*',async r=>{await gate;await r.fulfill({json:{busy:[]}})});
+ const q=await real.newPage();await q.goto(base+'/agendar.html?servico=cortee&profissional=damiao');
+ await q.waitForFunction(()=>document.querySelector('#bk-mode').textContent==='Agenda da barbearia');
+ assert.equal(await q.locator('.bk-slot').count(),0);assert.equal(await q.locator('#bk-submit').isDisabled(),true);
+ release();await q.locator('.bk-slot').first().waitFor();await q.locator('.bk-slot').first().click();
+ assert.equal(await q.locator('#bk-submit').isEnabled(),true);
+ assert.equal(await q.locator('#bk-submit .bk-submit-label').textContent(),'Solicitar agendamento');
+ await real.close();
+ console.log('PASS agenda compartilhada aguarda disponibilidade antes de liberar a seleção');
+
+}finally{await b.close()}
