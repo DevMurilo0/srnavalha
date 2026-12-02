@@ -4,6 +4,28 @@ export function initServiceObjects(){
  if(!section)return;
  const pointer=matchMedia('(hover:hover) and (pointer:fine)');
  const reduce=matchMedia('(prefers-reduced-motion:reduce)');
+ const compact=matchMedia('(max-width:700px), (hover:none), (pointer:coarse)');
+ let active=null,lastY=Math.max(0,scrollY),scrollFrame=0,idle=0;
+ const clearScroll=()=>{if(active)active.classList.remove('is-scroll-active');active=null;};
+ const scrollPaint=()=>{
+  scrollFrame=0;const y=Math.max(0,scrollY),down=y>lastY;lastY=y;
+  clearTimeout(idle);
+  if(!compact.matches||!down){clearScroll();return;}
+  const h=innerHeight,sectionBox=section.getBoundingClientRect();
+  if(sectionBox.bottom<=0||sectionBox.top>=h){clearScroll();return;}
+  let next=null,best=Infinity;
+  for(const item of section.querySelectorAll('.service-entry')){
+   const r=item.getBoundingClientRect();
+   if(!r.height||r.bottom<h*.24||r.top>h*.76)continue;
+   const d=Math.abs((r.top+r.bottom)/2-h*.52);
+   if(d<best){best=d;next=item;}
+  }
+  if(next!==active){clearScroll();active=next;active?.classList.add('is-scroll-active');}
+  idle=setTimeout(clearScroll,750);
+ };
+ window.addEventListener('scroll',()=>{if(!scrollFrame)scrollFrame=requestAnimationFrame(scrollPaint)},{passive:true});
+ compact.addEventListener('change',()=>{clearTimeout(idle);clearScroll();lastY=Math.max(0,scrollY);});
+ window.addEventListener('pagehide',()=>{clearTimeout(idle);clearScroll();});
  let row=null, point=null, frame=0;
  const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
  const reset=()=>{
@@ -14,7 +36,7 @@ export function initServiceObjects(){
  };
  function paint(){
   frame=0;
-  if(!row||!point||reduce.matches||!pointer.matches)return;
+  if(!row||!point||reduce.matches||!pointer.matches||compact.matches)return;
   const slot=row.querySelector('.service-object');
   const r=slot.getBoundingClientRect();
   const dx=point.x-(r.left+r.width/2),dy=point.y-(r.top+r.height/2);
@@ -29,7 +51,7 @@ export function initServiceObjects(){
   row.style.setProperty('--tool-scale',String(.89+.23*proximity));
  }
  section.addEventListener('pointermove',event=>{
-  if(event.pointerType!=='mouse'||reduce.matches||!pointer.matches)return;
+  if(event.pointerType!=='mouse'||reduce.matches||!pointer.matches||compact.matches)return;
   const next=event.target.closest('.service-entry');
   if(next!==row){reset();row=next;}
   if(!row)return;

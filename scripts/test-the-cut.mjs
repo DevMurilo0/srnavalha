@@ -38,6 +38,23 @@ try {
   check(width+' 6 editorial service rows',await page.locator('.service-featured .service-line').count()===6);
   check(width+' original dark services background',await page.locator('#servicos').evaluate(n=>n.classList.contains('dark')&&getComputedStyle(n).backgroundColor==='rgb(20, 20, 18)'));
   check(width+' all 42 services have an instrument',await page.locator('.service-index .service-object img').count()===42);
+  if(width<=768){
+   check(width+' words in location remain separated',await page.locator('#location-title').evaluate(n=>n.textContent.includes('próximo encontro')));
+   await page.locator('#servicos').scrollIntoViewIfNeeded();
+   if(width<=700){
+    const first=page.locator('.service-featured .service-entry').first();
+    await first.evaluate(n=>window.scrollTo(0,Math.max(0,scrollY+n.getBoundingClientRect().top-innerHeight*.83)));
+    await page.waitForTimeout(100);
+    await page.evaluate(()=>window.scrollBy(0,Math.round(innerHeight*.4)));
+    await page.waitForFunction(()=>document.querySelector('.service-entry.is-scroll-active'));
+    check(width+' one instrument responds to downward scrolling',await page.locator('.service-entry.is-scroll-active').count()===1);
+    await page.waitForFunction(()=>[...document.querySelectorAll('.service-featured .service-object img')].every(img=>Number(getComputedStyle(img).opacity)===0));
+    check(width+' instruments hide again when scrolling stops',await page.locator('.service-entry.is-scroll-active').count()===0);
+   }
+   await page.locator('#contato').scrollIntoViewIfNeeded();
+   await page.waitForFunction(()=>document.querySelector('.floating-booking').hidden);
+   check(width+' developer credit is not covered by floating booking',await page.locator('.footer-credit').isVisible()&&await page.locator('.floating-booking').isHidden());
+  }
   if(width===1440){
    const row=page.locator('.service-featured .service-entry').first();
    await row.scrollIntoViewIfNeeded();
@@ -53,7 +70,7 @@ try {
   }
   check(width+' simple homepage booking entrance',await page.locator('#agendamento .booking-form').count()===0&&
    await page.locator('#agendamento .booking-cta-button[href="agendar.html"]').count()===1);
-  check(width+' centered developer credit and retained reviews access',await page.locator('.footer-legal .footer-credit').count()===1&&
+  check(width+' developer credit and retained reviews access',await page.locator('.footer-legal .footer-credit').count()===1&&
    await page.locator('.footer nav [data-open-reviews]').count()===1);
   check(width+' no standalone decorative separator strokes',await page.locator('.cut-intro__divider,.cut-intro__note-rule,.copper-rule').count()===0&&await page.locator('#casa').evaluate(n=>getComputedStyle(n,'::after').content==='none'));
   check(width+' no decorative heading dash',await page.locator('.eyebrow').first().evaluate(node=>

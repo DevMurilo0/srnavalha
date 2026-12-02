@@ -491,10 +491,19 @@ function initFloatCTA(){
  const hero=$('#inicio'),button=$('.floating-booking');
  if(!hero||!button)return;
  if(!('IntersectionObserver'in window)){button.hidden=false;return;}
- const observer=new IntersectionObserver(([entry])=>{
-  button.hidden=entry.isIntersecting;
- },{threshold:.04});
- observer.observe(hero);
+ const footer=$('#contato'),compact=matchMedia('(max-width:850px)');
+ const inView=(node,ratio=0)=>{if(!node)return false;const r=node.getBoundingClientRect();return Math.min(innerHeight,r.bottom)-Math.max(0,r.top)>r.height*ratio};
+ let heroVisible=inView(hero,.04),footerVisible=inView(footer);
+ const update=()=>{button.hidden=heroVisible||(compact.matches&&footerVisible);};
+ const observer=new IntersectionObserver(entries=>{
+  for(const entry of entries){
+   if(entry.target===hero)heroVisible=entry.isIntersecting&&entry.intersectionRatio>=.04;
+   else if(entry.target===footer)footerVisible=entry.isIntersecting;
+  }
+  update();
+ },{threshold:[0,.04]});
+ observer.observe(hero);if(footer)observer.observe(footer);
+ compact.addEventListener('change',update);update();
 }
 
 function boot(){
