@@ -425,283 +425,51 @@ function initProductExperience(){
 }
 
 
-function initWorkShowcase(){
- const root=$('[data-work-showcase]');
- if(!root)return;
- const stage=$('.workroom-feature__stage',root);
- const layers=$$('.workroom-feature__photo',stage);
- const choices=$$('.workroom-choice',root);
- const title=$('[data-work-title]',root);
- const subtitle=$('[data-work-subtitle]',root);
- const number=$('.workroom-feature__number',root);
- const progress=$('.workroom-feature__progress>span',root);
- const expand=$('.workroom-feature__zoom',root);
- const section=root.closest('section');
- const photos=[
-  {id:'servico-comb-cort-barb-simples',title:'Corte e barba',description:'O clássico da casa · acabamento completo'},
-  {id:'servico-barba-simples',title:'Desenho de barba',description:'Linhas limpas e contornos precisos'},
-  {id:'servico-luzes',title:'Corte e textura',description:'Movimento, luz e personalidade'},
-  {id:'servico-barboterapia',title:'Barboterapia',description:'Cuidado completo para a barba'},
-  {id:'servico-corte-infantil',title:'Corte infantil',description:'Atenção a cada detalhe'},
-  {id:'servico-platinado',title:'Platinado',description:'Transformação e identidade'}
- ];
- let selected=0,active=0,serial=0,flight=null;
- const imageUrl=index=>'assets/images/v8/'+photos[index].id+'-960.webp';
- const cache=new Map();
- const warm=index=>{
-  if(cache.has(index))return cache.get(index);
-  const image=new Image();image.decoding='async';image.src=imageUrl(index);
-  cache.set(index,image);return image;
- };
- const details=index=>{
-  const item=photos[index];
-  if(title)title.textContent=item.title;
-  if(subtitle)subtitle.textContent=item.description;
-  if(number)number.innerHTML=String(index+1).padStart(2,'0')+' <span>/ 06</span>';
-  if(progress)progress.style.transform='scaleX('+((index+1)/photos.length)+')';
-  if(expand){expand.dataset.openGallery=String(index);expand.setAttribute('aria-label','Ampliar foto de '+item.title);}
-  const viewAll=$('.workroom-view-all',section);
-  if(viewAll)viewAll.dataset.openGallery=String(index);
-  choices.forEach((button,i)=>{
-   button.classList.toggle('is-selected',i===index);
-   button.setAttribute('aria-pressed',String(i===index));
-  });
- };
- const settle=()=>{
-  if(!flight)return;
-  const was=flight;
-  flight=null;
-  layers.forEach(img=>img.getAnimations().forEach(a=>a.cancel()));
-  active=was.to;
-  layers.forEach((img,i)=>{
-   img.classList.toggle('is-active',i===active);
-   img.classList.remove('is-incoming');
-   if(i===active)img.removeAttribute('aria-hidden');
-   else img.setAttribute('aria-hidden','true');
-  });
- };
- async function select(index){
-  if(index===selected||index<0||index>=photos.length)return;
-  const token=++serial;
-  const prepared=warm(index);
-  try{await prepared.decode()}catch{
-   if(!prepared.complete||prepared.naturalWidth===0)return;
-  }
-  if(token!==serial)return;
-  settle();
-  const previous=selected;
-  selected=index;
-  const next=1-active,incoming=layers[next],current=layers[active];
-  incoming.src=imageUrl(index);incoming.alt=photos[index].title;
-  incoming.classList.add('is-incoming');incoming.removeAttribute('aria-hidden');
-  details(index);
-  if(!motion()||!incoming.animate){
-   current.classList.remove('is-active');current.setAttribute('aria-hidden','true');
-   incoming.classList.remove('is-incoming');incoming.classList.add('is-active');active=next;
-  }else{
-   const forward=index>previous?1:-1;
-   const effects=[
-    current.animate([
-     {opacity:1,transform:'translate3d(0,0,0) scale(1)'},
-     {opacity:0,transform:`translate3d(${-forward*17}px,0,0) scale(.985)`}
-    ],{duration:330,easing:'cubic-bezier(.4,.1,.4,1)',fill:'both'}),
-    incoming.animate([
-     {opacity:0,transform:`translate3d(${forward*22}px,0,0) scale(1.012)`},
-     {opacity:1,transform:'translate3d(0,0,0) scale(1)'}
-    ],{duration:420,easing:'cubic-bezier(.16,1,.3,1)',fill:'both'})
-   ];
-   flight={to:next};
-   await Promise.allSettled(effects.map(a=>a.finished));
-   if(token===serial)settle();
-  }
-  const neighbor=(index+1)%photos.length;
-  if(!cache.has(neighbor)&&!navigator.connection?.saveData)warm(neighbor);
- }
- choices.forEach((button,i)=>{
-  on(button,'click',()=>select(i));
-  on(button,'keydown',event=>{
-   if(!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(event.key))return;
-   event.preventDefault();
-   const diff=['ArrowDown','ArrowRight'].includes(event.key)?1:-1;
-   const next=(i+diff+choices.length)%choices.length;
-   choices[next]?.focus();select(next);
-  });
- });
- const visibility='IntersectionObserver' in window?new IntersectionObserver(entries=>{
-  for(const entry of entries)document.documentElement.classList.toggle('folio-in-view',entry.isIntersecting);
- },{threshold:0}):null;
- visibility?.observe(section);
- // A short editorial rise, activated only in view and never hiding real HTML
- // for users with JS disabled, slow images or reduced-motion preferences.
- if(motion()&&'IntersectionObserver' in window){
-  const targets=[...$$('.workroom-intro',section),stage,...choices];
-  const show=new IntersectionObserver(entries=>{
-   for(const entry of entries){
-    if(!entry.isIntersecting)continue;
-    show.unobserve(entry.target);
-    if(!motion())continue;
-    const stagger=targets.indexOf(entry.target);
-    // List rows keep their grid geometry throughout the stagger: never let
-    // neighboring choices overlap, even during their first painted frames.
-    const isRow=entry.target.classList.contains('workroom-choice');
-    entry.target.animate(isRow
-     ?[{opacity:.28},{opacity:1}]
-     :[{opacity:.45,transform:'translate3d(0,19px,0)'},{opacity:1,transform:'translate3d(0,0,0)'}],
-     {duration:570,delay:Math.min(stagger*55,370),easing:'cubic-bezier(.16,1,.3,1)'});
-   }
-  },{threshold:.08,rootMargin:'60px 0px'});
-  targets.forEach(el=>show.observe(el));
- }
- details(0);
-}
-
 function initGallery(){
- const dialog=$('.gallery-dialog');
- if(!dialog||typeof dialog.showModal!=='function')return;
- const photo=$('.gallery-room__photo',dialog);
- const layers=$$('.gallery-room__layer',photo);
- const caption=$('.gallery-room__caption',dialog);
- const featureTitle=$('.gallery-room__feature-title',dialog);
- const featureSubtitle=$('.gallery-room__feature-subtitle',dialog);
- const selectionCount=$('.gallery-room__selection-head span:last-child',dialog);
- const status=$('.gallery-controls [role="status"]',dialog);
- const thumbRoot=$('.gallery-room__thumbs',dialog);
- const pictures=[
-  {id:'servico-comb-cort-barb-simples',title:'Corte e barba',subtitle:'Acabamento e equilíbrio'},
-  {id:'servico-barba-simples',title:'Precisão no desenho da barba',subtitle:'Desenho, contorno e cuidado'},
-  {id:'servico-luzes',title:'Corte e textura',subtitle:'Tonalidade e personalidade'},
-  {id:'servico-barboterapia',title:'Barboterapia',subtitle:'Detalhes de um cuidado completo'},
-  {id:'servico-corte-infantil',title:'Corte infantil',subtitle:'Os primeiros estilos'},
-  {id:'servico-platinado',title:'Platinado',subtitle:'Nova cor, nova presença'}
- ];
- const source=(entry,size=960)=>'assets/images/v8/'+entry.id+'-'+size+'.webp';
- let selected=0,requested=0,active=0,serial=0,lastFocus=null,transition=null;
- const reduceGallery=matchMedia('(prefers-reduced-motion: reduce)');
- const thumbs=pictures.map((item,index)=>{
-  const button=document.createElement('button');
-  button.type='button';button.className='gallery-room__thumb';
-  button.setAttribute('aria-label',`Ver fotografia ${String(index+1).padStart(2,'0')} de 06: ${item.title}`);
-  button.setAttribute('aria-pressed',String(index===0));
-  const img=document.createElement('img');
-  img.src=source(item,320);img.alt='';img.width=160;img.height=160;
-  img.loading='lazy';img.decoding='async';
-  const num=document.createElement('span');num.className='gallery-room__thumb-index';
-  num.textContent=String(index+1).padStart(2,'0');num.setAttribute('aria-hidden','true');
-  button.append(img,num);thumbRoot.append(button);
-  on(button,'click',()=>draw(index));
-  return button;
- });
- const updateDetails=()=>{
-  const item=pictures[selected];
-  caption.replaceChildren(document.createTextNode(item.title));
-  const info=document.createElement('span');info.textContent=item.subtitle;caption.append(info);
-  if(featureTitle)featureTitle.textContent=item.title;
-  if(featureSubtitle)featureSubtitle.textContent=item.subtitle;
-  if(status)status.textContent=String(selected+1).padStart(2,'0')+' / '+String(pictures.length).padStart(2,'0');
-  if(selectionCount)selectionCount.textContent=String(selected+1).padStart(2,'0')+' · '+String(pictures.length).padStart(2,'0');
-  dialog.style.setProperty('--gallery-progress',String((selected+1)/pictures.length));
-  thumbs.forEach((button,index)=>button.setAttribute('aria-pressed',String(index===selected)));
- };
- const settle=()=>{
-  if(!transition)return;
-  transition.effects.forEach(effect=>{try{effect.cancel()}catch{}});
-  active=transition.next;
-  transition=null;
-  layers.forEach((img,index)=>{
-   img.classList.toggle('is-active',index===active);
-   img.classList.remove('is-incoming');
-   if(index!==active)img.setAttribute('aria-hidden','true');
-   else img.removeAttribute('aria-hidden');
+ const dialog=$('.proof-view');
+ const prints=$$('.portfolio-print a');
+ if(!dialog || !prints.length)return;
+ const photo=$('.proof-photo',dialog);
+ const status=$('[role="status"]',dialog);
+ const fine=matchMedia('(hover:hover) and (pointer:fine)');
+ let current=0;
+ function show(index){
+  current=(index+prints.length)%prints.length;
+  const link=prints[current];
+  photo.src=link.href;
+  photo.alt=link.querySelector('img').alt;
+  status.textContent=link.nextElementSibling.textContent;
+  if(motion())photo.animate([{opacity:.55},{opacity:1}],{duration:220});
+ }
+ prints.forEach((link,index)=>{
+  on(link,'click',event=>{
+   if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+   event.preventDefault();
+   show(index);
+   dialog.showModal();
   });
- };
- const preloadNeighbors=()=>{
-  const indexes=[(selected+1)%pictures.length,(selected-1+pictures.length)%pictures.length];
-  for(const i of indexes){const im=new Image();im.decoding='async';im.src=source(pictures[i]);}
- };
- async function draw(index,initial=false){
-  index=(index+pictures.length)%pictures.length;
-  if(index===requested&&!initial)return;
-  requested=index;
-  const token=++serial;
-  settle();
-  const previous=selected,item=pictures[index];
-  photo.setAttribute('aria-busy','true');
-  const prepared=new Image();prepared.decoding='async';prepared.src=source(item);
-  try{await prepared.decode()}catch{
-   if(!prepared.naturalWidth){
-    if(token===serial){requested=-1;photo.setAttribute('aria-busy','false');status.textContent='Foto indisponível. Selecione para tentar novamente.';}
-    return;
-   }
-  }
-  if(token!==serial||!dialog.open)return;
-  const next=1-active,current=layers[active],incoming=layers[next];
-  incoming.src=prepared.src;incoming.alt=item.title;
-  incoming.removeAttribute('aria-hidden');current.setAttribute('aria-hidden','true');
-  incoming.classList.add('is-incoming');
-  selected=index;updateDetails();photo.setAttribute('aria-busy','false');
-  if(initial||reduceGallery.matches||!motion()||typeof incoming.animate!=='function'){
-   current.classList.remove('is-active');incoming.classList.remove('is-incoming');incoming.classList.add('is-active');
-   active=next;preloadNeighbors();return;
-  }
-  const delta=(index-previous+pictures.length)%pictures.length;
-  const shift=(delta<=pictures.length/2?1:-1)*32;
-  // Keep the previous photo opaque under the decoded incoming layer: no dark flash.
-  const effects=[
-   current.animate([{transform:'translateX(0)'},{transform:`translateX(${-shift}px)`}],
-    {duration:300,easing:'cubic-bezier(.22,1,.36,1)',fill:'both'}),
-   incoming.animate([{opacity:0,transform:`translateX(${shift}px)`},{opacity:1,transform:'translateX(0)'}],
-    {duration:300,easing:'cubic-bezier(.22,1,.36,1)',fill:'both'})
-  ];
-  transition={effects,next};
-  await Promise.allSettled(effects.map(effect=>effect.finished));
-  if(token!==serial)return;
-  settle();preloadNeighbors();
- }
- on(reduceGallery,'change',()=>{if(reduceGallery.matches)settle()});
- function open(index,opener){
-  lastFocus=opener;
-  // Opening state is instant; the first photograph gets its source immediately.
-  dialog.showModal();
-  document.documentElement.classList.add('gallery-is-open');
-  layers.forEach(img=>img.classList.remove('is-active','is-incoming'));
-  status.textContent='Carregando…';draw(index,true);
-  $('.dialog-close',dialog)?.focus({preventScroll:true});
- }
- $$('[data-open-gallery]').forEach(trigger=>on(trigger,'click',event=>{
-  event.preventDefault();open(Number(trigger.dataset.openGallery)||0,trigger);
- }));
- on($('[data-gallery-prev]',dialog),'click',()=>draw(requested-1));
- on($('[data-gallery-next]',dialog),'click',()=>draw(requested+1));
+  on(link,'pointermove',event=>{
+   if(!fine.matches||!motion())return;
+   const bounds=link.getBoundingClientRect();
+   link.style.setProperty('--turn',((event.clientX-bounds.left)/bounds.width-.5)*3+'deg');
+   link.style.setProperty('--tilt',(.5-(event.clientY-bounds.top)/bounds.height)*3+'deg');
+  });
+  on(link,'pointerleave',()=>{
+   link.style.removeProperty('--turn');
+   link.style.removeProperty('--tilt');
+  });
+ });
+ on($('[data-gallery-prev]',dialog),'click',()=>show(current-1));
+ on($('[data-gallery-next]',dialog),'click',()=>show(current+1));
  on($('.dialog-close',dialog),'click',()=>dialog.close());
  on(dialog,'click',event=>{if(event.target===dialog)dialog.close()});
  on(dialog,'keydown',event=>{
   if(event.key==='ArrowLeft'||event.key==='ArrowRight'){
-   event.preventDefault();draw(requested+(event.key==='ArrowRight'?1:-1));
+   event.preventDefault();
+   show(current+(event.key==='ArrowLeft'?-1:1));
   }
-  if(event.key==='Home'){event.preventDefault();draw(0)}
-  if(event.key==='End'){event.preventDefault();draw(pictures.length-1)}
- });
- let touchStart=null;
- on(photo,'pointerdown',event=>{
-  if(event.pointerType==='touch'&&!touchStart){
-   touchStart={x:event.clientX,y:event.clientY,id:event.pointerId};
-   if(photo.hasPointerCapture?.(event.pointerId)===false&&event.isTrusted)photo.setPointerCapture(event.pointerId);
-  }
- });
- on(photo,'pointerup',event=>{
-  if(!touchStart||event.pointerType!=='touch'||touchStart.id!==event.pointerId)return;
-  const dx=event.clientX-touchStart.x,dy=event.clientY-touchStart.y;
-  touchStart=null;
-  if(Math.abs(dx)>54&&Math.abs(dx)>Math.abs(dy)*1.35)draw(requested+(dx<0?1:-1));
- });
- on(photo,'pointercancel',()=>{touchStart=null});
- on(dialog,'close',()=>{
-  ++serial;settle();touchStart=null;
-  document.documentElement.classList.remove('gallery-is-open');
-  if(lastFocus?.isConnected)lastFocus.focus({preventScroll:true});
  });
 }
-
 function initReviews(){
  const dialog=$('.reviews-dialog'),button=$('[data-open-reviews]');
  if(!dialog||!button||typeof dialog.showModal!=='function')return;
@@ -736,7 +504,6 @@ function boot(){
  initCatalogue('service');
  initServiceObjects();
  initProductExperience();
- initWorkShowcase();
  initGallery();
  initReviews();
  initBooking();

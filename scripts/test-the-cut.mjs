@@ -54,7 +54,7 @@ try {
    await page.locator('#agendamento .booking-cta-button[href="agendar.html"]').count()===1);
   check(width+' centered developer credit and retained reviews access',await page.locator('.footer-legal .footer-credit').count()===1&&
    await page.locator('.footer nav [data-open-reviews]').count()===1);
-  check(width+' no standalone decorative separator strokes',await page.locator('.workroom-topline i,.cut-intro__divider,.cut-intro__note-rule,.copper-rule').count()===0&&await page.locator('#casa').evaluate(n=>getComputedStyle(n,'::after').content==='none'));
+  check(width+' no standalone decorative separator strokes',await page.locator('.cut-intro__divider,.cut-intro__note-rule,.copper-rule').count()===0&&await page.locator('#casa').evaluate(n=>getComputedStyle(n,'::after').content==='none'));
   check(width+' no decorative heading dash',await page.locator('.eyebrow').first().evaluate(node=>
    getComputedStyle(node,'::before').content==='none'));
   check(width+' content inside viewport',await page.evaluate(()=>{
@@ -71,7 +71,7 @@ try {
     await page.waitForTimeout(160);
    }
    const photoAudit=await page.evaluate(async()=>{
-    const watched=[...document.querySelectorAll('.workroom-feature__photo.is-active,.workroom-choice img,.product-object img,.product-selection img,.facade img')];
+    const watched=[...document.querySelectorAll('.portfolio-print img,.product-object img,.product-selection img,.facade img')];
     await Promise.all(watched.map(img=>{
      if(img.complete)return Promise.resolve();
      return new Promise(resolve=>{img.addEventListener('load',resolve,{once:true});img.addEventListener('error',resolve,{once:true});setTimeout(resolve,3500)});
@@ -99,8 +99,8 @@ try {
    await page.locator('[data-open-gallery="0"]').first().click();
    check(width+' gallery modal opens',await page.locator('.gallery-dialog').evaluate(d=>d.open));
    await page.locator('[data-gallery-next]').click();
-   await page.waitForFunction(()=>document.querySelector('.gallery-controls [role="status"]').textContent==='02 / 06');
-   check(width+' gallery moves',await page.locator('.gallery-room__feature-title').textContent()==='Precisão no desenho da barba');
+   await page.waitForFunction(()=>document.querySelector('.proof-controls [role="status"]').textContent==='Textura natural');
+   check(width+' gallery moves',await page.locator('.proof-controls [role=status]').textContent()==='Textura natural');
    await page.locator('.gallery-dialog .dialog-close').click();
    await page.waitForFunction(()=>!document.querySelector('.gallery-dialog').open,null,{timeout:3000});
    check(width+' gallery closes',await page.locator('.gallery-dialog').evaluate(d=>!d.open));

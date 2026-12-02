@@ -94,18 +94,16 @@ const productCategories=['Todos',...new Set(products.map(p=>p.category))];
 const priceNumber=p=>Number(p.price.replace(/[^0-9,]/g,'').replace(',','.'))||0;
 const featuredProducts=productIds.map(id=>products.find(p=>p.id===id));
 const productNames=['Pomada Fox<br>Premium','Óleo para barba<br>Fox','Pomada<br>Orange'];
-const gallery=[['servico-comb-cort-barb-simples','Corte e barba'],['servico-barba-simples','Precisão no desenho da barba'],['servico-luzes','Corte e textura'],['servico-barboterapia','Barboterapia'],['servico-corte-infantil','Corte infantil'],['servico-platinado','Platinado']];
 const tokens={
  ARROW:arrow,NAV:nav,LOGO_HEADER:logo('header'),LOGO_HERO:logo('hero'),LOGO_FOOTER:logo('footer'),POLE:pole,
  FEATURED_SERVICES:featured,
  ALL_SERVICES:allServices,
  TEAM_CONTROLS:teamSorted.map(p=>`<button type="button" data-person="${p.id}" aria-pressed="${p.id==='eduardo'}" aria-controls="person-name"><span>${p.name}</span>${arrow}</button>`).join(''),
- GALLERY_FEATURED:gallery.slice(0,3).map(([id,name],i)=>`<figure class="work-print print-${i}"><div data-depth="${8+i*3}"><a href="assets/images/v8/${id}-960.webp" data-open-gallery="${i}" aria-label="Ampliar: ${name}"><img src="assets/images/v8/${id}-640.webp" width="640" height="640" alt="${name}" loading="lazy"></a></div></figure>`).join(''),
  PRODUCT_OBJECTS:featuredProducts.map((p,i)=>`<div class="product-object product-object-${i}"><img src="assets/images/the-cut/products/${p.id}.webp" alt="${esc(p.name)} · embalagem original" width="640" height="640" loading="lazy"></div>`).join(''),
  FEATURED_PRODUCTS:featuredProducts.map((p,i)=>`<article data-reveal="pending"><img src="assets/images/the-cut/products/${p.id}.webp" width="100" height="100" alt="" loading="lazy"><div><h3>${productNames[i]}</h3><span class="product-note">Consulte na barbearia</span></div></article>`).join(''),
  PRODUCT_CATEGORIES:productCategories.map(c=>`<option>${esc(c)}</option>`).join(''),
  PRODUCT_FILTERS:productCategories.map(c=>`<button type="button" class="product-filter" data-category="${esc(c)}" aria-pressed="${c==='Todos'}"><span>${esc(c)}</span><span class="product-filter__count">${c==='Todos'?products.length:products.filter(p=>p.category===c).length}</span></button>`).join(''),
- ALL_PRODUCTS:products.map((p,i)=>`<article class="product-card" data-product="${esc(p.id)}" data-category="${esc(p.category)}" data-search="${esc(p.name)}" data-price="${priceNumber(p)}">
+ ALL_PRODUCTS:products.map((p,i)=>`<article class="product-card" data-product="${esc(p.id)}" data-category="${esc(p.category)}" data-search="${esc(p.id==='leave-in'?'Leave-in':p.name)}" data-price="${priceNumber(p)}">
  <div class="product-card__photo">
  ${p.image?`<img src="${esc(p.image)}" width="640" height="640" alt="${esc(p.name)}" loading="lazy" decoding="async">`:`<span class="product-placeholder">Fotografia indisponível</span>`}
  <span class="product-card__edition">${String(i+1).padStart(2,'0')} / ${String(products.length).padStart(2,'0')}</span>
@@ -142,10 +140,9 @@ html=html.replace(/<([a-z][a-z0-9]*)\b([^>]*)>/g,(tag,name,attrs)=>{
  const classes=(attrs.match(/class="([^"]*)"/)?.[1]||'').split(/\s+/);
  const marked=classes.some(c=>entrances.has(c));
  const heading=/\bdata-type=/.test(attrs);
- const gallery=/\bdata-open-gallery=/.test(attrs)&&!classes.includes('gallery-all')&&!classes.includes('folio-link');
  // Instrument entry stays on the image; its parent owns parallax.
  const instrument=name==='img'&&attrs.includes('/scissors.webp');
- return marked||heading||gallery||instrument?`<${name}${attrs} data-reveal="pending">`:tag;
+ return marked||heading||instrument?`<${name}${attrs} data-reveal="pending">`:tag;
 });
 await writeFile(new URL('../index.html',import.meta.url),html);
 console.log('The Cut: index.html assembled from templates/the-cut and original commercial data.');
