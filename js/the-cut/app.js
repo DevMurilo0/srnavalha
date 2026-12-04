@@ -55,9 +55,9 @@ function initTeam(){
   bookingBounce?.cancel();
   bookingBounce=book.animate([
    {offset:0,transform:'translateY(0) scale(1)'},
-   {offset:.3,transform:'translateY(-9px) scale(1.035)'},
+   {offset:.3,transform:'translateY(-17px) scale(1.045)'},
    {offset:.56,transform:'translateY(0) scale(1)'},
-   {offset:.74,transform:'translateY(-3px) scale(1.012)'},
+   {offset:.74,transform:'translateY(-6px) scale(1.018)'},
    {offset:1,transform:'translateY(0) scale(1)'}
   ],{duration:650,easing:'ease-in-out'});
   bookingBounce.id='team-booking-bounce';
