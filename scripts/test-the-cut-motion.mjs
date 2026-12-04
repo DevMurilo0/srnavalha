@@ -52,9 +52,23 @@ async function test(width,reducedMotion='no-preference'){
   await page.waitForFunction(()=>document.querySelector('#house-title')?.classList.contains('motion-finished'),null,{timeout:5000});
   check(width+' section title choreography',await page.locator('#house-title').isVisible());
  }
+ await page.locator('#team-booking').scrollIntoViewIfNeeded();
+ if(!reduce){
+  await page.waitForFunction(()=>document.querySelector('#team-booking').getAnimations().some(a=>a.id==='team-booking-bounce'&&a.playState==='running'),null,{timeout:3500});
+  check(width+' booking button bounces when entering viewport',true);
+  await page.waitForFunction(()=>!document.querySelector('#team-booking').getAnimations().some(a=>a.id==='team-booking-bounce'&&a.playState==='running'));
+  await page.locator('#casa').scrollIntoViewIfNeeded();
+  await page.waitForFunction(()=>document.querySelector('#team-booking').getBoundingClientRect().top>=innerHeight);
+  await page.waitForTimeout(100);
+  await page.locator('#team-booking').scrollIntoViewIfNeeded();
+  await page.waitForFunction(()=>document.querySelector('#team-booking').getAnimations().some(a=>a.id==='team-booking-bounce'&&a.playState==='running'));
+  check(width+' booking button bounces again on returning to section',true);
+  await page.waitForFunction(()=>!document.querySelector('#team-booking').getAnimations().some(a=>a.id==='team-booking-bounce'&&a.playState==='running'));
+ }
  await page.locator('#equipe').scrollIntoViewIfNeeded();
  await page.locator('.team-list button[data-person="rafael"]').click();
  await page.waitForFunction(()=>document.querySelector('.portrait-stage img.is-current')?.src.endsWith('/rafael.webp'),null,{timeout:5000});
+ check(width+' booking bounce on barber selection respects reduced motion',await page.locator('#team-booking').evaluate((node,reduced)=>node.getAnimations().some(a=>a.id==='team-booking-bounce'&&a.playState==='running')!==reduced,reduce));
  check(width+' team change',await page.locator('.team-list button[data-person="rafael"]').getAttribute('aria-pressed')==='true');
  check(width+' portrait retains one current image and horizontal transition',
     await page.locator('.portrait-stage img.is-current').count()===1 &&

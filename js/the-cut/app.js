@@ -48,6 +48,30 @@ function initTeam(){
  if(!stage||!buttons.length)return;
  let chosen=buttons.find(b=>b.getAttribute('aria-pressed')==='true')?.dataset.person||'eduardo';
  let serial=0;
+ let bookingBounce=null,bookingVisible=false;
+ // A brief attention cue, never a continuous animation or a layout shift.
+ function bounceBooking(){
+  if(!book||!motion()||typeof book.animate!=='function')return;
+  bookingBounce?.cancel();
+  bookingBounce=book.animate([
+   {offset:0,transform:'translateY(0) scale(1)'},
+   {offset:.3,transform:'translateY(-9px) scale(1.035)'},
+   {offset:.56,transform:'translateY(0) scale(1)'},
+   {offset:.74,transform:'translateY(-3px) scale(1.012)'},
+   {offset:1,transform:'translateY(0) scale(1)'}
+  ],{duration:650,easing:'ease-in-out'});
+  bookingBounce.id='team-booking-bounce';
+ }
+ // Observe the button itself: on narrow screens it becomes visible below the portraits.
+ if(book&&'IntersectionObserver' in window){
+  const observer=new IntersectionObserver(([entry])=>{
+   if(!entry.isIntersecting){bookingVisible=false;return;}
+   if(entry.intersectionRatio>=.6&&!bookingVisible){
+    bookingVisible=true;bounceBooking();
+   }
+  },{threshold:[0,.6]});
+  observer.observe(book);
+ }
  const cache=new Map;
  const source=person=>'assets/images/the-cut/team/'+person.id+'.webp';
  const preload=person=>{
@@ -60,7 +84,8 @@ function initTeam(){
  professionals.forEach(preload);
  reduce.addEventListener('change',()=>{
   if(!reduce.matches)return;
-  $$('img',stage).forEach(img=>{
+  bookingBounce?.cancel();
+  $('img',stage).forEach(img=>{
    img.getAnimations().forEach(animation=>animation.cancel());
    if(img.classList.contains('is-departing'))img.remove();
   });
@@ -121,6 +146,7 @@ function initTeam(){
   if(book){
    book.href='agendar.html?profissional='+encodeURIComponent(person.id);
    book.setAttribute('aria-label','Agendar com '+person.name);
+   bounceBooking();
   }
   if(status)status.textContent=person.name+' selecionado';
  }
