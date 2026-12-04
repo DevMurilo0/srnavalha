@@ -7,8 +7,8 @@
 <meta name="description" content="Agenda da equipe Sr. Navalha. Acompanhe horários, contatos e presenças.">
 <title>Gestão de horários · Sr. Navalha</title>
 <link rel="icon" href="assets/decor/favicon-v8.png">
-<link rel="stylesheet" href="css/admin.css?v=20261204b">
-<script type="module" src="js/admin.js?v=agenda-v5-responses"></script>
+<link rel="stylesheet" href="css/admin.css?v=20261204-client-cards">
+<script type="module" src="js/admin.js?v=agenda-v6-client-search"></script>
 </head>
 <body>
 <a class="skip" href="#main">Ir para a agenda</a>
@@ -63,6 +63,11 @@
     <div class="intro-copy"><h1>Agenda da barbearia</h1><p>Veja os atendimentos e organize as confirmações.</p><p class="dash-date" id="dash-date"></p></div>
     <a class="new-booking" href="agendar.html"><span aria-hidden="true">＋</span> Novo agendamento</a>
    </header>
+   <section class="global-client-search" aria-labelledby="global-client-title">
+    <div class="global-client-heading"><h2 id="global-client-title">Buscar cliente</h2><p>Encontre qualquer agendamento e veja em qual etapa ele está.</p></div>
+    <div class="global-client-input"><label class="sr-only" for="global-client-search">Nome, telefone ou serviço</label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input id="global-client-search" type="search" placeholder="Digite o nome ou telefone do cliente" autocomplete="off"><button id="global-client-clear" type="button" aria-label="Limpar busca">Limpar</button></div>
+    <div id="global-client-panel" class="global-client-panel" hidden><p id="global-client-count" role="status"></p><div id="global-client-results" class="global-client-results"></div><p id="global-client-empty" hidden>Nenhum agendamento encontrado. Tente outro nome ou telefone.</p></div>
+   </section>
    <div class="stats" aria-label="Resumo da agenda">
     <button type="button" class="stat stat-attention" data-quick-filter="unsent"><span>Enviar mensagem</span><strong id="stat-contact-waiting">0</strong><small>pendentes sem mensagem</small></button>
     <button type="button" class="stat" data-quick-filter="pending"><span>Presenças sem confirmação</span><strong id="stat-pending">0</strong><small>mensagens enviadas sem resposta</small></button>
@@ -168,12 +173,12 @@
    </section>
 <section id="send-view" class="dash-view workflow-view" aria-labelledby="send-title" hidden>
  <header class="confirmed-heading"><div><h1 id="send-title">Enviar mensagem</h1><p>Todos os agendamentos pendentes que ainda precisam receber a mensagem, independentemente da data.</p></div><div class="confirmed-count"><strong id="send-count">0</strong><span>agendamentos no filtro</span></div></header>
- <div class="workflow-toolbar"><label>Período<select id="send-period"><option value="all" selected>Todas as datas</option><option value="today">Hoje</option><option value="tomorrow">Amanhã</option><option value="next2">Hoje e amanhã</option><option value="week">Próximos 7 dias</option></select></label><label>Escolher data<input type="date" id="send-day"></label><label>Buscar cliente<input type="search" id="send-search" placeholder="Nome, serviço ou barbeiro"></label><button type="button" id="send-clear">Restaurar filtros</button></div>
+ <div class="workflow-toolbar"><label>Período<select id="send-period"><option value="all" selected>Todas as datas</option><option value="today">Hoje</option><option value="tomorrow">Amanhã</option><option value="next2">Hoje e amanhã</option><option value="week">Próximos 7 dias</option></select></label><label>Escolher data<input type="date" id="send-day"></label><label>Buscar cliente<input type="search" id="send-search" placeholder="Nome, telefone ou serviço" autocomplete="off"></label><button type="button" id="send-clear">Restaurar filtros</button></div>
  <div id="send-list" class="workflow-list" aria-live="polite"></div><p id="send-empty" class="workflow-empty" hidden>Nenhum agendamento pendente sem mensagem corresponde aos filtros.</p>
  </section>
 <section id="waiting-view" class="dash-view workflow-view" aria-labelledby="waiting-title" hidden>
  <header class="confirmed-heading"><div><h1 id="waiting-title">Presenças sem confirmação</h1><p>Todos os agendamentos pendentes com mensagem enviada, aguardando a resposta do cliente, independentemente da data.</p></div><div class="confirmed-count"><strong id="waiting-count">0</strong><span>agendamentos no filtro</span></div></header>
- <div class="workflow-toolbar"><label>Período<select id="waiting-period"><option value="all" selected>Todas as datas</option><option value="today">Hoje</option><option value="tomorrow">Amanhã</option><option value="next2">Hoje e amanhã</option><option value="week">Próximos 7 dias</option></select></label><label>Escolher data<input type="date" id="waiting-day"></label><label>Buscar cliente<input type="search" id="waiting-search" placeholder="Nome, serviço ou barbeiro"></label><button type="button" id="waiting-clear">Restaurar filtros</button></div>
+ <div class="workflow-toolbar"><label>Período<select id="waiting-period"><option value="all" selected>Todas as datas</option><option value="today">Hoje</option><option value="tomorrow">Amanhã</option><option value="next2">Hoje e amanhã</option><option value="week">Próximos 7 dias</option></select></label><label>Escolher data<input type="date" id="waiting-day"></label><label>Buscar cliente<input type="search" id="waiting-search" placeholder="Nome, telefone ou serviço" autocomplete="off"></label><button type="button" id="waiting-clear">Restaurar filtros</button></div>
  <div id="waiting-list" class="workflow-list" aria-live="polite"></div><p id="waiting-empty" class="workflow-empty" hidden>Nenhum agendamento com mensagem enviada e sem confirmação corresponde aos filtros.</p>
  </section>
    <section id="confirmed-view" class="dash-view confirmed-view" aria-labelledby="confirmed-title" hidden>
