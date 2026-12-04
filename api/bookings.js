@@ -21,6 +21,19 @@ export default async function handler(req,res){
   if(req.method==='PATCH'){
    const item=await getBooking(body.id);
    if(!item)return response(res,404,{error:'Agendamento não encontrado'});
+   if(body.action==='complete_attendance'||body.action==='undo_completion'){
+    if(item.status!=='confirmed')return response(res,409,{error:'Somente atendimentos confirmados podem ser concluídos'});
+    if(body.action==='complete_attendance'){
+     if(item.completed_at)return response(res,200,{item});
+     item.completed_at=new Date().toISOString();
+    }else{
+     if(!item.completed_at)return response(res,200,{item});
+     delete item.completed_at;
+    }
+    await setBooking(item);
+    return response(res,200,{item});
+   }
+   if(item.completed_at)return response(res,409,{error:'Desfaça a conclusão antes de alterar este atendimento'});
    if(body.action==='manual_message_sent'){
     item.whatsapp_manual_sent_at=new Date().toISOString();
     await setBooking(item);
