@@ -1032,3 +1032,15 @@ body{background:var(--paper);color:var(--ink)}
  .confirmed-list .confirmed-item{padding:16px 14px;gap:14px 12px}
  .responses-list .site-response-item{padding:15px 12px}
 }
+
+/* Attendance completion: compact actions and distinct archived status. */
+.status.completed,.status.completed:not(.confirmed):not(.cancelled){background:#e8ece6;color:#405747}
+.status.completed:before{background:#647d69}
+.completed-view .confirmed-item{border-left-color:#647d69}
+.completed-view .confirmed-count{background:#e8ece6;border-color:#c5d0c2;color:#405747}
+.confirmed-state .complete-attendance,.confirmed-state .undo-attendance,.appointment-actions button.complete-attendance,.appointment-actions button.undo-attendance{display:block;width:100%;max-width:185px;min-height:42px;margin-top:9px;padding:9px 11px;border:1px solid #405747;border-radius:5px;background:#405747;color:#fff;font:700 11px/1.4 var(--body);cursor:pointer;white-space:normal;text-align:center}
+.confirmed-state .undo-attendance,.appointment-actions button.undo-attendance{background:transparent;color:#51473e;border-color:#cfc7bd}
+.confirmed-state .complete-attendance:hover,.appointment-actions button.complete-attendance:hover{background:#294335;color:white}
+.confirmed-state .undo-attendance:hover,.appointment-actions button.undo-attendance:hover{background:#f1ede7}
+.complete-attendance:focus-visible,.undo-attendance:focus-visible{outline:2px solid #79563c;outline-offset:2px}
+@media(max-width:600px){.confirmed-state .complete-attendance,.confirmed-state .undo-attendance{min-height:44px;max-width:100%;font-size:12px}}
