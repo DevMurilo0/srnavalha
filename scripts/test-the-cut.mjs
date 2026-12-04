@@ -61,12 +61,22 @@ try {
    const name=await row.locator('.service-name').boundingBox(),tool=await row.locator('.service-object').boundingBox();
    await page.mouse.move(name.x+10,name.y+name.height/2);
    await page.waitForFunction(()=>document.querySelector('.service-featured .service-entry').style.getPropertyValue('--tool-scale')!=='');
+   const cursor={x:name.x+10,y:name.y+name.height/2};
+   const matchesCursor=async point=>row.locator('.service-object img').evaluate((img,p)=>{
+    const r=img.getBoundingClientRect();
+    return Math.abs(r.left+r.width/2-p.x)<8&&Math.abs(r.top+r.height/2-(p.y-28))<8&&Number(getComputedStyle(img).opacity)>.9;
+   },point);
+   await page.waitForTimeout(300);
+   check(width+' instrument appears directly above mouse at left edge',await matchesCursor(cursor));
    const far=await row.evaluate(n=>Number(n.style.getPropertyValue('--tool-scale')));
    await page.mouse.move(tool.x+tool.width/2,tool.y+tool.height/2);
    await page.waitForFunction(f=>Number(document.querySelector('.service-featured .service-entry').style.getPropertyValue('--tool-scale'))>f,far);
    check(width+' instrument reacts to cursor proximity',await row.evaluate((n,f)=>Number(n.style.getPropertyValue('--tool-scale'))>f,far));
    await page.waitForTimeout(450);
+   check(width+' instrument follows mouse horizontally',await matchesCursor({x:tool.x+tool.width/2,y:tool.y+tool.height/2}));
    await page.screenshot({path:output+'/service-hover-desktop.png'});
+   await page.mouse.move(0,0);
+   check(width+' instrument releases on pointer exit',await row.evaluate(n=>!n.classList.contains('is-pointer-active')&&!n.style.getPropertyValue('--tool-x')));
   }
   check(width+' simple homepage booking entrance',await page.locator('#agendamento .booking-form').count()===0&&
    await page.locator('#agendamento .booking-cta-button[href="agendar.html"]').count()===1);

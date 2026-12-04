@@ -57,3 +57,14 @@
  .service-menu .service-object img {transition:none!important;transform:translate(-50%,-50%)!important;}
  .service-menu :is(.service-name,.service-duration,.service-value,.service-action) {transition:none!important;}
 }
+
+/* Desktop instruments follow the pointer; touch keeps its scroll reveal. */
+@media(min-width:701px) and (hover:hover) and (pointer:fine){
+ .service-menu .service-line:has(.service-entry.is-pointer-active){z-index:4}
+ .service-menu .service-entry.is-pointer-active{z-index:4}
+ .service-menu .service-entry:hover:not(.is-pointer-active):not(:focus-visible) .service-object img{opacity:0}
+ .service-menu .service-entry.is-pointer-active .service-object img{opacity:1;pointer-events:none;transition:opacity .18s ease,transform .12s cubic-bezier(.2,.75,.3,1)}
+}
+@media(min-width:701px) and (hover:hover) and (pointer:fine) and (prefers-reduced-motion:reduce){
+ .service-menu .service-entry.is-pointer-active .service-object img{transform:translate(-50%,-50%) translate3d(var(--tool-x,0px),var(--tool-y,0px),0)!important;transition:none!important}
+}

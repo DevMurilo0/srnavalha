@@ -31,27 +31,29 @@ export function initServiceObjects(){
  const reset=()=>{
   if(frame)cancelAnimationFrame(frame);
   frame=0;point=null;
-  if(row){for(const name of ['x','y','rx','ry','rz','scale'])row.style.removeProperty('--tool-'+name);}
+  if(row){row.classList.remove('is-pointer-active');for(const name of ['x','y','rx','ry','rz','scale'])row.style.removeProperty('--tool-'+name);}
   row=null;
  };
  function paint(){
   frame=0;
-  if(!row||!point||reduce.matches||!pointer.matches||compact.matches)return;
+  if(!row||!point||!pointer.matches||compact.matches)return;
   const slot=row.querySelector('.service-object');
   const r=slot.getBoundingClientRect();
   const dx=point.x-(r.left+r.width/2),dy=point.y-(r.top+r.height/2);
   const radius=Math.max(150,Math.min(300,r.width*1.8));
   const proximity=1-clamp(Math.hypot(dx,dy)/radius,0,1);
   const influence=.3+.7*proximity;
-  row.style.setProperty('--tool-x',clamp(dx*.11,-13,13)*influence+'px');
-  row.style.setProperty('--tool-y',clamp(dy*.16,-10,10)*influence+'px');
-  row.style.setProperty('--tool-rx',clamp(-dy*.20,-15,15)*influence+'deg');
-  row.style.setProperty('--tool-ry',clamp(dx*.15,-17,17)*influence+'deg');
-  row.style.setProperty('--tool-rz',clamp(dx*.028,-7,7)+'deg');
-  row.style.setProperty('--tool-scale',String(.89+.23*proximity));
+  // Anchor the instrument to the mouse, rather than the reserved grid column.
+  row.style.setProperty('--tool-x',dx+'px');
+  row.style.setProperty('--tool-y',(dy-28)+'px');
+  row.classList.add('is-pointer-active');
+  row.style.setProperty('--tool-rx',(reduce.matches?0:clamp(-dy*.20,-15,15)*influence)+'deg');
+  row.style.setProperty('--tool-ry',(reduce.matches?0:clamp(dx*.15,-17,17)*influence)+'deg');
+  row.style.setProperty('--tool-rz',(reduce.matches?0:clamp(dx*.028,-7,7))+'deg');
+  row.style.setProperty('--tool-scale',String(reduce.matches?1:.89+.23*proximity));
  }
  section.addEventListener('pointermove',event=>{
-  if(event.pointerType!=='mouse'||reduce.matches||!pointer.matches||compact.matches)return;
+  if(event.pointerType!=='mouse'||!pointer.matches||compact.matches)return;
   const next=event.target.closest('.service-entry');
   if(next!==row){reset();row=next;}
   if(!row)return;
@@ -59,10 +61,13 @@ export function initServiceObjects(){
   if(!frame)frame=requestAnimationFrame(paint);
  },{passive:true});
  section.addEventListener('pointerout',event=>{
-  if(row&&!row.contains(event.relatedTarget))reset();
+  if(row&&(!(event.relatedTarget instanceof Node)||!row.contains(event.relatedTarget)))reset();
  });
  section.addEventListener('pointerleave',reset);
  window.addEventListener('blur',reset);
+ window.addEventListener('scroll',reset,{passive:true});
+ compact.addEventListener('change',reset);
+ window.addEventListener('resize',reset,{passive:true});
  reduce.addEventListener('change',reset);
  pointer.addEventListener('change',reset);
 }
