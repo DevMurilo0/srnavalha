@@ -7,8 +7,8 @@
 <meta name="description" content="Agenda da equipe Sr. Navalha. Acompanhe horários, contatos e presenças.">
 <title>Gestão de horários · Sr. Navalha</title>
 <link rel="icon" href="assets/decor/favicon-v8.png">
-<link rel="stylesheet" href="css/admin.css?v=20261204-client-cards">
-<script type="module" src="js/admin.js?v=agenda-v6-client-search"></script>
+<link rel="stylesheet" href="css/admin.css?v=20261204-completed">
+<script type="module" src="js/admin.js?v=agenda-v7-completed"></script>
 </head>
 <body>
 <a class="skip" href="#main">Ir para a agenda</a>
@@ -46,6 +46,7 @@
    <a href="#mensagens" data-admin-nav="send">Enviar mensagem <span class="side-response-count side-nav-count" title="Todos os agendamentos pendentes sem mensagem" id="side-send-count">0</span></a>
    <a href="#sem-confirmacao" data-admin-nav="waiting">Presenças sem confirmação <span class="side-response-count side-nav-count" title="Todos os agendamentos com mensagem enviada e sem resposta" id="side-waiting-count">0</span></a>
    <a href="#confirmados" data-admin-nav="confirmed">Presenças confirmadas <span class="side-confirmed-count side-nav-count" title="Presenças confirmadas de todas as datas" id="side-confirmed-count">0</span></a>
+   <a href="#concluidos" data-admin-nav="completed">Atendimentos concluídos <span class="side-confirmed-count side-nav-count" id="side-completed-count" title="Total de atendimentos concluídos">0</span></a>
    <a href="#cancelados" data-admin-nav="cancelled">Presenças canceladas <span class="side-response-count side-nav-count" id="side-cancelled-count" title="Todos os agendamentos cancelados">0</span></a>
    <a href="#respostas" data-admin-nav="responses">Respostas dos clientes <span class="side-response-count side-nav-count" id="side-response-count">0</span></a>
   </nav>
@@ -71,7 +72,7 @@
    <div class="stats" aria-label="Resumo da agenda">
     <button type="button" class="stat stat-attention" data-quick-filter="unsent"><span>Enviar mensagem</span><strong id="stat-contact-waiting">0</strong><small>pendentes sem mensagem</small></button>
     <button type="button" class="stat" data-quick-filter="pending"><span>Presenças sem confirmação</span><strong id="stat-pending">0</strong><small>mensagens enviadas sem resposta</small></button>
-    <button type="button" class="stat" data-quick-filter="confirmed"><span>Presenças confirmadas</span><strong id="stat-confirmed">0</strong><small>confirmados de todas as datas</small></button>
+    <button type="button" class="stat" data-quick-filter="confirmed"><span>Presenças confirmadas</span><strong id="stat-confirmed">0</strong><small>confirmados aguardando atendimento</small></button>
     <button type="button" class="stat stat-minor" data-quick-filter="responses"><span>Respostas dos clientes</span><strong id="stat-site-responses">0</strong><small><span id="stat-total">0</span> agendamentos · <span id="stat-cancelled">0</span> cancelados</small></button>
    </div>
    <div class="day-response-grid">
@@ -83,7 +84,7 @@
      <div class="today-totals" aria-label="Situação dos horários de hoje">
       <span><strong id="today-all">0</strong> horários</span>
       <span><strong id="today-confirmed">0</strong> confirmados</span>
-      <span><strong id="today-cancelled">0</strong> cancelados</span>
+      <span><strong id="today-cancelled">0</strong> cancelados</span><span><strong id="today-completed">0</strong> concluídos</span>
      </div>
      <div class="today-list" id="today-list" aria-live="polite"></div>
      <p class="today-empty" id="today-empty" hidden>Nenhum agendamento para hoje.</p>
@@ -135,6 +136,7 @@
        <button type="button" data-status="pending" aria-pressed="false">Aguardando</button>
        <button type="button" data-status="confirmed" aria-pressed="false">Confirmado</button>
        <button type="button" data-status="cancelled" aria-pressed="false">Cancelado</button>
+       <button type="button" data-status="completed" aria-pressed="false">Concluído</button>
       </div>
       <label class="date-filter" for="admin-period">Período <select id="admin-period"><option value="all">Todas as datas</option><option value="today">Hoje</option><option value="week">Próximos 7 dias</option></select></label>
      </div>
@@ -183,7 +185,7 @@
  </section>
    <section id="confirmed-view" class="dash-view confirmed-view" aria-labelledby="confirmed-title" hidden>
     <div class="confirmed-heading">
-     <div><h1 id="confirmed-title">Presenças confirmadas</h1><p>Consulte todas as presenças confirmadas ou filtre pela data desejada.</p></div>
+     <div><h1 id="confirmed-title">Presenças confirmadas</h1><p>Clientes confirmados que ainda precisam ser atendidos. Conclua o atendimento após o serviço.</p></div>
      <div class="confirmed-count"><strong id="confirmed-count">0</strong><span>confirmados no período</span></div>
     </div>
     <div class="confirmed-toolbar">
@@ -206,6 +208,20 @@
     <div class="confirmed-table-head" aria-hidden="true"><span>CLIENTE / CONTATO</span><span>SERVIÇO / PROFISSIONAL</span><span>DATA / HORÁRIO</span><span>SITUAÇÃO</span></div>
     <div class="confirmed-list" id="cancelled-list" aria-live="polite"></div>
     <div class="confirmed-empty" id="cancelled-empty" hidden><h2>Nenhum cancelamento neste período.</h2><p id="cancelled-empty-detail">Os cancelamentos registrados aparecerão aqui.</p><button id="cancelled-clear" type="button">Limpar filtros</button></div>
+   </section>
+   <section id="completed-view" class="dash-view confirmed-view completed-view" aria-labelledby="completed-title" hidden>
+    <div class="confirmed-heading">
+     <div><h1 id="completed-title">Atendimentos concluídos</h1><p>Histórico dos clientes já atendidos. Consulte por nome, telefone ou data da conclusão.</p></div>
+     <div class="confirmed-count"><strong id="completed-count">0</strong><span>concluídos no período</span></div>
+    </div>
+    <div class="confirmed-toolbar">
+     <label class="confirmed-search"><span>Encontrar cliente</span><input id="completed-search" type="search" autocomplete="off" placeholder="Nome, telefone, serviço ou código"></label>
+     <label class="confirmed-period"><span>Período da conclusão</span><select id="completed-period"><option value="all" selected>Todas as datas</option><option value="today">Hoje</option><option value="past">Histórico anterior</option></select></label>
+     <label class="confirmed-period"><span>Data da conclusão</span><input type="date" id="completed-day"></label>
+    </div>
+    <div class="confirmed-table-head" aria-hidden="true"><span>CLIENTE / CONTATO</span><span>SERVIÇO / PROFISSIONAL</span><span>DATA / HORÁRIO</span><span>SITUAÇÃO</span></div>
+    <div class="confirmed-list" id="completed-list" aria-live="polite"></div>
+    <div class="confirmed-empty" id="completed-empty" hidden><h2>Nenhum atendimento concluído neste filtro.</h2><p>Os atendimentos concluídos pela equipe ficam registrados aqui.</p><button id="completed-clear" type="button">Limpar filtros</button></div>
    </section>
    <footer class="dash-footer"><span>SR. NAVALHA · GRAVATÁ / PE</span><span>Desenvolvido por <a href="https://murilogabriel.com.br" target="_blank" rel="noopener noreferrer">Murilo Gabriel</a></span></footer>
   </div>
