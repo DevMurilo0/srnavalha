@@ -92,3 +92,22 @@
 @media(prefers-reduced-motion:reduce){
  .service-menu .service-object img{transition:none!important}
 }
+
+/* Primary booking action for the selected team member. */
+.team-aside #team-booking{
+ display:grid;grid-template-columns:18px minmax(0,1fr) 18px;align-items:center;
+ gap:8px;width:100%;max-width:100%;min-height:58px;margin-top:18px;padding:12px 10px;
+ border:1px solid var(--ink);background:var(--ink);color:var(--ivory);
+ font:750 clamp(12px,1.05vw,16px)/1.4 var(--body);text-align:left;
+ box-shadow:0 6px 16px -8px #14141266;transition:background .2s ease,border-color .2s ease,box-shadow .2s ease;
+}
+#team-booking .team-booking-label{min-width:0;overflow-wrap:break-word}
+#team-booking #person-name{display:inline-block;font-weight:800;color:inherit}
+.team-aside #team-booking .ui-icon,.team-aside #team-booking .arrow{width:18px;height:18px;flex:none;margin:0}
+.team-aside #team-booking:hover{background:var(--walnut);border-color:var(--walnut);box-shadow:0 8px 18px -8px #49312699}
+.team-aside #team-booking:hover .arrow{transform:translate(2px,-2px)}
+.team-aside #team-booking:focus-visible{outline:3px solid var(--walnut);outline-offset:4px}
+@media(min-width:851px){.team-aside #team-booking #person-name{display:block}.team-aside{min-width:158px}}
+@media(max-width:850px){.team-aside #team-booking{width:auto;max-width:65%;min-height:52px;padding:12px 15px;margin:0;font-size:13px;flex:0 1 auto}}
+@media(max-width:480px){.team-aside #team-booking{width:100%;max-width:100%;min-height:54px;margin-top:8px;font-size:14px}}
+@media(prefers-reduced-motion:reduce){.team-aside #team-booking,.team-aside #team-booking .arrow{transition:none!important}.team-aside #team-booking:hover .arrow{transform:none}}
