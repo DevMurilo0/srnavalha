@@ -99,7 +99,7 @@ A barbearia pode enviar a mensagem pelo aplicativo WhatsApp instalado,
 - A página mostra serviço, profissional, data e horário. O cliente escolhe
   **Vou comparecer** ou **Cancelar horário**, e depois precisa confirmar
   essa escolha na janela **Tem certeza?**.
-- O registro é salvo com `confirmation_channel: site` e `responded_at`.
+- O registro é salvo com `confirmation_channel: site` e `responded_at`. Cancelamentos aparecem também em **Presenças canceladas**, com busca e filtros por data.
 - O painel destaca **Atendimentos de hoje**, **Respostas recebidas** e uma
   página própria **Respostas dos clientes**, com consulta e filtro de período.
 - **Mensagem enviada** (registrada manualmente pela equipe) e **resposta
@@ -114,8 +114,7 @@ variáveis de ambiente de produção (`UPSTASH_REDIS_REST_URL`,
 [Confirmação do cliente, segurança e testes](docs/CONFIRMACAO_CLIENTE.md).
 
 Sem backend, o site continua em **modo demonstração local**: o WhatsApp
-não recebe um link público, e o painel disponibiliza um link de teste
-válido **somente no navegador da demonstração**. Não envie esse link de
+recebe um link explicitamente marcado como demonstração, válido **somente no navegador da demonstração**. A agenda real nunca envia mensagens sem o link assinado. Não envie esse link de
 teste para clientes reais.
 
 Para testar o protocolo `whatsapp://` no ZapZap (Linux) ou no aplicativo

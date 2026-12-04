@@ -173,6 +173,9 @@ try{
  check('Resposta de cancelamento renderizada',await page.locator('#confirmation-title').textContent()==='Horário cancelado.');
  await page.goto(base+'/admin.html',{waitUntil:'domcontentloaded'});
  check('Status cancelado reflete no painel',await page.locator('#stat-cancelled').textContent()==='1');
+ await page.locator('.dash-sidebar a[href="#cancelados"]').click();
+ await page.locator('#cancelled-view').waitFor({state:'visible'});
+ check('Cancelamento aparece na tela própria',await page.locator('#cancelled-list .confirmed-item').count()===1&&await page.locator('#cancelled-count').textContent()==='1');
  await page.locator('.dash-sidebar a[href="#respostas"]').click();
  await page.locator('#responses-view').waitFor({state:'visible'});
  await page.screenshot({path:'docs/admin-qa/respostas-desktop.png',fullPage:true});

@@ -954,3 +954,5 @@ body{background:var(--paper);color:var(--ink)}
 
 /* Consistent navigation counters, including multi-digit values. */
 .dash-sidebar nav a span.side-nav-count{display:inline-grid;place-items:center;flex:0 0 auto;margin-left:auto;box-sizing:border-box;width:auto;min-width:24px;height:24px;min-height:24px;padding:0 6px;border:1px solid transparent;border-radius:4px;font-family:inherit;font-size:12px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;text-align:center;background:#514034;color:#f1e4d7}
+
+.cancelled-view .confirmed-count{background:#f4e3df;border-color:#dfc4bc;color:#853c30}.cancelled-view .confirmed-count strong{color:#853c30}.cancelled-view .confirmed-state .status.cancelled{color:#853c30;background:#f4e3df}.cancelled-view .confirmed-state small{line-height:1.4}.message-info{overflow-wrap:anywhere}

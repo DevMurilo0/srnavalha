@@ -31,6 +31,7 @@ const context={
  fmtDay:()=> '06 nov',
  fmtHour:()=> '11:00',
  confirmationUrls:()=>({reply:'http://127.0.0.1:8047/confirmar.html?ref=booking-1&acao=escolher'}),
+ sharedMode:false,
  previewBooking:null
 };
 runInNewContext(admin.slice(start,end)+'\nthis.api={whatsappAppLink,composeMessage,messageAction};',context);
@@ -65,7 +66,12 @@ const signed={...booking,links:{reply:'https://srnavalha.vercel.app/confirmar.ht
 const signedAction=context.api.messageAction(signed,'pending');
 const signedText=new URL(signedAction.href).searchParams.get('text');
 assert.match(signedText,/https:\/\/srnavalha\.vercel\.app\/confirmar\.html/);
-assert.match(signedText,/Ficou com alguma dúvida\?/);
+assert.match(signedText,/Você vai comparecer\?/);
+assert.match(new URL(action.href).searchParams.get('text'),/DEMONSTRAÇÃO/);
+assert.match(new URL(action.href).searchParams.get('text'),/confirmar\.html\?ref=/);
+context.sharedMode=true;
+assert.equal(context.api.messageAction(booking,'pending').disabled,true);
+context.sharedMode=false;
 assert.ok(!signedText.includes('localhost'));
 console.log('PASS Short message contains one public confirmation link and a friendly question invitation');
 

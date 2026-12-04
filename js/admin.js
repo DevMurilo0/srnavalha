@@ -36,7 +36,7 @@ const el=(tag,cls,content)=>{
  return node;
 };
 function clearPrivateRows(){
- for(const id of ['appointments-list','upcoming-list','contact-queue-list','today-list','recent-replies-list','responses-list','confirmed-list','send-list','waiting-list'])document.getElementById(id).replaceChildren();
+ for(const id of ['appointments-list','upcoming-list','contact-queue-list','today-list','recent-replies-list','responses-list','confirmed-list','send-list','waiting-list','cancelled-list'])document.getElementById(id).replaceChildren();
  previewBooking=null;
  for(const dialog of document.querySelectorAll('dialog[open]'))dialog.close();
  $('#message-preview').textContent='';$('#message-recipient').textContent='';
@@ -107,9 +107,9 @@ function updateWhatsAppMode(){
  $('#whatsapp-mode-details').textContent=sharedMode?'O WhatsApp é enviado manualmente. O link de confirmação registra a resposta na agenda compartilhada.':'Demonstração local. Os pedidos e as respostas ficam apenas neste navegador. A sincronização entre dispositivos depende da agenda compartilhada.';
 }
 function showView(){
- const route={'#confirmados':'confirmed','#respostas':'responses','#mensagens':'send','#sem-confirmacao':'waiting','#agenda-list':'agenda'}[location.hash]||'overview';
- const labels={overview:'Visão geral',agenda:'Agenda completa',send:'Enviar mensagem',waiting:'Presenças sem confirmação',confirmed:'Presenças confirmadas',responses:'Respostas dos clientes'};
- for(const key of ['overview','send','waiting','confirmed','responses'])$('#'+key+'-view').hidden=key!==route&&!(key==='overview'&&route==='agenda');
+ const route={'#confirmados':'confirmed','#cancelados':'cancelled','#respostas':'responses','#mensagens':'send','#sem-confirmacao':'waiting','#agenda-list':'agenda'}[location.hash]||'overview';
+ const labels={overview:'Visão geral',agenda:'Agenda completa',send:'Enviar mensagem',waiting:'Presenças sem confirmação',confirmed:'Presenças confirmadas',cancelled:'Presenças canceladas',responses:'Respostas dos clientes'};
+ for(const key of ['overview','send','waiting','confirmed','cancelled','responses'])$('#'+key+'-view').hidden=key!==route&&!(key==='overview'&&route==='agenda');
  $('#current-view-label').textContent=labels[route].toUpperCase();
  document.querySelectorAll('[data-admin-nav]').forEach(link=>{
   const active=link.dataset.adminNav===route;
@@ -140,8 +140,11 @@ function whatsappAppLink(phone,message){
 }
 function composeMessage(booking){
  const name=String(booking.customer_name||'Cliente').trim().split(/\s+/)[0];
- const link=booking.links?.reply;
+ const signed=booking.links?.reply;
+ const link=signed||(!sharedMode?confirmationUrls(booking).reply:null);
+ if(!link)throw Error('Link de confirmação indisponível. Atualize a agenda.');
  const lines=[
+  ...(!signed?['DEMONSTRAÇÃO · Este link funciona somente no navegador que criou o teste.','']:[]),
   'Olá, '+name+'! Aqui é da Barbearia Sr. Navalha.',
   '',
   'Seu agendamento:',
@@ -150,8 +153,7 @@ function composeMessage(booking){
   'Data: '+fmtFull(booking.starts_at),
   'Horário: '+fmtHour(booking.starts_at),
   '',
-  ...(link?['Você vai comparecer? Confirme ou cancele pelo link:',link]
-   :['Para confirmar ou cancelar, entre em contato com a barbearia.'])
+  'Você vai comparecer? Confirme ou cancele pelo link:',link
  ];
  return lines.join('\n');
 }
@@ -166,7 +168,7 @@ function prepareMessage(booking,appLink){
  const link=booking.links?.reply;
  $('#message-info').textContent=link
   ?'Envie a mensagem no WhatsApp. Ao retornar, toque em Já enviei. A presença só muda quando o cliente responder ou a equipe confirmar manualmente.'
-  :'Demonstração local. Não há link válido para outro dispositivo. Use a prévia abaixo para testar a resposta neste navegador.';
+  :'Demonstração local: a mensagem contém um link de teste. Ele só funciona no navegador que criou a reserva, não em outros dispositivos. Não envie a clientes reais.';
  const demo=$('#message-demo-link');
  demo.hidden=Boolean(link);
  if(!link)demo.href=confirmationUrls(booking).reply;
@@ -178,12 +180,12 @@ function prepareMessage(booking,appLink){
 function messageAction(booking,status){
  const label=booking.whatsapp_manual_sent_at?'Reenviar mensagem':'Mensagem';
  const phone=String(booking.customer_phone||'').replace(/\D/g,'');
- if(status!=='pending'||!/^55\d{10,11}$/.test(phone)){
+ if(status!=='pending'||!/^55\d{10,11}$/.test(phone)||(sharedMode&&!booking.links?.reply)){
   const disabled=el('button','message',label);
   disabled.type='button';disabled.disabled=true;
   disabled.title=status!=='pending'
    ?'A mensagem de confirmação é destinada a agendamentos pendentes'
-   :'Número de WhatsApp inválido; confira o cadastro';
+   :sharedMode&&!booking.links?.reply?'Link de confirmação indisponível; atualize a agenda':'Número de WhatsApp inválido; confira o cadastro';
   return disabled;
  }
  const link=el('a','message',label);
@@ -371,6 +373,7 @@ function createSiteResponseRow(booking){
  return row;
 }
 function createConfirmedRow(booking){
+ const cancelled=normalizedStatus(booking)==='cancelled';
  const row=el('article','confirmed-item');
  row.dataset.id=booking.id;
  const client=el('div','confirmed-client');
@@ -386,8 +389,8 @@ function createConfirmedRow(booking){
  service.append(el('strong','',booking.service_name||'Serviço'),el('span','',booking.professional_name||'Profissional'));
  const date=el('div','confirmed-date');
  date.append(el('strong','',fmtDay(booking.starts_at)),el('span','',fmtHour(booking.starts_at)));
- const badge=el('span','status confirmed','Confirmado');
- const state=el('div','confirmed-state');state.append(badge);if(booking.responded_at)state.append(el('small','', 'Confirmado em '+fmtDay(booking.responded_at)+' às '+fmtHour(booking.responded_at)));row.append(client,service,date,state);
+ const badge=el('span','status '+(cancelled?'cancelled':'confirmed'),cancelled?'Cancelado':'Confirmado');
+ const state=el('div','confirmed-state');state.append(badge);if(booking.responded_at)state.append(el('small','', (cancelled?'Cancelado em ':'Confirmado em ')+fmtDay(booking.responded_at)+' às '+fmtHour(booking.responded_at)));if(cancelled)state.append(el('small','',responseSourceLabel(booking)));row.append(client,service,date,state);
  return row;
 }
 // Independent operational queues: a sent message is not a confirmed presence.
@@ -440,6 +443,19 @@ for(const key of ['send','waiting']){
  $('#'+key+'-search').addEventListener('input',e=>{cfg.search=e.target.value;void renderDashboard()});
  $('#'+key+'-clear').addEventListener('click',()=>{cfg.period=workflowDefaults[key];cfg.day=cfg.search='';$('#'+key+'-period').value=cfg.period;$('#'+key+'-day').value=$('#'+key+'-search').value='';void renderDashboard()});
 }
+let cancelledPeriod='all',cancelledDay='',cancelledSearch='';
+function renderCancelled(entries,today){
+ const items=entries.filter(b=>normalizedStatus(b)==='cancelled');
+ $('#side-cancelled-count').textContent=String(items.length);
+ const visible=items.filter(b=>periodMatches(dateKey(b.starts_at),cancelledPeriod,today,cancelledDay)&&searchKey([b.customer_name,b.customer_phone,b.service_name,b.professional_name,b.reference].join(' ')).includes(searchKey(cancelledSearch))).sort((a,b)=>Date.parse(b.starts_at)-Date.parse(a.starts_at));
+ $('#cancelled-count').textContent=String(visible.length);
+ $('#cancelled-list').replaceChildren(...visible.map(createConfirmedRow));
+ $('#cancelled-empty').hidden=visible.length>0;
+}
+$('#cancelled-period').addEventListener('change',e=>{cancelledPeriod=e.target.value;cancelledDay='';$('#cancelled-day').value='';void renderDashboard()});
+$('#cancelled-day').addEventListener('change',e=>{cancelledDay=e.target.value;void renderDashboard()});
+$('#cancelled-search').addEventListener('input',e=>{cancelledSearch=e.target.value;void renderDashboard()});
+$('#cancelled-clear').addEventListener('click',()=>{cancelledPeriod='all';cancelledDay=cancelledSearch='';$('#cancelled-period').value='all';$('#cancelled-day').value=$('#cancelled-search').value='';void renderDashboard()});
 async function renderDashboard(){
  if($('#dashboard').hidden)return;
  const request=++renderCounter;
@@ -547,6 +563,7 @@ async function renderDashboard(){
  $('#side-confirmed-count').textContent=String(todayConfirmed);
  $('#stat-confirmed').textContent=String(todayConfirmed);
  renderWorkflow(entries,today);
+ renderCancelled(entries,today);
  const normalized=confirmedSearch.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
  const digits=confirmedSearch.replace(/\D/g,'');
  const visible=confirmed.filter(b=>{

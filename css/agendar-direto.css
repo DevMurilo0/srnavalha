@@ -171,3 +171,12 @@
  .bk-today-note{font-size:12px;margin-bottom:14px}
 }
 .bk-confirm-pro[hidden]{display:none!important}
+
+/* Final action belongs to the contact form, not the recap. */
+.bk-auto #bk-step-4 #bk-submit{display:flex;align-items:center;justify-content:space-between;min-height:54px;margin-top:6px;padding:14px 17px;background:#211d19;color:#fff;border:1px solid #211d19;border-radius:7px;text-align:left;width:100%;font:750 15px/1.4 var(--body)}
+.bk-auto #bk-step-4 #bk-submit .bk-submit-label{font:inherit}
+.bk-auto #bk-step-4 #bk-submit:disabled{opacity:.55;cursor:not-allowed}
+.bk-auto #bk-step-4 #bk-submit:focus-visible{outline:2px solid #79563c;outline-offset:3px}
+#bk-submit[hidden]{display:none!important}
+.bk-auto #bk-step-4 .bk-form-local-note{font-size:12px;line-height:1.5;margin:0}
+.bk-auto #bk-step-4 #bk-form-error:empty{display:none}
