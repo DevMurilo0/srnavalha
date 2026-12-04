@@ -433,8 +433,8 @@ function createConfirmedRow(booking){
  return row;
 }
 // Independent operational queues: a sent message is not a confirmed presence.
-const workflowDefaults={send:'tomorrow',waiting:'next2'};
-const workflowState={send:{period:'tomorrow',day:'',search:''},waiting:{period:'next2',day:'',search:''}};
+const workflowDefaults={send:'all',waiting:'next2'};
+const workflowState={send:{period:workflowDefaults.send,day:'',search:''},waiting:{period:workflowDefaults.waiting,day:'',search:''}};
 let confirmedDay='';
 function addCalendarDays(day,n){const d=new Date(day+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)}
 function periodMatches(day,period,today,specific=''){
