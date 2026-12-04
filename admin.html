@@ -8,7 +8,7 @@
 <title>Gestão de horários · Sr. Navalha</title>
 <link rel="icon" href="assets/decor/favicon-v8.png">
 <link rel="stylesheet" href="css/admin.css?v=20261204b">
-<script type="module" src="js/admin.js?v=agenda-v3-send-all"></script>
+<script type="module" src="js/admin.js?v=agenda-v4-waiting-all"></script>
 </head>
 <body>
 <a class="skip" href="#main">Ir para a agenda</a>
@@ -44,7 +44,7 @@
    <a class="active" href="#main" data-admin-nav="overview" aria-current="page">Visão geral</a>
    <a href="#agenda-list" data-admin-nav="agenda">Agenda completa</a>
    <a href="#mensagens" data-admin-nav="send">Enviar mensagem <span class="side-response-count side-nav-count" title="Todos os agendamentos pendentes sem mensagem" id="side-send-count">0</span></a>
-   <a href="#sem-confirmacao" data-admin-nav="waiting">Presenças sem confirmação <span class="side-response-count side-nav-count" title="Aguardando resposta de hoje e amanhã" id="side-waiting-count">0</span></a>
+   <a href="#sem-confirmacao" data-admin-nav="waiting">Presenças sem confirmação <span class="side-response-count side-nav-count" title="Todos os agendamentos com mensagem enviada e sem resposta" id="side-waiting-count">0</span></a>
    <a href="#confirmados" data-admin-nav="confirmed">Presenças confirmadas <span class="side-confirmed-count side-nav-count" title="Presenças confirmadas de hoje" id="side-confirmed-count">0</span></a>
    <a href="#cancelados" data-admin-nav="cancelled">Presenças canceladas <span class="side-response-count side-nav-count" id="side-cancelled-count" title="Todos os agendamentos cancelados">0</span></a>
    <a href="#respostas" data-admin-nav="responses">Respostas dos clientes <span class="side-response-count side-nav-count" id="side-response-count">0</span></a>
@@ -65,7 +65,7 @@
    </header>
    <div class="stats" aria-label="Resumo da agenda">
     <button type="button" class="stat stat-attention" data-quick-filter="unsent"><span>Enviar mensagem</span><strong id="stat-contact-waiting">0</strong><small>pendentes sem mensagem</small></button>
-    <button type="button" class="stat" data-quick-filter="pending"><span>Presenças sem confirmação</span><strong id="stat-pending">0</strong><small>mensagens enviadas para hoje e amanhã</small></button>
+    <button type="button" class="stat" data-quick-filter="pending"><span>Presenças sem confirmação</span><strong id="stat-pending">0</strong><small>mensagens enviadas sem resposta</small></button>
     <button type="button" class="stat" data-quick-filter="confirmed"><span>Presenças confirmadas</span><strong id="stat-confirmed">0</strong><small>confirmados de hoje</small></button>
     <button type="button" class="stat stat-minor" data-quick-filter="responses"><span>Clientes responderam pelo link</span><strong id="stat-site-responses">0</strong><small><span id="stat-total">0</span> agendamentos · <span id="stat-cancelled">0</span> cancelados</small></button>
    </div>
@@ -171,9 +171,9 @@
  <div id="send-list" class="workflow-list" aria-live="polite"></div><p id="send-empty" class="workflow-empty" hidden>Nenhum agendamento pendente sem mensagem corresponde aos filtros.</p>
  </section>
 <section id="waiting-view" class="dash-view workflow-view" aria-labelledby="waiting-title" hidden>
- <header class="confirmed-heading"><div><h1 id="waiting-title">Presenças sem confirmação</h1><p>Mensagens enviadas para clientes que ainda não responderam.</p></div><div class="confirmed-count"><strong id="waiting-count">0</strong><span>agendamentos no filtro</span></div></header>
- <div class="workflow-toolbar"><label>Período<select id="waiting-period"><option value="today">Hoje</option><option value="tomorrow">Amanhã</option><option value="next2" selected>Hoje e amanhã</option><option value="week">Próximos 7 dias</option><option value="all">Todas as datas</option></select></label><label>Escolher data<input type="date" id="waiting-day"></label><label>Buscar cliente<input type="search" id="waiting-search" placeholder="Nome, serviço ou barbeiro"></label><button type="button" id="waiting-clear">Restaurar filtros</button></div>
- <div id="waiting-list" class="workflow-list" aria-live="polite"></div><p id="waiting-empty" class="workflow-empty" hidden>Nenhum agendamento neste período. Você pode consultar outras datas acima.</p>
+ <header class="confirmed-heading"><div><h1 id="waiting-title">Presenças sem confirmação</h1><p>Todos os agendamentos pendentes com mensagem enviada, aguardando a resposta do cliente, independentemente da data.</p></div><div class="confirmed-count"><strong id="waiting-count">0</strong><span>agendamentos no filtro</span></div></header>
+ <div class="workflow-toolbar"><label>Período<select id="waiting-period"><option value="all" selected>Todas as datas</option><option value="today">Hoje</option><option value="tomorrow">Amanhã</option><option value="next2">Hoje e amanhã</option><option value="week">Próximos 7 dias</option></select></label><label>Escolher data<input type="date" id="waiting-day"></label><label>Buscar cliente<input type="search" id="waiting-search" placeholder="Nome, serviço ou barbeiro"></label><button type="button" id="waiting-clear">Restaurar filtros</button></div>
+ <div id="waiting-list" class="workflow-list" aria-live="polite"></div><p id="waiting-empty" class="workflow-empty" hidden>Nenhum agendamento com mensagem enviada e sem confirmação corresponde aos filtros.</p>
  </section>
    <section id="confirmed-view" class="dash-view confirmed-view" aria-labelledby="confirmed-title" hidden>
     <div class="confirmed-heading">
