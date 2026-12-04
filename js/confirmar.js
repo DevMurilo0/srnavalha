@@ -1,4 +1,4 @@
-import {readDemoBookings,updateDemoBookingStatus,normalizedStatus} from './booking-local.js?v=2';
+import {readDemoBookings,updateDemoBookingStatus,normalizedStatus} from './booking-local.js?v=3-completed';
 
 const $=selector=>document.querySelector(selector);
 const params=new URLSearchParams(location.search);
@@ -33,6 +33,10 @@ function renderBooking(item){
 }
 function renderChoice(item){
  const status=normalizedStatus(item);
+ if(status==='completed'){
+  result('Atendimento concluído.','Obrigado pela visita à Sr. Navalha!',{success:true});
+  return;
+ }
  if(status==='confirmed'){
   result('Presença confirmada!','Sua presença já está registrada. Esperamos você!',{success:true});
   return;
