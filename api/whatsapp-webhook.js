@@ -1,5 +1,6 @@
 import {ready,response,getBooking,setBooking,redis} from '../lib/booking-server.js';
-import {whatsappConfigured,parseReplyPayload,verifyWebhookSignature} from '../lib/whatsapp-cloud.js';
+import {parseReplyPayload,verifyWebhookSignature} from '../lib/whatsapp-cloud.js';
+import {inboxConfigured,saveIncomingMessage} from '../lib/whatsapp-inbox.js';
 
 // Preserve the exact bytes: Meta signs the raw POST body.
 export const config={api:{bodyParser:false}};
@@ -15,7 +16,7 @@ async function rawBody(req){
 }
 
 export default async function handler(req,res){
- if(!whatsappConfigured()||!ready())return response(res,503,{error:'WhatsApp não configurado'});
+ if(!inboxConfigured()||!ready())return response(res,503,{error:'WhatsApp não configurado'});
  if(req.method==='GET'){
   const q=req.query||{};
   if(q['hub.mode']==='subscribe'&&q['hub.verify_token']===process.env.WHATSAPP_VERIFY_TOKEN){
@@ -40,7 +41,13 @@ export default async function handler(req,res){
     for(const message of change?.value?.messages||[]){
      const raw=message?.button?.payload||message?.interactive?.button_reply?.id;
      const data=parseReplyPayload(raw);
-     if(!data||!message?.id)continue;
+     if(!message?.id)continue;
+     const phoneId=String(change?.value?.metadata?.phone_number_id||'');
+     if(phoneId&&phoneId!==process.env.WHATSAPP_PHONE_NUMBER_ID)continue;
+     if(!data){
+      if(phoneId===process.env.WHATSAPP_PHONE_NUMBER_ID)await saveIncomingMessage(message);
+      continue;
+     }
      const booking=await getBooking(data.id);
      if(!booking)continue;
      const sender=String(message.from||'').replace(/\D/g,'');
