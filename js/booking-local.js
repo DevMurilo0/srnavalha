@@ -12,7 +12,7 @@ try {
   // Storage can be unavailable; the new namespace still isolates previous records.
 }
 export const BOOKING_STATUSES = Object.freeze(['pending','confirmed','cancelled']);
-export const normalizedStatus = booking => booking?.status === 'demo' ? 'pending' : booking?.status || 'pending';
+export const normalizedStatus = booking => booking?.status === 'confirmed' && booking.completed_at ? 'completed' : booking?.status === 'demo' ? 'pending' : booking?.status || 'pending';
 export const DEMO_SCHEDULE = Object.freeze({
   weekdays: [1, 2, 3, 4, 5, 6], // 0 = domingo (sem horários na demonstração)
   ranges: [['09:00', '12:00'], ['14:00', '19:00']],
@@ -66,6 +66,7 @@ export function updateDemoBookingStatus(id,status,channel='staff') {
   const all = readDemoBookings();
   const index = all.findIndex(booking => booking.id === id);
   if (index < 0) throw new LocalBookingError('BOOKING_NOT_FOUND');
+  if(all[index].completed_at)throw new LocalBookingError('ATTENDANCE_COMPLETED');
   const next = {
     ...all[index],status,responded_at:new Date().toISOString(),
     confirmation_channel:channel==='site'?'site':'staff'
@@ -73,6 +74,15 @@ export function updateDemoBookingStatus(id,status,channel='staff') {
   all[index] = next;
   store(all);
   return next;
+}
+export function setDemoAttendanceCompleted(id,completed=true) {
+  const all=readDemoBookings(),index=all.findIndex(b=>b.id===id);
+  if(index<0)throw new LocalBookingError('BOOKING_NOT_FOUND');
+  const next={...all[index]};
+  if(next.status!=='confirmed')throw new LocalBookingError('INVALID_STATUS');
+  if(completed){if(!next.completed_at)next.completed_at=new Date().toISOString();}
+  else delete next.completed_at;
+  all[index]=next;store(all);return next;
 }
 export function markDemoReminderOpened(id) {
   const all = readDemoBookings();
