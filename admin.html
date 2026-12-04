@@ -7,8 +7,8 @@
 <meta name="description" content="Agenda da equipe Sr. Navalha. Acompanhe horários, contatos e presenças.">
 <title>Gestão de horários · Sr. Navalha</title>
 <link rel="icon" href="assets/decor/favicon-v8.png">
-<link rel="stylesheet" href="css/admin.css">
-<script type="module" src="js/admin.js"></script>
+<link rel="stylesheet" href="css/admin.css?v=20261204b">
+<script type="module" src="js/admin.js?v=20261204b"></script>
 </head>
 <body>
 <a class="skip" href="#main">Ir para a agenda</a>
@@ -36,7 +36,8 @@
  </main>
 </section>
 <section class="dashboard" id="dashboard" hidden>
- <aside class="dash-sidebar">
+ <aside class="dash-sidebar" id="team-sidebar" aria-label="Menu da equipe">
+  <button type="button" id="team-menu-close" class="team-menu-close" aria-label="Fechar menu"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
   <a class="dash-logo" href="index.html" aria-label="Sr. Navalha, página inicial"><svg class="team-brand-mark" viewBox="0 34 640 330" aria-hidden="true" focusable="false"><defs><filter id="dash-logo-filter" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 .965 0 0 0 0 .95 0 0 0 0 .925 .466 .466 .466 0 -.34"/></filter></defs><image href="assets/images/v8/logo-640.webp" width="640" height="412" filter="url(#dash-logo-filter)"/></svg></a>
   <div class="side-caption">GESTÃO DA BARBEARIA</div>
   <nav aria-label="Navegação administrativa">
@@ -51,17 +52,9 @@
   <a class="side-booking-link" href="agendar.html">Abrir agendamento <span aria-hidden="true">↗</span></a>
   <div class="side-bottom"><span>GRAVATÁ · PERNAMBUCO</span><button id="admin-logout" type="button">Sair do painel ↗</button></div>
  </aside>
+ <div class="team-menu-overlay" id="team-menu-overlay" aria-hidden="true"></div>
  <main id="main" class="dash-content">
-  <header class="dash-top"><div class="dash-breadcrumb">SR. NAVALHA <span class="breadcrumb-separator">/</span> <span id="current-view-label">VISÃO GERAL</span></div><div class="dash-top-right"><span id="delivery-mode" class="delivery-mode">WhatsApp · aplicativo</span><span id="dash-clock"></span><span class="admin-avatar" aria-label="Equipe Sr. Navalha">SN</span></div></header>
-  <nav class="mobile-admin-nav" aria-label="Telas da área administrativa">
-   <a href="#main" data-admin-nav="overview" aria-current="page">Visão geral</a>
-   <a href="#agenda-list" data-admin-nav="agenda">Agenda completa</a>
-   <a href="#mensagens" data-admin-nav="send">Enviar mensagem</a>
-   <a href="#sem-confirmacao" data-admin-nav="waiting">Sem confirmação</a>
-   <a href="#confirmados" data-admin-nav="confirmed">Confirmados</a>
-   <a href="#cancelados" data-admin-nav="cancelled">Canceladas</a>
-   <a href="#respostas" data-admin-nav="responses">Respostas</a>
-  </nav>
+  <header class="dash-top"><button type="button" id="team-menu-toggle" class="team-menu-toggle" aria-controls="team-sidebar" aria-expanded="false" aria-label="Abrir menu da equipe"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Menu</span></button><div class="dash-breadcrumb">SR. NAVALHA <span class="breadcrumb-separator">/</span> <span id="current-view-label">VISÃO GERAL</span></div><div class="dash-top-right"><span id="delivery-mode" class="delivery-mode">WhatsApp · aplicativo</span><span id="dash-clock"></span><span class="admin-avatar" aria-label="Equipe Sr. Navalha">SN</span></div></header>
   <div class="dash-wrap">
    <p id="agenda-mode" class="agenda-mode" role="status"></p>
    <p class="admin-feedback" id="admin-feedback" role="status" aria-live="polite" hidden></p>
@@ -217,6 +210,7 @@
  <p id="message-recipient" class="message-recipient"></p>
  <div class="message-preview-head"><span>Mensagem pronta</span><span>WhatsApp</span></div>
  <div class="message-preview"><p id="message-preview"></p></div>
+ <div class="message-confirm-link"><span>Link de confirmação</span><a id="message-confirm-url" href="confirmar.html" target="_blank" rel="noopener noreferrer">Abrir página do cliente ↗</a><button type="button" id="message-copy-link">Copiar link</button></div>
  <p id="message-send-error" class="message-send-error" role="alert" hidden></p>
  <p class="message-info" id="message-info">Envie a mensagem e registre o envio ao retornar.</p>
  <a class="message-demo-link" id="message-demo-link" href="confirmar.html" hidden>Testar página de resposta neste navegador ↗</a>

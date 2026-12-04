@@ -36,6 +36,7 @@ const el=(tag,cls,content)=>{
  return node;
 };
 function clearPrivateRows(){
+ setTeamMenu(false,{restoreFocus:false});
  for(const id of ['appointments-list','upcoming-list','contact-queue-list','today-list','recent-replies-list','responses-list','confirmed-list','send-list','waiting-list','cancelled-list'])document.getElementById(id).replaceChildren();
  previewBooking=null;
  for(const dialog of document.querySelectorAll('dialog[open]'))dialog.close();
@@ -106,6 +107,37 @@ function updateWhatsAppMode(){
  badge.dataset.mode='manual';
  $('#whatsapp-mode-details').textContent=sharedMode?'O WhatsApp é enviado manualmente. O link de confirmação registra a resposta na agenda compartilhada.':'Demonstração local. Os pedidos e as respostas ficam apenas neste navegador. A sincronização entre dispositivos depende da agenda compartilhada.';
 }
+// Reuse the desktop navigation in an accessible off-canvas menu on small screens.
+const teamMenuMedia=matchMedia('(max-width: 800px)');
+const teamSidebar=$('#team-sidebar'),teamToggle=$('#team-menu-toggle'),teamClose=$('#team-menu-close'),teamOverlay=$('#team-menu-overlay'),teamContent=$('.dash-content');
+let teamMenuOpen=false;
+function setTeamMenu(open,{restoreFocus=true}={}){
+ const next=Boolean(open&&teamMenuMedia.matches&&!$('#dashboard').hidden);
+ const wasOpen=teamMenuOpen;teamMenuOpen=next;
+ $('#dashboard').classList.toggle('team-menu-open',next);
+ teamToggle.setAttribute('aria-expanded',String(next));
+ teamToggle.setAttribute('aria-label',next?'Fechar menu da equipe':'Abrir menu da equipe');
+ teamSidebar.inert=teamMenuMedia.matches&&!next;
+ teamContent.inert=next;
+ document.body.classList.toggle('team-menu-scroll-lock',next);
+ if(next){teamSidebar.setAttribute('role','dialog');teamSidebar.setAttribute('aria-modal','true');teamClose.focus();}
+ else{teamSidebar.removeAttribute('role');teamSidebar.removeAttribute('aria-modal');if(wasOpen&&restoreFocus&&!$('#dashboard').hidden&&teamMenuMedia.matches)teamToggle.focus();}
+}
+teamToggle.addEventListener('click',()=>setTeamMenu(!teamMenuOpen));
+teamClose.addEventListener('click',()=>setTeamMenu(false));
+teamOverlay.addEventListener('click',()=>setTeamMenu(false));
+teamSidebar.querySelectorAll('nav a,.side-booking-link,.dash-logo').forEach(link=>link.addEventListener('click',()=>{if(teamMenuOpen)setTeamMenu(false)}));
+teamMenuMedia.addEventListener('change',()=>setTeamMenu(false,{restoreFocus:false}));
+document.addEventListener('keydown',event=>{
+ if(!teamMenuOpen)return;
+ if(event.key==='Escape'){event.preventDefault();setTeamMenu(false);return;}
+ if(event.key!=='Tab')return;
+ const items=[...teamSidebar.querySelectorAll('a[href],button:not(:disabled)')].filter(n=>n.getClientRects().length);
+ const first=items[0],last=items.at(-1);
+ if(event.shiftKey&&document.activeElement===first){event.preventDefault();last?.focus();}
+ else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first?.focus();}
+});
+setTeamMenu(false,{restoreFocus:false});
 function showView(){
  const route={'#confirmados':'confirmed','#cancelados':'cancelled','#respostas':'responses','#mensagens':'send','#sem-confirmacao':'waiting','#agenda-list':'agenda'}[location.hash]||'overview';
  const labels={overview:'Visão geral',agenda:'Agenda completa',send:'Enviar mensagem',waiting:'Presenças sem confirmação',confirmed:'Presenças confirmadas',cancelled:'Presenças canceladas',responses:'Respostas dos clientes'};
@@ -162,6 +194,8 @@ function prepareMessage(booking,appLink){
  $('#message-app-link').href=appLink;
  $('#message-recipient').textContent=booking.customer_name+' · '+String(booking.customer_phone||'').replace(/^55/,'+55 ');
  $('#message-preview').textContent=composeMessage(booking);
+ $('#message-confirm-url').href=booking.links?.reply||confirmationUrls(booking).reply;
+ $('#message-copy-link').textContent='Copiar link';
  $('#message-copy').textContent='Copiar mensagem';
  $('#message-send-error').hidden=true;
  $('#message-send-error').textContent='';
@@ -194,6 +228,11 @@ function messageAction(booking,status){
  link.addEventListener('click',()=>prepareMessage(booking,link.href));
  return link;
 }
+$('#message-copy-link').addEventListener('click',async()=>{
+ if(!previewBooking)return;
+ try{await navigator.clipboard.writeText($('#message-confirm-url').href);$('#message-copy-link').textContent='Link copiado';}
+ catch{$('#message-info').textContent='Não foi possível copiar automaticamente. Use Copiar mensagem ou mantenha o dedo sobre o link.';}
+});
 $('#message-close').addEventListener('click',()=>$('#message-dialog').close());
 $('#message-dismiss').addEventListener('click',()=>$('#message-dialog').close());
 $('#message-dialog').addEventListener('click',event=>{if(event.target===$('#message-dialog'))event.target.close()});

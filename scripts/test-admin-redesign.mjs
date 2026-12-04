@@ -85,3 +85,5 @@ check('Confirmation page separates date and time and only cancellation opens the
 check('Signed links cannot silently use the demo store',customerJs.includes('if(exp||sig){shared=true;}'));
 
 check('Operational queues have distinct navigation and date defaults',html.includes('id="send-view"')&&html.includes('id="waiting-view"')&&js.includes("workflowDefaults={send:'tomorrow',waiting:'next2'}")&&js.includes("confirmedPeriod='today'"));
+
+check('Mobile drawer reuses navigation and exposes accessible controls',html.includes('id="team-menu-toggle"')&&html.includes('id="team-sidebar"')&&js.includes('teamSidebar.inert')&&js.includes('aria-expanded'));

@@ -180,3 +180,7 @@
 #bk-submit[hidden]{display:none!important}
 .bk-auto #bk-step-4 .bk-form-local-note{font-size:12px;line-height:1.5;margin:0}
 .bk-auto #bk-step-4 #bk-form-error:empty{display:none}
+
+/* Keep the final action directly below the phone field at every viewport. */
+.bk-auto #bk-step-4 #bk-phone + #bk-submit:not([hidden]){margin:4px 0 0;min-height:54px;position:static;transform:none;justify-self:stretch;align-self:stretch}
+.bk-auto #bk-step-4 #bk-submit + .bk-consent{margin:8px 0 0}

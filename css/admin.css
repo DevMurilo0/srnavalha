@@ -956,3 +956,34 @@ body{background:var(--paper);color:var(--ink)}
 .dash-sidebar nav a span.side-nav-count{display:inline-grid;place-items:center;flex:0 0 auto;margin-left:auto;box-sizing:border-box;width:auto;min-width:24px;height:24px;min-height:24px;padding:0 6px;border:1px solid transparent;border-radius:4px;font-family:inherit;font-size:12px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;text-align:center;background:#514034;color:#f1e4d7}
 
 .cancelled-view .confirmed-count{background:#f4e3df;border-color:#dfc4bc;color:#853c30}.cancelled-view .confirmed-count strong{color:#853c30}.cancelled-view .confirmed-state .status.cancelled{color:#853c30;background:#f4e3df}.cancelled-view .confirmed-state small{line-height:1.4}.message-info{overflow-wrap:anywhere}
+
+/* Mobile drawer: a single navigation source preserves every live counter. */
+.team-menu-toggle,.team-menu-close,.team-menu-overlay{display:none}
+.message-confirm-link{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0;color:#655e55;font-size:12px}
+.message-confirm-link>a{color:#513725;font-weight:750;text-decoration:underline;text-underline-offset:3px}
+.message-confirm-link button{margin-left:auto;border:1px solid #cfc7bd;background:#fff;color:#51473e;border-radius:6px;padding:8px 10px;min-height:38px;font:700 12px var(--body)}
+@media(max-width:800px){
+ body.team-menu-scroll-lock{overflow:hidden}
+ .dashboard .dash-top{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:10px;min-height:64px;padding:10px 14px}
+ .team-menu-toggle{display:inline-flex;align-items:center;justify-content:center;gap:7px;flex-shrink:0;min-height:44px;padding:8px 11px;border:1px solid #d7cfc5;border-radius:6px;background:#fffefa;color:#211d19;font:700 12px var(--body)}
+ .team-menu-toggle svg,.team-menu-close svg{width:22px;height:22px;flex:none}
+ .dashboard .dash-breadcrumb{flex:1;min-width:0;font-size:10px;line-height:1.4;white-space:normal;overflow-wrap:anywhere}
+ .dashboard .dash-top-right{flex:none;margin:0;gap:0}
+ .dashboard .dash-top-right .delivery-mode,.dashboard .dash-top-right #dash-clock{display:none}
+ .dashboard .dash-sidebar{position:fixed;inset:0 auto 0 0;z-index:40;width:min(85vw,310px);max-width:100%;height:100dvh;display:flex;flex-direction:column;align-items:stretch;gap:0;overflow-y:auto;overscroll-behavior:contain;padding:20px 17px calc(16px + env(safe-area-inset-bottom,0px));background:#1b1917;visibility:hidden;transform:translateX(-100%);transition:transform .25s ease,visibility 0s linear .25s;box-shadow:none}
+ .dashboard.team-menu-open .dash-sidebar{visibility:visible;transform:translateX(0);transition-delay:0s;box-shadow:8px 0 35px #0004}
+ .team-menu-close{display:grid;place-items:center;position:absolute;top:15px;right:12px;width:42px;height:42px;border:1px solid #ffffff26;border-radius:6px;color:#f4eee4;background:#ffffff0a}
+ .dashboard .dash-sidebar .dash-logo{padding:8px 0 21px;border-bottom:1px solid #ffffff20;min-height:67px}
+ .dashboard .dash-logo .team-brand-mark{width:138px;max-width:65%}
+ .dashboard .dash-sidebar .side-caption{display:block;margin:22px 10px 12px}
+ .dashboard .dash-sidebar nav{display:flex;flex-direction:column;gap:4px}
+ .dashboard .dash-sidebar nav a{min-height:48px;padding:12px 10px;font-size:13px;line-height:1.35;white-space:normal}
+ .dashboard .dash-sidebar .side-booking-link{display:flex;align-items:center;margin-top:14px;padding:12px 10px;min-height:44px}
+ .dashboard .dash-sidebar .side-bottom{display:grid;gap:10px;align-items:start;margin-top:auto;padding:18px 10px 0;border-top:1px solid #ffffff23}
+ .dashboard .dash-sidebar .side-bottom>span{display:block;font-size:10px}
+ .dashboard .dash-sidebar .side-bottom button{min-height:44px;text-align:left}
+ .team-menu-overlay{display:block;position:fixed;inset:0;z-index:39;background:#0008;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .25s ease,visibility 0s linear .25s}
+ .dashboard.team-menu-open .team-menu-overlay{opacity:1;visibility:visible;pointer-events:auto;transition-delay:0s}
+ .team-menu-toggle:focus-visible,.team-menu-close:focus-visible{outline:2px solid #bf9978;outline-offset:2px}
+}
+@media(prefers-reduced-motion:reduce){.team-menu-overlay,.dashboard .dash-sidebar{transition:none!important}}

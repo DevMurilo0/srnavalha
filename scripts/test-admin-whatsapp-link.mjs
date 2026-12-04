@@ -4,7 +4,7 @@ import {runInNewContext} from 'node:vm';
 
 const admin=await readFile(new URL('../js/admin.js',import.meta.url),'utf8');
 const start=admin.indexOf('function whatsappAppLink(');
-const end=admin.indexOf("\n$('#message-close').addEventListener",start);
+const end=admin.indexOf("\n$('#message-copy-link').addEventListener",start);
 assert.ok(start>=0 && end>start,'App link and message action must exist');
 
 const elements=new Map();
@@ -79,6 +79,7 @@ action.click();
 assert.equal($('#message-dialog').opened,true);
 assert.equal($('#message-app-link').href,action.href);
 assert.equal($('#message-preview').textContent,context.api.composeMessage(booking));
+assert.equal($('#message-confirm-url').href,context.confirmationUrls().reply);
 assert.equal(context.previewBooking?.id,booking.id);
 assert.match($('#message-info').textContent,/demonstração/i);
 assert.equal($('#message-demo-link').hidden,false);

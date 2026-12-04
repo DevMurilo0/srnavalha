@@ -13,8 +13,8 @@
   <link rel="stylesheet" href="css/agendar-wizard.css">
   <link rel="stylesheet" href="css/agendar-monochrome.css">
   <link rel="stylesheet" href="css/the-cut-booking-icons.css">
-  <link rel="stylesheet" href="css/agendar-direto.css">
-  <script type="module" src="js/agendar.js"></script>
+  <link rel="stylesheet" href="css/agendar-direto.css?v=20261204b">
+  <script type="module" src="js/agendar.js?v=20261204b"></script>
 </head>
 <body>
   <a href="#agendamento" class="bk-skip">Ir para o agendamento</a>
@@ -79,10 +79,11 @@
               <input class="bk-name" aria-describedby="bk-form-error" id="bk-name" name="name" type="text" minlength="2" maxlength="70" autocomplete="name" placeholder="Digite seu nome" required>
               <label for="bk-phone">WhatsApp com DDD</label>
               <input class="bk-name" aria-describedby="bk-form-error" id="bk-phone" name="phone" type="tel" inputmode="tel" maxlength="20" autocomplete="tel" placeholder="(81) 99999 9999" required>
+              <button type="submit" id="bk-submit" class="bk-form-submit" hidden disabled><span class="bk-submit-label">Concluir agendamento</span><span aria-hidden="true">→</span></button>
               <label class="bk-consent"><input type="checkbox" id="bk-consent" required><span>Leia as condições do agendamento antes de continuar.</span></label>
               <p class="bk-form-local-note">Verificando o modo de agendamento.</p>
               <p class="bk-form-error" id="bk-form-error" role="alert" aria-live="assertive"></p>
-              <button type="submit" id="bk-submit" class="bk-form-submit" hidden disabled><span class="bk-submit-label">Concluir agendamento</span><span aria-hidden="true">→</span></button>
+              
             </form>
           </section>
           </div>

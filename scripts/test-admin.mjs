@@ -132,9 +132,15 @@ try{
  await page.setViewportSize({width:390,height:844});
  await page.locator('#confirmed-view').waitFor({state:'visible'});
  await page.screenshot({path:'docs/admin-qa/confirmados-mobile.png',fullPage:true});
- check('Navegação para confirmados acessível no celular',await page.locator('.mobile-admin-nav a[href="#confirmados"]').isVisible());
+ check('Menu móvel inicialmente fechado',await page.locator('#team-menu-toggle').isVisible()&&await page.locator('#team-menu-toggle').getAttribute('aria-expanded')==='false');
+ await page.locator('#team-menu-toggle').click();
+ check('Menu lateral mostra todas as telas e contadores',await page.locator('#team-sidebar nav a').count()===7&&await page.locator('#team-sidebar nav a[href="#confirmados"]').isVisible()&&await page.locator('#side-cancelled-count').isVisible());
+ await page.keyboard.press('Escape');
+ check('Escape fecha menu e devolve foco',await page.locator('#team-menu-toggle').getAttribute('aria-expanded')==='false'&&await page.locator('#team-menu-toggle').evaluate(n=>n===document.activeElement));
  check('Layout mobile preserva a consulta por telefone',await page.locator('#confirmed-search').isVisible());
- await page.locator('.mobile-admin-nav a[href="#main"]').click();
+ await page.locator('#team-menu-toggle').click();
+ await page.locator('#team-sidebar a[href="#main"]').click();
+ check('Navegar fecha menu móvel',await page.locator('#team-menu-toggle').getAttribute('aria-expanded')==='false');
  await page.locator('#overview-view').waitFor({state:'visible'});
  check('Volta à agenda no celular',await page.locator('#overview-view').isVisible());
  await page.setViewportSize({width:1366,height:820});

@@ -43,7 +43,7 @@ try{
   await p.locator('.bk-slot').first().waitFor();check(width+' data avança para horários',await p.locator('#bk-step-3:visible').count()===1&&await p.locator('.bk-slot').count()>0);
   await p.locator('.bk-slot').first().click();
   check(width+' horário avança para dados',await p.locator('#bk-step-4:visible').count()===1&&await p.locator('#bk-submit').isEnabled());
-  check(width+' botão dentro do formulário de contato',await p.locator('#bk-form #bk-submit').count()===1&&await p.locator('.bk-summary #bk-submit').count()===0);
+  check(width+' botão dentro do formulário de contato',await p.locator('#bk-phone + #bk-submit').count()===1&&await p.locator('.bk-summary #bk-submit').count()===0);
   await p.locator('#bk-submit').click();check(width+' valida nome',await p.locator('#bk-name').getAttribute('aria-invalid')==='true');
   await p.locator('#bk-name').fill('Cliente teste');await p.locator('#bk-phone').fill('81999999999');
   await p.locator('#bk-consent').check();
