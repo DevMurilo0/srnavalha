@@ -111,3 +111,43 @@
 @media(max-width:850px){.team-aside #team-booking{width:auto;max-width:65%;min-height:52px;padding:12px 15px;margin:0;font-size:13px;flex:0 1 auto}}
 @media(max-width:480px){.team-aside #team-booking{width:100%;max-width:100%;min-height:54px;margin-top:8px;font-size:14px}}
 @media(prefers-reduced-motion:reduce){.team-aside #team-booking,.team-aside #team-booking .arrow{transition:none!important}.team-aside #team-booking:hover .arrow{transform:none}}
+
+/* The reference artwork is a small crop. Preserve its native aspect ratio and
+   avoid the extra parallax zoom that softened its engraved lettering. */
+.instrument-filter{position:absolute;width:0;height:0;overflow:hidden;pointer-events:none}
+.instrument-photo .depth-plane{inset:0;transform:none!important}
+.instrument-photo img{object-fit:contain;object-position:left center;transform:none!important;filter:url(#scissors-detail)}
+@media(min-width:851px){
+ .instrument-photo{background:#141412}
+ .instrument-photo .depth-plane{display:flex;align-items:center}
+ .instrument-photo img{position:relative;width:min(100%,660px);height:auto;max-height:100%;object-fit:contain}
+ .instrument-photo:after{background:linear-gradient(90deg,transparent 55%,var(--ink) 100%)}
+}
+@media(max-width:850px){.instrument-photo img{object-position:center}}
+/* Keep a useful address behind the frame and provide a retry even if a
+   third-party iframe reports load but fails to draw its tiles. */
+.map-panel .map-placeholder{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;text-align:center;padding:25px 23%;color:#40362e;background:#dedbd4}
+.map-placeholder span{font-size:10px;letter-spacing:.1em;font-weight:750}
+.map-placeholder strong{font-size:17px}
+.map-placeholder small{font-size:11px;line-height:1.5}
+.map-panel iframe{position:relative;display:block;width:100%;height:100%;opacity:1;filter:grayscale(.55)}
+.map-tools{position:absolute;top:10px;left:26%;right:5%;display:flex;flex-direction:column;align-items:flex-start;gap:5px;pointer-events:none;z-index:2}
+.map-retry{pointer-events:auto;background:var(--ivory);border:1px solid #a99f8d;color:var(--ink);padding:7px 10px;font:650 10px/1.4 var(--body);box-shadow:0 3px 9px #0002}
+.map-retry[hidden],.map-status:empty{display:none}
+.map-status{background:var(--ivory);color:var(--ink);font-size:10px;padding:6px 9px;line-height:1.4;max-width:100%}
+.map-fallback{z-index:3}
+@media(max-width:850px){.map-tools{left:10px;right:10px}.map-panel .map-placeholder{padding:22px}}
+@media(max-width:850px){
+ .mobile-menu summary{min-width:44px;min-height:44px;justify-content:center;cursor:pointer;transition:transform .18s ease,color .18s ease}
+ .mobile-menu summary:active{transform:scale(.88)}
+ .mobile-menu .menu-lines{position:relative;width:24px;height:22px;border:0;display:block;flex:none}
+ .mobile-menu .menu-lines::before,.mobile-menu .menu-lines::after{content:"";position:absolute;left:0;width:100%;height:1.7px;background:currentColor;top:50%;transform:translateY(-5px);transition:transform .28s cubic-bezier(.22,1,.36,1)}
+ .mobile-menu .menu-lines::after{transform:translateY(5px)}
+ .mobile-menu.is-expanded .menu-lines::before{transform:rotate(45deg)}
+ .mobile-menu.is-expanded .menu-lines::after{transform:rotate(-45deg)}
+ .mobile-menu nav{transform-origin:top center;max-height:calc(100dvh - 75px);overflow-y:auto;overscroll-behavior:contain}
+ .mobile-menu nav a{transition:background .18s ease,transform .18s ease}
+ .mobile-menu nav a:active{transform:translateX(3px);background:#b4a89825}
+ .mobile-menu summary:focus-visible{outline:2px solid var(--walnut);outline-offset:3px}
+}
+@media(prefers-reduced-motion:reduce){.mobile-menu summary,.mobile-menu .menu-lines::before,.mobile-menu .menu-lines::after,.mobile-menu nav a{transition:none!important}}

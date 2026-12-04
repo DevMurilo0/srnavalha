@@ -470,12 +470,7 @@ function detailsTransitions(){
    });
   });
  });
- const menu=one('.mobile-menu');
- menu?.addEventListener('toggle',()=>{
-  if(menu.open&&canAnimate())one('nav',menu)?.animate([
-   {opacity:0,transform:'translate3d(0,-8px,0)'},{opacity:1,transform:'translate3d(0,0,0)'}
-  ],{duration:230,easing:eased});
- });
+
 }
 
 function dialogTransitions(){

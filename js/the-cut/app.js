@@ -4,7 +4,7 @@ import {initServiceObjects} from './service-objects.js';
 import professionals from '../data/professionals.js';
 import services from '../data/services.js';
 import products from '../data/products.js';
-import {initEditorialMotion,settleEditorialMotion} from './motion.js';
+import {initEditorialMotion,settleEditorialMotion} from './motion.js?v=20261204-menu-map';
 
 const $=(selector,root=document)=>root.querySelector(selector);
 const $$=(selector,root=document)=>[...root.querySelectorAll(selector)];
@@ -13,15 +13,54 @@ const motion=()=>!reduce.matches;
 const on=(node,type,handler,opts)=>node?.addEventListener(type,handler,opts);
 
 function initMobileMenu(){
- const menu=$('.mobile-menu');
- if(!menu)return;
- $$('a',menu).forEach(link=>on(link,'click',()=>{menu.open=false}));
- on(document,'pointerdown',event=>{
-  if(menu.open&&!menu.contains(event.target))menu.open=false;
- });
- on(document,'keydown',event=>{
-  if(event.key==='Escape'&&menu.open){menu.open=false;menu.querySelector('summary')?.focus();}
- });
+ const menu=$('.mobile-menu');if(!menu)return;
+ const summary=$('summary',menu),nav=$('nav',menu);
+ if(!summary||!nav)return;
+ const mobile=matchMedia('(max-width:850px)');
+ let open=menu.open,transition=null,serial=0;
+ const sync=()=>{
+  menu.classList.toggle('is-expanded',open);
+  summary.setAttribute('aria-label',open?'Fechar menu':'Abrir menu');
+  summary.setAttribute('aria-expanded',String(open));
+  nav.inert=!open;
+ };
+ function setOpen(next,{focus=false}={}){
+  if(next===open)return;
+  const token=++serial;
+  const current=menu.open?{opacity:getComputedStyle(nav).opacity,transform:getComputedStyle(nav).transform}:null;
+  transition?.cancel();open=next;
+  if(next)menu.open=true;
+  sync();
+  if(focus)summary.focus({preventScroll:true});
+  if(!motion()||!mobile.matches||!nav.animate){menu.open=next;return;}
+  const from=current||{opacity:0,transform:'translate3d(0,-12px,0) scale(.985)'};
+  transition=nav.animate([from,next?{opacity:1,transform:'translate3d(0,0,0) scale(1)'}:{opacity:0,transform:'translate3d(0,-12px,0) scale(.985)'}],{duration:next?300:230,easing:next?'cubic-bezier(.22,1,.36,1)':'cubic-bezier(.4,0,1,1)',fill:'both'});
+  transition.id='mobile-menu-transition';
+  transition.finished.then(()=>{if(token!==serial)return;if(!open)menu.open=false;transition.cancel();transition=null;}).catch(()=>{});
+ }
+ summary.addEventListener('click',event=>{event.preventDefault();setOpen(!open);});
+ $$('a',menu).forEach(link=>on(link,'click',()=>setOpen(false)));
+ on(document,'pointerdown',event=>{if(open&&!menu.contains(event.target))setOpen(false);});
+ on(document,'keydown',event=>{if(event.key==='Escape'&&open){event.preventDefault();setOpen(false,{focus:true});}});
+ mobile.addEventListener('change',()=>{serial++;transition?.cancel();transition=null;open=false;menu.open=false;sync();});
+ reduce.addEventListener('change',()=>{if(reduce.matches){serial++;transition?.cancel();transition=null;menu.open=open;sync();}});
+ sync();
+}
+
+function initLocationMap(){
+ const panel=$('.map-panel');if(!panel)return;
+ const frame=$('iframe',panel),retry=$('.map-retry',panel),status=$('.map-status',panel);
+ if(!frame||!retry||!status)return;
+ const original=frame.src;
+ const alternate='https://maps.google.com/maps?q='+encodeURIComponent('Sr. Navalha Barbearia, Av. Governador Agamenon Magalhães, 349, Gravatá, PE')+'&z=17&output=embed';
+ let attempt=0,timer=0,started=false;
+ function wait(){clearTimeout(timer);timer=setTimeout(()=>{status.textContent='Se o mapa não aparecer, tente recarregar ou abra no Google Maps.';},9000);}
+ function reload(){attempt++;status.textContent='Carregando mapa…';frame.src=attempt%2?alternate:original;wait();}
+ retry.hidden=false;
+ retry.addEventListener('click',reload);
+ frame.addEventListener('load',()=>{clearTimeout(timer);status.textContent='';});
+ frame.addEventListener('error',()=>{clearTimeout(timer);status.textContent='Mapa indisponível. Recarregue ou abra no Google Maps.';});
+ if('IntersectionObserver'in window){const observer=new IntersectionObserver(entries=>{if(!started&&entries.some(e=>e.isIntersecting)){started=true;wait();observer.disconnect();}},{rootMargin:'300px'});observer.observe(panel);}else wait();
 }
 
 function initNav(){
@@ -534,6 +573,7 @@ function initFloatCTA(){
 
 function boot(){
  initMobileMenu();
+ initLocationMap();
  initNav();
  initTeam();
  initCatalogue('service');

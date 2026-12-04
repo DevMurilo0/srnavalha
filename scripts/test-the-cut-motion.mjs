@@ -102,6 +102,18 @@ async function test(width,reducedMotion='no-preference'){
  await page.locator('.gallery-dialog .dialog-close').click();
  await page.waitForFunction(()=>!document.querySelector('.gallery-dialog').open,null,{timeout:4000});
  check(width+' gallery exits smoothly',!await page.locator('.gallery-dialog').evaluate(x=>x.open));
+ if(width<=850){
+  await page.locator('.mobile-menu summary').scrollIntoViewIfNeeded();
+  await page.locator('.mobile-menu summary').click();
+  check(width+' menu opens and icon changes',await page.locator('.mobile-menu').evaluate(n=>n.open&&n.classList.contains('is-expanded')));
+  if(!reduce)check(width+' opening menu animates',await page.locator('.mobile-menu nav').evaluate(n=>n.getAnimations().some(a=>a.id==='mobile-menu-transition')));
+  await page.waitForTimeout(350);
+  await page.locator('.mobile-menu summary').click();
+  if(!reduce)check(width+' closing menu animates before hiding',await page.locator('.mobile-menu').evaluate(n=>n.open&&!n.classList.contains('is-expanded')));
+  await page.waitForFunction(()=>!document.querySelector('.mobile-menu').open);
+  check(width+' menu closes fully',true);
+ }
+ check(width+' map uses full address and has retry',await page.locator('.map-panel iframe').getAttribute('src').then(s=>s.includes('349'))&&await page.locator('.map-retry').isVisible());
  check(width+' no horizontal overflow',await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
  check(width+' no visible decorative hyphens',
   await page.evaluate(()=>![...document.querySelectorAll('main h1, main h2, .footer-legal, .address-row address')]
