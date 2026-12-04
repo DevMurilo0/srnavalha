@@ -49,7 +49,7 @@ export default async function handler(req,res){
       continue;
      }
      const booking=await getBooking(data.id);
-     if(!booking)continue;
+     if(!booking||booking.completed_at)continue;
      const sender=String(message.from||'').replace(/\D/g,'');
      if(sender!==booking.customer_phone)continue;
      const eventKey='srn:wa:event:'+message.id;
