@@ -17,6 +17,7 @@ export default async function handler(req,res){
      professional_name:record.professional_name,
      starts_at:record.starts_at,
      status:record.status,
+     completed_at:record.completed_at||null,
      responded_at:record.responded_at||null,
      customer_first_name:record.customer_name.split(' ')[0]
     },acao
@@ -28,6 +29,7 @@ export default async function handler(req,res){
   if(!['confirmar','cancelar'].includes(decision))
    return response(res,400,{error:'Escolha confirmar ou cancelar'});
   const target=decision==='confirmar'?'confirmed':'cancelled';
+  if(record.completed_at)return response(res,409,{error:'Este atendimento já foi concluído.'});
   if(record.status===target)
    return response(res,200,{ok:true,status:record.status,already:true});
   // Do not silently flip responses: a cancellation frees the slot and a
