@@ -1,7 +1,7 @@
-import {BOOKING_STORAGE_KEY,readDemoBookings,normalizedStatus,updateDemoBookingStatus,markDemoMessageSent} from './booking-local.js?v=2';
+import {BOOKING_STORAGE_KEY,readDemoBookings,normalizedStatus,updateDemoBookingStatus,markDemoMessageSent,setDemoAttendanceCompleted} from './booking-local.js?v=3-completed';
 import professionals from './data/professionals.js';
 const $ = selector => document.querySelector(selector);
-const STATUS = Object.freeze({pending:['Aguardando','pending'],confirmed:['Confirmado','confirmed'],cancelled:['Cancelado','cancelled']});
+const STATUS = Object.freeze({pending:['Aguardando','pending'],confirmed:['Confirmado','confirmed'],completed:['Concluído','completed'],cancelled:['Cancelado','cancelled']});
 const TZ = 'America/Recife';
 const LOGIN_KEY = 'srnavalha:admin-apresentacao:v1';
 let sharedMode=false,healthKnown=false;
@@ -38,7 +38,7 @@ const el=(tag,cls,content)=>{
 };
 function clearPrivateRows(){
  setTeamMenu(false,{restoreFocus:false});
- for(const id of ['appointments-list','upcoming-list','contact-queue-list','today-list','recent-replies-list','responses-list','confirmed-list','send-list','waiting-list','cancelled-list'])document.getElementById(id).replaceChildren();
+ for(const id of ['appointments-list','upcoming-list','contact-queue-list','today-list','recent-replies-list','responses-list','confirmed-list','send-list','waiting-list','cancelled-list','completed-list'])document.getElementById(id).replaceChildren();
  previewBooking=null;dashboardSnapshot=null;
  $('#global-client-search').value='';$('#global-client-results').replaceChildren();$('#global-client-panel').hidden=true;
  for(const dialog of document.querySelectorAll('dialog[open]'))dialog.close();
@@ -141,9 +141,9 @@ document.addEventListener('keydown',event=>{
 });
 setTeamMenu(false,{restoreFocus:false});
 function showView(){
- const route={'#confirmados':'confirmed','#cancelados':'cancelled','#respostas':'responses','#mensagens':'send','#sem-confirmacao':'waiting','#agenda-list':'agenda'}[location.hash]||'overview';
- const labels={overview:'Visão geral',agenda:'Agenda completa',send:'Enviar mensagem',waiting:'Presenças sem confirmação',confirmed:'Presenças confirmadas',cancelled:'Presenças canceladas',responses:'Respostas dos clientes'};
- for(const key of ['overview','send','waiting','confirmed','cancelled','responses'])$('#'+key+'-view').hidden=key!==route&&!(key==='overview'&&route==='agenda');
+ const route={'#confirmados':'confirmed','#concluidos':'completed','#cancelados':'cancelled','#respostas':'responses','#mensagens':'send','#sem-confirmacao':'waiting','#agenda-list':'agenda'}[location.hash]||'overview';
+ const labels={overview:'Visão geral',agenda:'Agenda completa',send:'Enviar mensagem',waiting:'Presenças sem confirmação',confirmed:'Presenças confirmadas',completed:'Atendimentos concluídos',cancelled:'Presenças canceladas',responses:'Respostas dos clientes'};
+ for(const key of ['overview','send','waiting','confirmed','completed','cancelled','responses'])$('#'+key+'-view').hidden=key!==route&&!(key==='overview'&&route==='agenda');
  $('#current-view-label').textContent=labels[route].toUpperCase();
  document.querySelectorAll('[data-admin-nav]').forEach(link=>{
   const active=link.dataset.adminNav===route;
@@ -275,9 +275,9 @@ function askStatusChange(message,next){
  const confirmButton=$('#status-apply');
  const cancelButton=$('#status-cancel');
  const destructive=next==='cancelled';
- $('#status-title').textContent=destructive?'Cancelar este horário?':'Confirmar a presença?';
+ $('#status-title').textContent=next==='completed'?'Concluir atendimento?':next==='undo_completion'?'Desfazer conclusão?':destructive?'Cancelar este horário?':'Confirmar a presença?';
  $('#status-description').textContent=message;
- confirmButton.textContent=destructive?'Sim, cancelar horário':'Sim, confirmar presença';
+ confirmButton.textContent=next==='completed'?'Sim, concluir atendimento':next==='undo_completion'?'Sim, desfazer conclusão':destructive?'Sim, cancelar horário':'Sim, confirmar presença';
  confirmButton.classList.toggle('danger',destructive);
  dialog.showModal();
  return new Promise(resolve=>{
@@ -310,6 +310,28 @@ async function changeStatus(booking,next){
   await renderDashboard();
  }catch{feedback('Não foi possível atualizar o agendamento. Tente novamente.','error')}
 }
+const completingBookings=new Set();
+async function changeCompletion(booking,completed=true){
+ if(completingBookings.has(booking.id))return;
+ if(normalizedStatus(booking)!==(completed?'confirmed':'completed'))return;
+ completingBookings.add(booking.id);
+ try{
+  const message=completed?'Confirma que '+booking.customer_name+' já foi atendido? O registro irá para Atendimentos concluídos.':'Retornar o atendimento de '+booking.customer_name+' para Presenças confirmadas?';
+  if(!await askStatusChange(message,completed?'completed':'undo_completion'))return;
+  if(sharedMode){
+   const res=await fetch('/api/bookings',{method:'PATCH',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:booking.id,action:completed?'complete_attendance':'undo_completion'})});
+   if(!res.ok)throw Error('Não foi possível salvar a conclusão.');
+  }else setDemoAttendanceCompleted(booking.id,completed);
+  feedback(completed?'Atendimento concluído. Registro salvo no histórico.':'Conclusão desfeita. Atendimento voltou para confirmados.');
+  await renderDashboard();
+ }catch{feedback('Não foi possível atualizar o atendimento. Tente novamente.','error')}
+ finally{completingBookings.delete(booking.id)}
+}
+function completionButton(booking,completed=true){
+ const button=actionButton(completed?'Concluir atendimento':'Desfazer conclusão',completed?'complete-attendance':'undo-attendance',()=>changeCompletion(booking,completed));
+ button.setAttribute('aria-label',(completed?'Concluir atendimento de ':'Desfazer conclusão de ')+booking.customer_name);
+ return button;
+}
 function openResponsePreview(booking){
  const urls=booking.links||confirmationUrls(booking);
  $('#reply-choice').href=urls.reply||confirmationUrls(booking).reply;
@@ -340,11 +362,13 @@ function createRow(booking){
  const msg=messageAction(booking,status);
  group.append(msg);
  if(status==='pending')group.append(actionButton('Confirmar presença','action-confirm',()=>changeStatus(booking,'confirmed')));
+ if(status==='confirmed')group.append(completionButton(booking));
+ if(status==='completed')group.append(completionButton(booking,false));
  const menu=el('details','appointment-manage');
  const toggle=el('summary','', 'Gerenciar');toggle.setAttribute('aria-label','Gerenciar agendamento de '+booking.customer_name);
  const options=el('div','manage-actions');
  options.append(
-  actionButton('Cancelar horário','action-danger',()=>changeStatus(booking,'cancelled'),status==='cancelled'),
+  actionButton('Cancelar horário','action-danger',()=>changeStatus(booking,'cancelled'),['cancelled','completed'].includes(status)),
   actionButton(sharedMode?'Abrir link de resposta':'Simular resposta','action-secondary',()=>openResponsePreview(booking))
  );
  menu.append(toggle,options);
@@ -419,7 +443,7 @@ function createSiteResponseRow(booking){
  return row;
 }
 function createConfirmedRow(booking){
- const cancelled=normalizedStatus(booking)==='cancelled';
+ const status=normalizedStatus(booking),cancelled=status==='cancelled',completed=status==='completed';
  const row=el('article','confirmed-item');
  row.dataset.id=booking.id;
  const client=el('div','confirmed-client');
@@ -435,8 +459,13 @@ function createConfirmedRow(booking){
  service.append(el('strong','',booking.service_name||'Serviço'),el('span','',booking.professional_name||'Profissional'));
  const date=el('div','confirmed-date');
  date.append(el('strong','',fmtDay(booking.starts_at)),el('span','',fmtHour(booking.starts_at)));
- const badge=el('span','status '+(cancelled?'cancelled':'confirmed'),cancelled?'Cancelado':'Confirmado');
- const state=el('div','confirmed-state');state.append(badge);if(booking.responded_at)state.append(el('small','', (cancelled?'Cancelado em ':'Confirmado em ')+fmtDay(booking.responded_at)+' às '+fmtHour(booking.responded_at)));if(cancelled)state.append(el('small','',responseSourceLabel(booking)));row.append(client,service,date,state);
+ const badge=el('span','status '+status,STATUS[status]?.[0]||'Aguardando');
+ const state=el('div','confirmed-state');state.append(badge);
+ const timestamp=completed?booking.completed_at:booking.responded_at;
+ if(timestamp)state.append(el('small','',(completed?'Concluído em ':cancelled?'Cancelado em ':'Confirmado em ')+fmtDay(timestamp)+' às '+fmtHour(timestamp)));
+ if(cancelled)state.append(el('small','',responseSourceLabel(booking)));
+ if(status==='confirmed'||completed)state.append(completionButton(booking,!completed));
+ row.append(client,service,date,state);
  return row;
 }
 // Independent operational queues: a sent message is not a confirmed presence.
@@ -463,6 +492,7 @@ function matchesClient(booking,value){
 }
 function clientStage(booking){
  const status=normalizedStatus(booking);
+ if(status==='completed')return {key:'completed',label:'Atendimentos concluídos',hash:'#concluidos',tone:'completed'};
  if(status==='confirmed')return {key:'confirmed',label:'Presenças confirmadas',hash:'#confirmados',tone:'confirmed'};
  if(status==='cancelled')return {key:'cancelled',label:'Presenças canceladas',hash:'#cancelados',tone:'cancelled'};
  return booking.whatsapp_manual_sent_at?{key:'waiting',label:'Presenças sem confirmação',hash:'#sem-confirmacao',tone:'pending'}:{key:'send',label:'Enviar mensagem',hash:'#mensagens',tone:'pending'};
@@ -488,6 +518,8 @@ function renderGlobalClients(entries){
     $('#'+stage.key+'-period').value='all';$('#'+stage.key+'-day').value='';$('#'+stage.key+'-search').value=name;
    }else if(stage.key==='confirmed'){
     confirmedPeriod='all';confirmedDay='';confirmedSearch=name;$('#confirmed-period').value='all';$('#confirmed-day').value='';$('#confirmed-search').value=name;
+   }else if(stage.key==='completed'){
+    completedPeriod='all';completedDay='';completedSearch=name;$('#completed-period').value='all';$('#completed-day').value='';$('#completed-search').value=name;
    }else{
     cancelledPeriod='all';cancelledDay='';cancelledSearch=name;$('#cancelled-period').value='all';$('#cancelled-day').value='';$('#cancelled-search').value=name;
    }
@@ -546,6 +578,19 @@ $('#cancelled-period').addEventListener('change',e=>{cancelledPeriod=e.target.va
 $('#cancelled-day').addEventListener('change',e=>{cancelledDay=e.target.value;void renderDashboard()});
 $('#cancelled-search').addEventListener('input',e=>{cancelledSearch=e.target.value;void renderDashboard(true)});
 $('#cancelled-clear').addEventListener('click',()=>{cancelledPeriod='all';cancelledDay=cancelledSearch='';$('#cancelled-period').value='all';$('#cancelled-day').value=$('#cancelled-search').value='';void renderDashboard()});
+let completedPeriod='all',completedDay='',completedSearch='';
+function renderCompleted(entries,today){
+ const items=entries.filter(b=>normalizedStatus(b)==='completed');
+ $('#side-completed-count').textContent=String(items.length);
+ const visible=items.filter(b=>periodMatches(dateKey(b.completed_at),completedPeriod,today,completedDay)&&matchesClient(b,completedSearch)).sort((a,b)=>Date.parse(b.completed_at)-Date.parse(a.completed_at));
+ $('#completed-count').textContent=String(visible.length);
+ $('#completed-list').replaceChildren(...visible.map(createConfirmedRow));
+ $('#completed-empty').hidden=visible.length>0;
+}
+$('#completed-period').addEventListener('change',e=>{completedPeriod=e.target.value;completedDay='';$('#completed-day').value='';void renderDashboard(true)});
+$('#completed-day').addEventListener('change',e=>{completedDay=e.target.value;void renderDashboard(true)});
+$('#completed-search').addEventListener('input',e=>{completedSearch=e.target.value;void renderDashboard(true)});
+$('#completed-clear').addEventListener('click',()=>{completedPeriod='all';completedDay=completedSearch='';$('#completed-period').value='all';$('#completed-day').value=$('#completed-search').value='';void renderDashboard(true)});
 async function renderDashboard(useCache=false){
  if($('#dashboard').hidden)return;
  const cached=useCache===true&&dashboardSnapshot;
@@ -563,7 +608,7 @@ async function renderDashboard(useCache=false){
   }catch(e){if(request===renderCounter)feedback(e.message,'error');return false}
  }else entries=readDemoBookings().filter(b=>b&&b.id&&b.starts_at);
  dashboardSnapshot={entries,whatsappInbox};renderGlobalClients(entries);
- const counts={pending:0,confirmed:0,cancelled:0};
+ const counts={pending:0,confirmed:0,cancelled:0,completed:0};
  entries.forEach(b=>{const status=normalizedStatus(b);if(status in counts)counts[status]++});
  $('#stat-total').textContent=String(entries.length);
  $('#stat-pending').textContent=String(counts.pending);
@@ -584,11 +629,12 @@ async function renderDashboard(useCache=false){
  $('#today-all').textContent=String(todayBookings.length);
  $('#today-confirmed').textContent=String(todayBookings.filter(b=>normalizedStatus(b)==='confirmed').length);
  $('#today-cancelled').textContent=String(todayBookings.filter(b=>normalizedStatus(b)==='cancelled').length);
+ $('#today-completed').textContent=String(todayBookings.filter(b=>normalizedStatus(b)==='completed').length);
  $('#today-list').replaceChildren(...todayBookings.map(createTodayRow));
  $('#today-empty').hidden=todayBookings.length>0;
 
  const siteResponses=[...entries.filter(b=>['site','whatsapp'].includes(b.confirmation_channel)&&
-  ['confirmed','cancelled'].includes(normalizedStatus(b))&&b.responded_at),...(Array.isArray(whatsappInbox.messages)?whatsappInbox.messages:[])]
+  ['confirmed','cancelled','completed'].includes(normalizedStatus(b))&&b.responded_at),...(Array.isArray(whatsappInbox.messages)?whatsappInbox.messages:[])]
   .sort((a,b)=>Date.parse(b.responded_at)-Date.parse(a.responded_at));
  const inboxNote=$('#whatsapp-inbox-status');
  inboxNote.textContent=!sharedMode?'Demonstração: mensagens reais não são recebidas neste modo.':whatsappInbox.error?'Não foi possível consultar as mensagens do WhatsApp. Tente atualizar.':whatsappInbox.configured?'Integração configurada. Mensagens recebidas dependem do webhook ativo na Meta.':'Recebimento de mensagens do WhatsApp ainda não configurado. As respostas pelo link continuam funcionando.';
@@ -609,7 +655,7 @@ async function renderDashboard(useCache=false){
   :'As confirmações, cancelamentos e mensagens recebidas aparecerão aqui.';
 
  // The front of the dashboard only shows the closest future dates.
- const upcoming=entries.filter(b=>normalizedStatus(b)!=='cancelled'&&Date.parse(b.starts_at)>=now)
+ const upcoming=entries.filter(b=>['pending','confirmed'].includes(normalizedStatus(b))&&Date.parse(b.starts_at)>=now)
   .sort((a,b)=>Date.parse(a.starts_at)-Date.parse(b.starts_at)).slice(0,5);
  $('#upcoming-list').replaceChildren(...upcoming.map(createUpcomingRow));
  $('#upcoming-empty').hidden=upcoming.length>0;
@@ -654,6 +700,7 @@ async function renderDashboard(useCache=false){
  $('#stat-confirmed').textContent=String(confirmed.length);
  renderWorkflow(entries,today);
  renderCancelled(entries,today);
+ renderCompleted(entries,today);
  const visible=confirmed.filter(b=>{
   if(!periodMatches(dateKey(b.starts_at),confirmedPeriod,today,confirmedDay))return false;
   return matchesClient(b,confirmedSearch);
