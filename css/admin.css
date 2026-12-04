@@ -987,3 +987,48 @@ body{background:var(--paper);color:var(--ink)}
  .team-menu-toggle:focus-visible,.team-menu-close:focus-visible{outline:2px solid #bf9978;outline-offset:2px}
 }
 @media(prefers-reduced-motion:reduce){.team-menu-overlay,.dashboard .dash-sidebar{transition:none!important}}
+
+/* Client search and separate cards: preserve the existing neutral editorial palette. */
+.global-client-search{margin:0 0 22px;padding:20px;background:#fffefa;border:1px solid #ded9d1;border-radius:9px;min-width:0}
+.global-client-heading h2{font:700 19px/1.3 var(--font);letter-spacing:-.02em;margin:0 0 5px;color:#211d19}
+.global-client-heading p{font-size:12px;line-height:1.5;color:#655e55;margin:0 0 14px}
+.global-client-input{display:flex;align-items:center;gap:10px;padding:0 12px;border:1px solid #cfc7bd;border-radius:6px;background:#fff;min-width:0;min-height:48px}
+.global-client-input:focus-within{border-color:#79563c;outline:2px solid #e7d8c8;outline-offset:1px}
+.global-client-input svg{width:20px;height:20px;color:#655e55;flex:none}
+.global-client-input input{flex:1;min-width:0;width:100%;border:0;background:none;color:#211d19;outline:none;font:500 14px var(--body);padding:13px 0}
+.global-client-input button{min-height:40px;border:0;background:none;color:#655e55;font:700 12px var(--body);padding:8px;cursor:pointer}
+.global-client-panel{margin-top:16px}
+.global-client-panel[hidden],#global-client-empty[hidden]{display:none!important}
+#global-client-count,#global-client-empty{font-size:12px;color:#655e55;margin:0 0 10px}
+.global-client-results{display:grid;gap:10px}
+.global-client-card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:12px 16px;align-items:center;padding:14px;background:#faf8f3;border:1px solid #ded9d1;border-radius:7px;min-width:0}
+.global-client-card>div{min-width:0;overflow-wrap:anywhere}
+.global-client-card strong,.global-client-card small{display:block}
+.global-client-card strong{font-size:13px;line-height:1.4;color:#211d19}
+.global-client-card small{font-size:11px;line-height:1.45;color:#655e55;margin-top:5px}
+.global-client-stage.status{justify-self:start;max-width:100%;white-space:normal;text-decoration:none;line-height:1.4;min-height:38px}
+.global-client-stage.status:hover{text-decoration:underline;text-underline-offset:3px}
+.global-client-stage:focus-visible{outline:2px solid #79563c;outline-offset:3px}
+.appointments-list,.confirmed-list,.responses-list{display:grid;gap:12px;border:0;background:transparent;overflow:visible;border-radius:0;padding:0}
+.appointments-list:empty,.confirmed-list:empty,.responses-list:empty{display:none}
+.appointments-list .agenda-day-heading,.workflow-list .agenda-day-heading{margin:12px 2px 0}
+.appointments-list .appointment,.confirmed-list .confirmed-item,.responses-list .site-response-item,.workflow-list .workflow-item{border:1px solid #d8d3ca;border-radius:9px;background:#fffefa;box-shadow:0 2px 5px #211d1907;min-width:0}
+.appointments-list .appointment+.appointment,.confirmed-list .confirmed-item+.confirmed-item,.responses-list .site-response-item+.site-response-item{border-top:1px solid #d8d3ca}
+.confirmed-list .confirmed-item:hover,.appointments-list .appointment:hover{background:#faf9f5;border-color:#bfb4a5}
+.confirmed-list .confirmed-item{border-left:3px solid #799681}
+.cancelled-view .confirmed-list .confirmed-item{border-left-color:#b26c5c}
+.workflow-list{gap:12px}
+.workflow-list .workflow-item{border-left:3px solid #b79b70}
+.responses-list .site-response-item{padding:17px 18px}
+.confirmed-client,.confirmed-service,.confirmed-date,.confirmed-state{min-width:0;overflow-wrap:anywhere}
+.workflow-toolbar label:has(input[type=search]){order:-1}
+@media(max-width:900px){.global-client-card{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.global-client-stage.status{grid-column:1/-1}}
+@media(max-width:600px){
+ .global-client-search{padding:15px;margin-bottom:16px}
+ .global-client-input input,.confirmed-toolbar input[type=search],.responses-toolbar input[type=search],.agenda-controls .search-box input{font-size:16px}
+ .global-client-card{grid-template-columns:minmax(0,1fr);gap:9px;padding:14px}
+ .global-client-stage.status{grid-column:auto}
+ .appointments-list,.confirmed-list,.workflow-list,.responses-list{gap:14px}
+ .confirmed-list .confirmed-item{padding:16px 14px;gap:14px 12px}
+ .responses-list .site-response-item{padding:15px 12px}
+}
