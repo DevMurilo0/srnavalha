@@ -203,7 +203,7 @@ try{
  await page.locator('.dash-sidebar a[href="#main"]').click();
  await page.locator('#admin-logout').click();
  check('Sair retorna ao acesso',await page.locator('#admin-login').isVisible());
- await page.evaluate(()=>localStorage.removeItem('srnavalha:agendamentos-demo:v1'));
+ await page.evaluate(()=>localStorage.removeItem('srnavalha:agendamentos-demo:v2'));
 }catch(error){check('Execução de ponta a ponta',false);console.error(error)}
 finally{await browser.close()}
 if(results.some(result=>!result.pass))process.exitCode=1;

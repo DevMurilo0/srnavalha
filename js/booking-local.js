@@ -4,7 +4,13 @@
 import services from './data/services.js';
 import professionals from './data/professionals.js';
 
-export const BOOKING_STORAGE_KEY = 'srnavalha:agendamentos-demo:v1';
+// Start a clean local agenda after the test phase. Never clear the new key on reload.
+export const BOOKING_STORAGE_KEY = 'srnavalha:agendamentos-demo:v2';
+try {
+  localStorage.removeItem('srnavalha:agendamentos-demo:v1');
+} catch {
+  // Storage can be unavailable; the new namespace still isolates previous records.
+}
 export const BOOKING_STATUSES = Object.freeze(['pending','confirmed','cancelled']);
 export const normalizedStatus = booking => booking?.status === 'demo' ? 'pending' : booking?.status || 'pending';
 export const DEMO_SCHEDULE = Object.freeze({

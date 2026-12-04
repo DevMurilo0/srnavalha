@@ -10,11 +10,19 @@ globalThis.localStorage = {
   removeItem(key) { mock.delete(key); },
   clear() { mock.clear(); }
 };
+// All previous test records, regardless of status, must be removed.
+mock.set('srnavalha:agendamentos-demo:v1',JSON.stringify([{id:'old-pending',status:'pending'},{id:'old-confirmed',status:'confirmed'},{id:'old-cancelled',status:'cancelled'}]));
+mock.set('unrelated-setting','preserve');
 const { default: services } = await import('../js/data/services.js');
 const { default: professionals } = await import('../js/data/professionals.js');
-const { availableSlots, saveDemoBooking, readDemoBookings, removeDemoBooking,
+const { BOOKING_STORAGE_KEY, availableSlots, saveDemoBooking, readDemoBookings, removeDemoBooking,
   normalizedStatus, updateDemoBookingStatus, markDemoReminderOpened, markDemoMessageSent } =
   await import('../js/booking-local.js');
+
+assert.equal(BOOKING_STORAGE_KEY,'srnavalha:agendamentos-demo:v2');
+assert.equal(mock.has('srnavalha:agendamentos-demo:v1'),false,'old test records deleted');
+assert.deepEqual(readDemoBookings(),[],'new agenda starts empty');
+assert.equal(mock.get('unrelated-setting'),'preserve','unrelated preferences are untouched');
 
 const nextDay = offset => {
   const parts = new Intl.DateTimeFormat('en-US', {
@@ -41,6 +49,8 @@ const saved = saveDemoBooking({
   name: 'Cliente de Teste', phone: '5581999999999'
 });
 assert.equal(readDemoBookings().length, 1, 'persistência local');
+const reloaded = await import('../js/booking-local.js?reload-test');
+assert.equal(reloaded.readDemoBookings().length,1,'new bookings survive module reload');
 assert.ok(!availableSlots('cortee', testDate, professional.id).some(slot => slot.slot_at === first.slot_at),
   'mesmo horário bloqueado no browser');
 assert.throws(() => saveDemoBooking({

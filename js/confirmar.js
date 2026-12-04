@@ -1,4 +1,4 @@
-import {readDemoBookings,updateDemoBookingStatus,normalizedStatus} from './booking-local.js';
+import {readDemoBookings,updateDemoBookingStatus,normalizedStatus} from './booking-local.js?v=2';
 
 const $=selector=>document.querySelector(selector);
 const params=new URLSearchParams(location.search);

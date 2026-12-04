@@ -1,6 +1,6 @@
 import services from './data/services.js';
 import professionals from './data/professionals.js';
-import { availableSlots, saveDemoBooking, BOOKING_STORAGE_KEY } from './booking-local.js';
+import { availableSlots, saveDemoBooking, BOOKING_STORAGE_KEY } from './booking-local.js?v=2';
 
 const $ = selector => document.querySelector(selector);
 const state = { service: null, professional: null, slot: null, filter: 'Destaques', slots: [], busy: false, step:0, professionalChosen:false, dateChosen:false };

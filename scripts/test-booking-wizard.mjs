@@ -50,7 +50,7 @@ try{
   if(width===390||width===1440){const audit=await new AxeBuilder({page:p}).withTags(['wcag2a','wcag2aa','wcag21aa']).analyze();check(width+' acessibilidade',audit.violations.length===0,audit.violations.map(v=>v.id));}
   await p.locator('#bk-submit').click();await p.waitForSelector('#bk-success:visible');
   check(width+' comprovante local sem promessa de reserva',await p.locator('#bk-confirm-name').textContent()==='Cliente teste'&&(await p.locator('#bk-confirm-state').textContent()).includes('nenhum horário real'));
-  check(width+' registro local',await p.evaluate(()=>JSON.parse(localStorage.getItem('srnavalha:agendamentos-demo:v1')||'[]').length===1));
+  check(width+' registro local',await p.evaluate(()=>JSON.parse(localStorage.getItem('srnavalha:agendamentos-demo:v2')||'[]').length===1));
   check(width+' sem erros de JavaScript',errors.length===0,errors);await ctx.close();
  }
  for(const width of [320,390,1440]){
