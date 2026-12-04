@@ -16,7 +16,7 @@ document.querySelector('.demo-credentials').hidden=sharedMode||!healthKnown;
 $('#login-submit').disabled=!healthKnown;
 const DEMO_EMAIL = 'equipe@srnavalha.demo';
 const DEMO_PASSWORD = 'Navalha2026!';
-let currentFilter='all', currentSearch='', currentPeriod='all', messageFilter='all', previewBooking=null, confirmedSearch='', confirmedPeriod='today', responseSearch='',responsePeriod='all',renderCounter=0,professionalFilter='all',dayFilter='',loginBusy=false;
+let currentFilter='all', currentSearch='', currentPeriod='all', messageFilter='all', previewBooking=null, confirmedSearch='', confirmedPeriod='all', responseSearch='',responsePeriod='all',renderCounter=0,professionalFilter='all',dayFilter='',loginBusy=false;
 const dateKey = value => {
  const parts=new Intl.DateTimeFormat('en-US',{timeZone:TZ,day:'2-digit',month:'2-digit',year:'numeric'}).formatToParts(new Date(value));
  const p=key=>parts.find(part=>part.type===key)?.value||'';
@@ -396,14 +396,21 @@ function createTodayRow(booking){
  return row;
 }
 function createSiteResponseRow(booking){
+ const incoming=booking.confirmation_channel==='whatsapp_message';
  const status=normalizedStatus(booking);
  const row=el('article','site-response-item');
- const avatar=el('span','site-response-mark '+(status==='cancelled'?'is-cancel':''),status==='cancelled'?'×':'✓');
+ const avatar=el('span','site-response-mark '+(status==='cancelled'?'is-cancel':''),incoming?'…':status==='cancelled'?'×':'✓');
  avatar.setAttribute('aria-hidden','true');
  const details=el('div','site-response-details');
  details.append(el('strong','',booking.customer_name||'Cliente'),
-  el('span','',status==='cancelled'?'Cancelou pelo link':'Confirmou pelo link'),
-  el('small','',booking.service_name+' · '+fmtDay(booking.starts_at)+' às '+fmtHour(booking.starts_at)));
+  el('span','',incoming?'Mensagem pelo WhatsApp':status==='cancelled'?(booking.confirmation_channel==='whatsapp'?'Cancelou pelo WhatsApp':'Cancelou pelo link'):(booking.confirmation_channel==='whatsapp'?'Confirmou pelo WhatsApp':'Confirmou pelo link')),
+  el('small','',incoming?'+'+booking.customer_phone:booking.service_name+' · '+fmtDay(booking.starts_at)+' às '+fmtHour(booking.starts_at)));
+ if(incoming){
+  const message=el('p','incoming-message',booking.message);
+  message.style.whiteSpace='pre-wrap';message.style.overflowWrap='anywhere';message.style.margin='5px 0';details.append(message);
+  const chat=el('a','confirmed-phone','Responder no WhatsApp');
+  chat.href='whatsapp://send?phone='+encodeURIComponent(booking.customer_phone);details.append(chat);
+ }
  const when=el('time','site-response-time',booking.responded_at?new Intl.DateTimeFormat('pt-BR',{
   timeZone:TZ,day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'
  }).format(new Date(booking.responded_at)):'');
@@ -498,13 +505,14 @@ $('#cancelled-clear').addEventListener('click',()=>{cancelledPeriod='all';cancel
 async function renderDashboard(){
  if($('#dashboard').hidden)return;
  const request=++renderCounter;
- let entries;
+ let entries,whatsappInbox={configured:false,messages:[],error:false};
  if(sharedMode){
   try{
    const res=await fetch('/api/bookings',{credentials:'same-origin',cache:'no-store'});
    if(res.status===401){renderCounter++;$('#dashboard').hidden=true;$('#login-screen').hidden=false;clearPrivateRows();$('#admin-login-error').textContent='Sua sessão expirou. Entre novamente.';$('#admin-email').focus();return false;}
    if(!res.ok)throw Error('Não foi possível carregar a agenda. Confira sua conexão.');
-   entries=(await res.json()).items;
+   const data=await res.json();entries=data.items;
+   if(data.whatsappInbox)whatsappInbox=data.whatsappInbox;
    if(request!==renderCounter||$('#dashboard').hidden)return false;
   }catch(e){if(request===renderCounter)feedback(e.message,'error');return false}
  }else entries=readDemoBookings().filter(b=>b&&b.id&&b.starts_at);
@@ -532,9 +540,11 @@ async function renderDashboard(){
  $('#today-list').replaceChildren(...todayBookings.map(createTodayRow));
  $('#today-empty').hidden=todayBookings.length>0;
 
- const siteResponses=entries.filter(b=>b.confirmation_channel==='site'&&
-  ['confirmed','cancelled'].includes(normalizedStatus(b))&&b.responded_at)
+ const siteResponses=[...entries.filter(b=>['site','whatsapp'].includes(b.confirmation_channel)&&
+  ['confirmed','cancelled'].includes(normalizedStatus(b))&&b.responded_at),...(Array.isArray(whatsappInbox.messages)?whatsappInbox.messages:[])]
   .sort((a,b)=>Date.parse(b.responded_at)-Date.parse(a.responded_at));
+ const inboxNote=$('#whatsapp-inbox-status');
+ inboxNote.textContent=!sharedMode?'Demonstração: mensagens reais não são recebidas neste modo.':whatsappInbox.error?'Não foi possível consultar as mensagens do WhatsApp. Tente atualizar.':whatsappInbox.configured?'Integração configurada. Mensagens recebidas dependem do webhook ativo na Meta.':'Recebimento de mensagens do WhatsApp ainda não configurado. As respostas pelo link continuam funcionando.';
  $('#stat-site-responses').textContent=String(siteResponses.length);
  $('#side-response-count').textContent=String(siteResponses.length);
  $('#recent-replies-count').textContent=String(siteResponses.length);
@@ -544,7 +554,7 @@ async function renderDashboard(){
  const responseQuery=responseSearch.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
  const filteredResponses=siteResponses.filter(b=>{
   if(responsePeriod==='today'&&dateKey(b.responded_at)!==today)return false;
-  const name=[b.customer_name,b.customer_phone,b.service_name,b.professional_name,b.reference].join(' ')
+  const name=[b.customer_name,b.customer_phone,b.service_name,b.professional_name,b.reference,b.message].join(' ')
    .normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
   return name.includes(responseQuery);
  });
@@ -552,7 +562,7 @@ async function renderDashboard(){
  $('#responses-empty').hidden=filteredResponses.length>0;
  if(!filteredResponses.length)$('#responses-empty-text').textContent=siteResponses.length
   ?'Nenhuma resposta corresponde à busca ou ao período selecionado.'
-  :'Quando um cliente confirmar ou cancelar pelo link, a resposta aparecerá aqui.';
+  :'As confirmações, cancelamentos e mensagens recebidas aparecerão aqui.';
 
  // The front of the dashboard only shows the closest future dates.
  const upcoming=entries.filter(b=>normalizedStatus(b)!=='cancelled'&&Date.parse(b.starts_at)>=now)
@@ -598,9 +608,8 @@ async function renderDashboard(){
  // A dedicated consultation view for customers who have confirmed attendance.
  const confirmed=entries.filter(b=>normalizedStatus(b)==='confirmed')
   .sort((a,b)=>Date.parse(a.starts_at)-Date.parse(b.starts_at));
- const todayConfirmed=confirmed.filter(b=>dateKey(b.starts_at)===today).length;
- $('#side-confirmed-count').textContent=String(todayConfirmed);
- $('#stat-confirmed').textContent=String(todayConfirmed);
+ $('#side-confirmed-count').textContent=String(confirmed.length);
+ $('#stat-confirmed').textContent=String(confirmed.length);
  renderWorkflow(entries,today);
  renderCancelled(entries,today);
  const normalized=confirmedSearch.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
@@ -650,8 +659,8 @@ $('#confirmed-search').addEventListener('input',event=>{confirmedSearch=event.ta
 $('#confirmed-period').addEventListener('change',event=>{confirmedPeriod=event.target.value;confirmedDay='';$('#confirmed-day').value='';void renderDashboard()});
 $('#confirmed-day').addEventListener('change',e=>{confirmedDay=e.target.value;void renderDashboard()});
 $('#confirmed-clear').addEventListener('click',()=>{
- confirmedSearch='';confirmedPeriod='today';
- $('#confirmed-search').value='';$('#confirmed-period').value='today';confirmedDay='';$('#confirmed-day').value='';
+ confirmedSearch='';confirmedPeriod='all';
+ $('#confirmed-search').value='';$('#confirmed-period').value='all';confirmedDay='';$('#confirmed-day').value='';
  void renderDashboard();
 });
 
