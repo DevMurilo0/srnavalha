@@ -1,3 +1,4 @@
+import {inboxConfigured,listIncomingMessages} from '../lib/whatsapp-inbox.js';
 import {ready,response,payload,session,assertOrigin,listBookings,setBooking,normalizeBooking,collision,getBooking,nextResponseLink,redis} from '../lib/booking-server.js';
 export default async function handler(req,res){
  if(!ready())return response(res,503,{error:'Agenda compartilhada indisponível'});
@@ -5,7 +6,11 @@ export default async function handler(req,res){
   if(!session(req))return response(res,401,{error:'Acesso restrito à equipe'});
   try{
    const items=(await listBookings()).map(b=>({...b,links:{reply:nextResponseLink(b,'escolher'),yes:nextResponseLink(b,'confirmar'),no:nextResponseLink(b,'cancelar')}}));
-   return response(res,200,{items});
+   let whatsappInbox={configured:inboxConfigured(),messages:[],error:false};
+   if(whatsappInbox.configured){
+    try{whatsappInbox.messages=await listIncomingMessages()}catch{whatsappInbox.error=true}
+   }
+   return response(res,200,{items,whatsappInbox});
   }catch{return response(res,502,{error:'Não foi possível consultar a agenda'})}
  }
  if(!['POST','PATCH'].includes(req.method))return response(res,405,{error:'Método não permitido'});
