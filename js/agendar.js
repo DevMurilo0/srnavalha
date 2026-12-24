@@ -35,7 +35,7 @@ const mobileBooking=matchMedia('(max-width: 760px)');
 let draftProfessional;
 function maxStep(){
  if(!state.service||state.service.category==='Assinantes')return 0;
- if(!state.professionalChosen||(mobileBooking.matches&&state.step===1&&draftProfessional!==undefined&&draftProfessional!==state.professional))return 1;
+ if(!state.professionalChosen||(state.step===1&&draftProfessional!==undefined&&draftProfessional!==state.professional))return 1;
  if(!state.dateChosen||!validSelectedDay())return 2;
  return state.slot?4:3;
 }
@@ -58,12 +58,12 @@ function showStep(index,{focus=true}={}){
  if(requestInFlight||index<0||index>maxStep())return;
  transition?.cancel();
  state.step=index;
- if(index===1){draftProfessional=state.professionalChosen?state.professional:undefined;syncProfessionalChoice();}
+ if(index===1){draftProfessional=state.professional;syncProfessionalChoice();}
  if(index===2)renderDays();
  panels.forEach((panel,i)=>panel.hidden=i!==index);
  $('#bk-inline-error').textContent='';
  syncProgress();
- if(index===1)previewProfessional(state.professionalChosen?state.professional:professionals.find(p=>p.id==='eduardo'));
+ if(index===1)previewProfessional(draftProfessional);
  const panel=panels[index],heading=panel.querySelector('h3');
  if(focus){
   heading.tabIndex=-1;heading.focus({preventScroll:true});
@@ -260,10 +260,10 @@ function renderServices() {
   container.replaceChildren(fragment);$('#bk-empty').hidden=Boolean(selected.length);
 }
 function syncProfessionalChoice(){
- const selected=mobileBooking.matches?draftProfessional:(state.professionalChosen?state.professional:undefined);
+ const selected=draftProfessional;
  const button=$('#bk-confirm-pro');
  document.querySelectorAll('#bk-professionals .bk-prof').forEach(item=>item.setAttribute('aria-pressed',String(selected!==undefined&&item.dataset.pro===(selected?.id||'any'))));
- button.hidden=!mobileBooking.matches||draftProfessional===undefined;
+ button.hidden=draftProfessional===undefined;
  button.disabled=requestInFlight;
  if(draftProfessional!==undefined)$('#bk-confirm-pro-label').textContent=draftProfessional?'Continuar com '+draftProfessional.name:'Continuar sem preferência';
 }
@@ -276,13 +276,13 @@ function commitProfessional(pro){
  refreshSlots();showStep(2);
 }
 $('#bk-confirm-pro').addEventListener('click',()=>{
- if(mobileBooking.matches&&state.step===1&&draftProfessional!==undefined)commitProfessional(draftProfessional);
+ if(state.step===1&&draftProfessional!==undefined)commitProfessional(draftProfessional);
 });
 mobileBooking.addEventListener('change',()=>{
  if(state.step===1){
-  draftProfessional=state.professionalChosen?state.professional:undefined;
+  if(draftProfessional===undefined)draftProfessional=state.professional;
   syncProfessionalChoice();syncProgress();
-  previewProfessional(state.professionalChosen?state.professional:professionals.find(p=>p.id==='eduardo'));
+  previewProfessional(draftProfessional);
  }
 });
 // Horizontal gestures on the portrait also browse the team; vertical scrolling stays native.
@@ -311,7 +311,7 @@ function renderProfessionals(){
   const button=document.createElement('button');
   button.type='button';button.className='bk-prof'+(!pro?' bk-prof-any':'');
   button.dataset.pro=pro?.id||'any';
-  button.setAttribute('aria-pressed',String(state.professionalChosen&&(state.professional?.id||'any')===(pro?.id||'any')));
+  button.setAttribute('aria-pressed',String((state.professional?.id||'any')===(pro?.id||'any')));
   const thumb=document.createElement('span');thumb.className='bk-prof-thumb';thumb.setAttribute('aria-hidden','true');
   if(pro){const image=document.createElement('img');image.src=pro.image;image.alt='';image.width=48;image.height=48;image.decoding='async';thumb.append(image);preloadPortrait(pro);}
   else{thumb.textContent='✳';}
@@ -334,7 +334,7 @@ function renderProfessionals(){
  container.replaceChildren(fragment);
  // Keep the last preview in view until another name is hovered or focused.
  container.onpointerleave=null;
- previewProfessional(state.professionalChosen?state.professional:professionals.find(p=>p.id==='eduardo'));
+ previewProfessional(state.professional);
 }
 function renderDays() {
   const wrapper = $('#bk-days');
