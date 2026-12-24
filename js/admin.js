@@ -97,11 +97,14 @@ $('#admin-logout').addEventListener('click',async()=>{
  else sessionStorage.removeItem(LOGIN_KEY);
  renderCounter++;$('#admin-password').value='';await presentDashboard();$('#admin-email').focus();
 });
+let feedbackTimer;
 function feedback(message,tone='success'){
  const node=$('#admin-feedback');
  node.textContent=message;
  node.dataset.tone=tone;
  node.hidden=!message;
+ clearTimeout(feedbackTimer);
+ if(message&&tone==='success')feedbackTimer=setTimeout(()=>{node.hidden=true;node.textContent='';},4500);
 }
 function updateWhatsAppMode(){
  $('#whatsapp-mode-details').textContent=sharedMode?'O WhatsApp é enviado manualmente. O link de confirmação registra a resposta na agenda compartilhada.':'Demonstração local. Os pedidos e as respostas ficam apenas neste navegador. A sincronização entre dispositivos depende da agenda compartilhada.';
@@ -357,7 +360,7 @@ function createRow(booking){
  const actions=el('div','appointment-actions');
  const group=el('div','action-main');
  const msg=messageAction(booking,status);
- if(status==='pending')group.append(msg);
+ if(status==='pending'){msg.textContent=booking.whatsapp_manual_sent_at?'Reenviar mensagem':'Enviar mensagem';group.append(msg);}
  if(status==='pending')group.append(actionButton('Confirmar presença','action-confirm',()=>changeStatus(booking,'confirmed')));
  if(status==='confirmed')group.append(completionButton(booking));
  if(status==='completed')group.append(completionButton(booking,false));
@@ -633,7 +636,7 @@ async function renderDashboard(useCache=false){
  $('#responses-empty').hidden=filteredResponses.length>0;
  if(!filteredResponses.length)$('#responses-empty-text').textContent=siteResponses.length
   ?'Nenhuma resposta para estes filtros.'
-  :'Nenhuma resposta recebida.';
+  :'';
 
  // The front of the dashboard only shows the closest future dates.
  const upcoming=entries.filter(b=>['pending','confirmed'].includes(normalizedStatus(b))&&dateKey(b.starts_at)>today)
@@ -682,7 +685,7 @@ async function renderDashboard(useCache=false){
  $('#confirmed-list').replaceChildren(...visible.map(createConfirmedRow));
  $('#confirmed-empty').hidden=visible.length>0;
  if(!visible.length){
-  $('#confirmed-empty-detail').textContent=confirmed.length?'Nenhum confirmado corresponde a essa busca ou período.':'Nenhuma presença confirmada.';
+  $('#confirmed-empty-detail').textContent=confirmed.length?'Nenhum confirmado corresponde a essa busca ou período.':'';
  }
  document.querySelectorAll('.side-nav-count').forEach(node=>node.classList.toggle('is-zero',node.textContent.trim()==='0'));
  return true;

@@ -1294,3 +1294,21 @@ body{background:var(--paper);color:var(--ink)}
  #dashboard #refresh-bookings{grid-column:3;grid-row:1}
  #dashboard .top-home{grid-column:4;grid-row:1}
 }
+/* Keep the operator's row controls together, rather than stretching buttons. */
+#dashboard .dash-view+.dash-footer{margin-top:auto;padding-top:32px}
+#dashboard .appointment .appointment-actions{flex-direction:row;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid #eeeae4;padding-top:11px}
+#dashboard .appointment .action-main{width:auto;flex:1 1 auto;display:flex;align-items:center;flex-wrap:wrap;gap:7px}
+#dashboard .appointment .action-main>a,#dashboard .appointment .action-main>button{width:auto;min-width:0;flex:0 0 auto;font-size:12px;min-height:38px;padding:8px 12px}
+#dashboard .appointment .appointment-manage{width:auto;flex:none;margin-left:auto}
+#dashboard .appointment .appointment-manage summary{padding:8px 10px;min-height:38px;font-size:12px;white-space:nowrap}
+#dashboard .appointment .manage-actions{max-width:min(280px,75vw)}
+#dashboard .confirmed-empty p:empty,#dashboard .responses-empty p:empty{display:none}
+@media(min-width:901px){
+ #dashboard .appointment{grid-template-columns:90px minmax(0,1.25fr) minmax(0,1fr) minmax(115px,.85fr);gap:10px 16px}
+}
+@media(max-width:580px){
+ #dashboard .appointment .appointment-actions{flex-wrap:wrap;justify-content:flex-start}
+ #dashboard .appointment .action-main{width:100%;flex:1 1 100%;gap:7px}
+ #dashboard .appointment .action-main>a,#dashboard .appointment .action-main>button{flex:1 1 auto;min-height:44px}
+ #dashboard .appointment .appointment-manage{margin-left:0}
+}
