@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+ <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+ <meta name="theme-color" content="#191816"><meta name="description" content="Conheça os planos mensais de corte e barba da Sr. Navalha.">
+ <title>Clube de assinaturas · Sr. Navalha</title>
+ <link rel="icon" href="assets/decor/favicon-v8.png">
+ <link rel="stylesheet" href="css/clube.css?v=1">
+ <script type="module" src="js/clube.js?v=1"></script>
+</head>
+<body class="cl-page">
+ <header class="cl-header"><a href="index.html" aria-label="Sr. Navalha — início"><svg class="cl-logo" viewBox="0 34 640 330" role="img" aria-label="Sr. Navalha Barbearia"><defs><filter id="club-header-logo" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 .965 0 0 0 0 .95 0 0 0 0 .925 .466 .466 .466 0 -.34"/></filter></defs><image href="assets/images/v8/logo-640.webp" width="640" height="412" filter="url(#club-header-logo)"/></svg></a><nav aria-label="Navegação"><a href="index.html">← Voltar ao site</a><a href="agendar.html">Agendar horário</a></nav></header>
+ <main class="cl-main">
+  <div class="cl-intro"><div><h1>Clube de<br><em>assinaturas.</em></h1><p>Seu corte em dia, mês após mês.</p></div><p class="cl-demo-note"><strong>Modo de demonstração</strong><br>Nenhum pagamento será realizado. Use somente dados fictícios.</p></div>
+  <section aria-labelledby="cl-title"><div class="cl-section-head"><h2 id="cl-title">Escolha seu plano</h2><a href="#minhas-assinaturas">Minhas assinaturas ↓</a></div><div id="cl-plans" class="cl-plans"></div></section>
+  <div class="cl-rules"><div><strong>Segunda a sexta</strong><p>Benefícios disponíveis nos dias úteis indicados no plano.</p></div><div><strong>Uso ilimitado</strong><p>Serviço incluído integralmente durante a vigência, respeitando os horários disponíveis.</p></div><div><strong>Mensalidade</strong><p>Renovação mensal. A ativação e o registro de pagamento serão simulados pela equipe.</p></div></div>
+  <section class="cl-my" id="minhas-assinaturas" aria-labelledby="cl-my-title"><div class="cl-section-head"><h2 id="cl-my-title">Minhas assinaturas</h2></div><p class="cl-muted">Registros de teste salvos apenas neste navegador.</p><div id="cl-mine"></div></section>
+  <p id="cl-feedback" role="status" aria-live="polite"></p>
+ </main>
+ <footer class="cl-footer"><div><a href="index.html"><svg class="cl-logo" viewBox="0 34 640 330" role="img" aria-label="Sr. Navalha"><defs><filter id="club-footer-logo" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 .965 0 0 0 0 .95 0 0 0 0 .925 .466 .466 .466 0 -.34"/></filter></defs><image href="assets/images/v8/logo-640.webp" width="640" height="412" filter="url(#club-footer-logo)"/></svg></a><p>Seu estilo.<br>Nossa assinatura.</p></div><nav aria-label="Rodapé"><a href="index.html">Página inicial</a><a href="agendar.html">Agendamento</a><a href="admin.html#assinaturas">Área da equipe</a></nav><div class="cl-legal"><span>Sr. Navalha · Gravatá / PE</span><a href="https://murilogabriel.com.br" target="_blank" rel="noopener">Desenvolvido por <strong>Murilo Gabriel</strong></a></div></footer>
+ <dialog id="cl-checkout" class="club-dialog" aria-labelledby="cl-checkout-title"><div class="club-dialog-head"><h2 id="cl-checkout-title">Contratar plano</h2><button class="club-close" type="button" aria-label="Fechar">×</button></div><div id="cl-checkout-plan" class="club-checkout-summary"></div><form id="cl-checkout-form" class="club-form"><label>Nome fictício<input name="name" minlength="2" maxlength="70" placeholder="Ex.: Cliente Teste" required></label><fieldset><legend>Forma de pagamento simulada</legend><label class="club-radio"><input type="radio" name="method" value="Pix simulado" checked> Pix</label><label class="club-radio"><input type="radio" name="method" value="Cartão simulado"> Cartão</label><label class="club-radio"><input type="radio" name="method" value="Presencial simulado"> Presencial</label></fieldset><p class="cl-muted">Não informe dados bancários ou de cartão. O pedido ficará aguardando confirmação simulada no admin.</p><p id="cl-checkout-error" role="alert" class="club-error"></p><button class="club-primary" type="submit">Simular contratação <span aria-hidden="true">→</span></button></form></dialog>
+</body>
+</html>

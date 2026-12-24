@@ -1,3 +1,4 @@
+import {initClubAdmin,renderClubAdmin} from './club-admin.js?v=1';
 import {BOOKING_STORAGE_KEY,readDemoBookings,normalizedStatus,updateDemoBookingStatus,markDemoMessageSent,setDemoAttendanceCompleted} from './booking-local.js?v=3-completed';
 import professionals from './data/professionals.js';
 const $ = selector => document.querySelector(selector);
@@ -39,6 +40,7 @@ const el=(tag,cls,content)=>{
 function clearPrivateRows(){
  setTeamMenu(false,{restoreFocus:false});
  for(const id of ['appointments-list','upcoming-list','today-list','responses-list','confirmed-list','send-list','waiting-list','cancelled-list','completed-list'])document.getElementById(id).replaceChildren();
+ $('#club-admin-list')?.replaceChildren();
  previewBooking=null;dashboardSnapshot=null;
  $('#global-client-search').value='';$('#global-client-results').replaceChildren();$('#global-client-panel').hidden=true;
  for(const dialog of document.querySelectorAll('dialog[open]'))dialog.close();
@@ -51,7 +53,7 @@ async function presentDashboard() {
   catch{authorized=false}
  }
  $('#login-screen').hidden=authorized;$('#dashboard').hidden=!authorized;
- if(authorized){updateWhatsAppMode();showView();void renderDashboard();}
+ if(authorized){updateWhatsAppMode();showView();renderClubAdmin();void renderDashboard();}
  else {clearPrivateRows();document.title='Entrar na agenda · Sr. Navalha';}
 }
 $('#admin-login').addEventListener('submit',async event=>{
@@ -141,10 +143,10 @@ document.addEventListener('keydown',event=>{
 });
 setTeamMenu(false,{restoreFocus:false});
 function showView(){
- const route={'#confirmados':'confirmed','#concluidos':'completed','#cancelados':'cancelled','#respostas':'responses','#mensagens':'send','#sem-confirmacao':'waiting','#agenda-list':'agenda'}[location.hash]||'overview';
+ const route={'#confirmados':'confirmed','#concluidos':'completed','#cancelados':'cancelled','#respostas':'responses','#mensagens':'send','#sem-confirmacao':'waiting','#agenda-list':'agenda','#assinaturas':'club'}[location.hash]||'overview';
  $('#dashboard').dataset.view=route;
- const labels={overview:'Visão geral',agenda:'Agenda completa',send:'Enviar mensagem',waiting:'Presenças sem confirmação',confirmed:'Presenças confirmadas',completed:'Atendimentos concluídos',cancelled:'Presenças canceladas',responses:'Respostas dos clientes'};
- for(const key of ['overview','send','waiting','confirmed','completed','cancelled','responses'])$('#'+key+'-view').hidden=key!==route&&!(key==='overview'&&route==='agenda');
+ const labels={overview:'Visão geral',agenda:'Agenda completa',send:'Enviar mensagem',waiting:'Presenças sem confirmação',confirmed:'Presenças confirmadas',completed:'Atendimentos concluídos',cancelled:'Presenças canceladas',responses:'Respostas dos clientes',club:'Assinaturas'};
+ for(const key of ['overview','send','waiting','confirmed','completed','cancelled','responses','club'])$('#'+key+'-view').hidden=key!==route&&!(key==='overview'&&route==='agenda');
  $('#current-view-label').textContent=labels[route];
  document.querySelectorAll('[data-admin-nav]').forEach(link=>{
   const active=link.dataset.adminNav===route;
@@ -152,6 +154,7 @@ function showView(){
   if(active)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');
  });
  document.title=labels[route]+' · Sr. Navalha';
+ if(route==='club')renderClubAdmin();
  window.scrollTo({top:0,behavior:'instant'});
 }
 window.addEventListener('hashchange',()=>{if(!$('#dashboard').hidden)showView()});
@@ -738,4 +741,5 @@ window.addEventListener('pageshow',()=>renderDashboard());
 window.addEventListener('visibilitychange',()=>{if(!document.hidden)void renderDashboard()});
 // Server webhooks persist responses asynchronously; refresh the live panel automatically.
 setInterval(()=>{if(sharedMode&&!document.hidden&&!$('#dashboard').hidden)void renderDashboard()},10000);
+initClubAdmin();
 void presentDashboard();

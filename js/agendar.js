@@ -1,3 +1,4 @@
+import {readClub,planByService,money as clubMoney} from './club-local.js?v=1';
 import catalogue from './data/services.js?v=20261224-catalog';
 const services=catalogue.filter(service=>service.active!==false);
 import professionals from './data/professionals.js';
@@ -205,18 +206,21 @@ function renderFilters() {
 function serviceButton(service,main=false){
   const pressed = state.service?.id === service.id;
   const isPlan=service.category==='Assinantes';
+  const originalPlan=isPlan?planByService(service.id):null;
+  let plan=originalPlan;
+  if(originalPlan)try{plan=readClub().plans.find(p=>p.id===originalPlan.id)||originalPlan}catch{}
   const button = document.createElement(isPlan?'a':'button');
-  if(isPlan){button.href='https://sites.appbarber.com.br/srnavala-pqjj';button.target='_blank';button.rel='noopener noreferrer';button.setAttribute('aria-label',service.name+' — consultar plano mensal na AppBarber');}
+  if(isPlan){button.href='planos.html'+(plan?'?plano='+encodeURIComponent(plan.id):'');button.setAttribute('aria-label',service.name+' — consultar plano mensal');}
   else button.type='button';
   button.className='bk-service'+(main?' bk-service-featured':'')+(pressed?' is-selected':'');
   button.dataset.id=service.id;if(!isPlan)button.setAttribute('aria-pressed',String(pressed));
   const info=document.createElement('span');info.className='bk-service-info';
   const strong=document.createElement('strong');strong.textContent=service.name;
-  const small=document.createElement('small');small.textContent=service.duration+(service.category==='Assinantes'?' · Plano mensal':'');
+  const small=document.createElement('small');small.textContent=isPlan?'Uso ilimitado · Segunda a sexta':service.duration;
   info.append(strong,small);
   const price=document.createElement('span');price.className='bk-service-meta';
   if(service.fromPrice){const from=document.createElement('small');from.textContent='A partir de';price.append(from);}
-  const value=document.createElement('strong');value.textContent=service.price;price.append(value);
+  const value=document.createElement('strong');value.textContent=plan?clubMoney(plan.price)+'/mês':service.price;price.append(value);
   const check=document.createElement('span');check.className='bk-service-check';check.setAttribute('aria-hidden','true');
   check.textContent=pressed?'✓':service.category==='Assinantes'?'↗':'›';
   button.append(info,price,check);
@@ -525,6 +529,7 @@ $('#bk-date').max = addDays(today, 30);
 $('#bk-date').value='';
 const initialService = services.find(s => s.id === qs.get('servico'));
 const initialPro = professionals.find(p => p.id === qs.get('profissional'));
+if(initialService?.category==='Assinantes'){const plan=planByService(initialService.id);location.replace('planos.html'+(plan?'?plano='+encodeURIComponent(plan.id):''));}
 if (initialService && initialService.category!=='Assinantes') {
   state.service = initialService;
   state.filter = 'Todos';

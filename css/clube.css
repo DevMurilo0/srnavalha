@@ -1,0 +1,124 @@
+@font-face{font-family:ClubManrope;src:url('../assets/fonts/manrope-v6-latin.woff2') format('woff2');font-weight:200 800;font-display:swap}
+@font-face{font-family:ClubSerif;src:url('../assets/fonts/young-serif.ttf') format('truetype');font-weight:400;font-display:swap}
+.cl-page{margin:0;background:#eeebe2;color:#1c1b18;font:500 15px/1.5 ClubManrope,Arial,sans-serif}
+.cl-page *,.club-admin *,.club-dialog *{box-sizing:border-box}
+.cl-page a{color:inherit;text-decoration:none}
+.cl-page button,.club-dialog button,.club-admin button,.club-form input,.club-form select{font:inherit}
+.cl-page button,.club-admin button,.club-dialog button{cursor:pointer}
+.cl-page :focus-visible,.club-admin :focus-visible,.club-dialog :focus-visible{outline:2px solid #99724d;outline-offset:3px}
+.cl-page [hidden],.club-admin [hidden],.club-dialog [hidden]{display:none!important}
+.cl-header{display:flex;align-items:center;justify-content:space-between;gap:20px;background:#191816;color:#f4f0e7;padding:14px max(5vw,20px)}
+.cl-header .cl-logo,.cl-footer .cl-logo{width:142px;height:auto;display:block;aspect-ratio:640/330}
+.cl-header nav{display:flex;align-items:center;gap:24px;font-size:13px}
+.cl-header nav a:last-child{border:1px solid #9a8873;padding:10px 14px}
+.cl-main{width:min(1200px,100%);margin:auto;padding:clamp(32px,6vw,78px) max(4vw,18px) 70px}
+.cl-intro{display:flex;justify-content:space-between;align-items:flex-end;gap:30px;padding:0 0 38px;border-bottom:1px solid #bcb5a9}
+.cl-intro h1{margin:0;font-size:clamp(48px,7vw,92px);line-height:.98;letter-spacing:-.075em;font-weight:800}
+.cl-intro h1 em{font:400 0.82em/1.22 ClubSerif,Georgia,serif;letter-spacing:-.06em;color:#594032;font-style:normal}
+.cl-intro p{margin:12px 0 0;font-size:16px}
+.cl-intro .cl-demo-note{max-width:315px;background:#e1dacd;border-left:3px solid #9d7958;padding:14px 16px;font-size:13px}
+.cl-section-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin:32px 0 18px}
+.cl-section-head h2{font-size:clamp(24px,3vw,33px);line-height:1.15;letter-spacing:-.045em;margin:0}
+.cl-section-head a{text-decoration:underline;text-underline-offset:4px;font-size:13px}
+.cl-plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+.cl-plan{display:flex;flex-direction:column;min-width:0;background:#f7f4ec;border:1px solid #c7beb0;padding:22px;position:relative;overflow:hidden}
+.cl-plan-dark{background:#22201d;color:#f5eee4;border-color:#22201d}
+.cl-plan-top{height:78px;display:flex;align-items:center;justify-content:flex-end;pointer-events:none}
+.cl-plan-tool{width:106px;height:86px;object-fit:contain}
+.cl-plan h3{font-size:clamp(20px,2.5vw,27px);line-height:1.1;letter-spacing:-.04em;margin:13px 0 11px}
+.cl-plan-price{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+.cl-plan-price strong{font-size:clamp(31px,3vw,43px);font-weight:800;letter-spacing:-.055em}
+.cl-plan-price span{font-size:14px;opacity:.8}
+.cl-plan-service{margin:3px 0 16px;font-size:13px;opacity:.8}
+.cl-benefits{padding:14px 0 20px;margin:0 0 12px;list-style:none;border-top:1px solid #a39b8e66}
+.cl-benefits li{padding:6px 0 6px 20px;position:relative;font-size:13px}
+.cl-benefits li::before{content:'✓';position:absolute;left:0;font-weight:800;color:#826042}
+.cl-plan-dark .cl-benefits li::before{color:#dbc09e}
+.club-primary,.club-secondary{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 15px;border:1px solid #23211e;border-radius:4px;background:#23211e;color:#fff;text-decoration:none;font-weight:750!important;font-size:13px!important;text-align:center;transition:background .2s,color .2s}
+.club-primary:hover{background:#49382d}
+.club-secondary{background:transparent;color:#29251f;border-color:#c8c1b6}
+.club-secondary:hover{background:#e8e1d6}
+.cl-plan .club-primary{margin-top:auto;width:100%;justify-content:space-between;min-height:49px}
+.cl-plan-dark .club-primary{background:#e7d6be;color:#201c17;border-color:#e7d6be}
+.cl-plan-dark .club-primary:hover{background:#fbf3e7}
+.cl-rules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin:22px 0 48px;padding:23px 0;border-bottom:1px solid #bcb5a9}
+.cl-rules p{font-size:13px;color:#645d52;margin:4px 0 0}
+.cl-my{scroll-margin-top:16px}
+.cl-muted{color:#6e675e;font-size:13px;line-height:1.5}
+.cl-membership{background:#f9f7f0;border:1px solid #c8c0b1;padding:18px;margin:10px 0}
+.cl-member-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.cl-membership p{margin:7px 0}
+.cl-history{margin-top:12px;border-top:1px solid #d8cfc0;padding-top:10px}
+.cl-empty{padding:26px 18px;border:1px dashed #c4bbad;text-align:center;background:transparent;font-size:14px;color:#645e55;margin:0}
+#cl-feedback{font-weight:700;color:#4b684e}
+.cl-footer{background:#191816;color:#e9e4da;display:grid;grid-template-columns:1fr 1fr;gap:22px;padding:36px max(5vw,20px) 18px}
+.cl-footer p{font:400 27px/1.15 ClubSerif,Georgia,serif;margin:14px 0}
+.cl-footer nav{display:flex;align-items:flex-start;flex-wrap:wrap;gap:16px;font-size:13px}
+.cl-legal{grid-column:1/-1;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;font-size:11px;border-top:1px solid #f3e3ce33;padding-top:16px;color:#bdb5a8}
+.club-dialog{width:min(510px,calc(100vw - 24px));max-height:calc(100dvh - 24px);margin:auto;padding:24px;border:1px solid #c4b8a8;border-radius:10px;background:#f8f5ef;color:#211d18;font:500 14px/1.5 ClubManrope,Arial,sans-serif;overflow:auto}
+.club-dialog::backdrop{background:#1b1712a8}
+.club-dialog-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:18px}
+.club-dialog-head h2{font-size:24px;line-height:1.2;letter-spacing:-.04em;margin:0}
+.club-close{border:0;background:transparent;color:inherit;font-size:28px!important;line-height:1;padding:4px 10px;min-height:40px;min-width:40px}
+.club-checkout-summary{display:grid;gap:5px;padding:14px;background:#e7e0d3;margin-bottom:15px;line-height:1.35;border-radius:5px}
+.club-checkout-summary strong{font-size:17px}
+.club-checkout-summary span{font-weight:750}
+.club-checkout-summary p{font-size:12px;margin:0;color:#665e50}
+.club-form{display:grid;gap:13px}
+.club-form label:not(.club-radio){display:grid;gap:6px;font-weight:700}
+.club-form input:not([type=radio]),.club-form select,.club-admin-filter input,.club-admin-filter select{width:100%;min-height:44px;padding:10px;border:1px solid #c5bdb0;border-radius:5px;background:#fff;color:#24211e;font-size:16px}
+.club-form fieldset{border:1px solid #c9c1b4;border-radius:5px;padding:10px;display:grid;gap:5px}
+.club-form legend{font-weight:750;padding:0 5px}
+.club-form .club-radio{display:flex;align-items:center;gap:8px;min-height:36px;font-weight:550}
+.club-radio input{accent-color:#30261e}
+.club-form p{margin:0}
+.club-error{color:#a13b31;font-size:13px}
+.club-error:empty{display:none}
+.club-status{display:inline-flex;padding:5px 9px;font-size:12px;font-weight:750;line-height:1.2;white-space:normal;border-radius:4px;background:#e4dfd6;color:#554d43}
+.club-status.active{background:#e0eadc;color:#37583c}
+.club-status.pending,.club-status.overdue{background:#f5e5c9;color:#77501f}
+.club-status.cancelled{background:#f2dcda;color:#8e3a32}
+.club-admin{min-width:0;color:#25221e}
+.club-admin-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:17px}
+.club-admin-head h1{font-size:clamp(28px,4vw,42px);letter-spacing:-.05em;margin:0;line-height:1.12}
+.club-admin-head p{margin:6px 0 0}
+.club-admin-head-actions{display:flex;gap:8px;flex-wrap:wrap}
+.club-admin-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 20px}
+.club-stat{background:#fff;border:1px solid #ddd6cc;padding:13px 15px;border-radius:6px;min-width:0}
+.club-stat span{display:block;font-size:12px;color:#6b645a}
+.club-stat strong{display:block;font-size:clamp(20px,2.65vw,32px);letter-spacing:-.04em;overflow-wrap:anywhere}
+.club-tabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid #d0c8bb;margin:0 0 14px}
+.club-tabs button{background:transparent;border:0;color:#5a5147;padding:12px 13px;border-bottom:2px solid transparent;font-weight:700;min-height:44px}
+.club-tabs button[aria-pressed=true]{border-bottom-color:#211d19;color:#211d19}
+.club-admin-filter{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin-bottom:14px}
+.club-admin-filter label{display:grid;gap:5px;flex:1;min-width:180px;font-size:12px;font-weight:700}
+.club-admin-filter label:last-child{flex:0 1 215px}
+.club-admin-list{display:grid;gap:8px}
+.club-admin-row{display:grid;grid-template-columns:minmax(125px,1.25fr) minmax(105px,.8fr) minmax(110px,.85fr) minmax(165px,1.15fr);gap:14px;align-items:start;background:#fff;border:1px solid #dcd6cd;border-radius:6px;padding:16px;color:#211d19;font-size:13px}
+.club-customer,.club-row-value,.club-row-state{display:grid;gap:4px;min-width:0;overflow-wrap:anywhere}
+.club-customer strong{font-size:15px}
+.club-admin-row small{font-size:12px;color:#6b645a}
+.club-row-actions{display:flex;align-items:flex-start;flex-direction:column;gap:6px}
+.club-row-actions button{width:100%}
+.club-more{width:100%;font-size:12px;color:#554c41}
+.club-more summary{cursor:pointer;padding:8px 0;min-height:32px}
+.club-more button{width:100%;margin:3px 0}
+.club-list-heading{font-size:17px;margin:12px 0 3px}
+#club-admin-message{margin:9px 0;color:#4b684e;font-size:13px;font-weight:700}
+.club-details{display:grid;gap:8px}
+.club-details p,.club-details h3{margin:0}
+.club-details h3{border-top:1px solid #d0c8bb;padding-top:12px;margin-top:8px}
+.club-details .club-status{justify-self:start}
+.club-detail-row{background:#eae4da;padding:9px;border-radius:4px}
+.bk-club-link{display:flex;align-items:center;justify-content:space-between;min-height:44px;padding:12px 14px;margin:0 0 17px;border:1px solid #b8a58d;border-radius:5px;color:#403126!important;background:#eee7d9;font-weight:750;text-decoration:none}
+.home-club-link{display:inline-flex;align-items:center;gap:12px;min-height:44px;margin:15px 0 20px;border-bottom:1px solid #c0ad96;color:#e6d3b7;font-weight:650}
+@media(max-width:760px){
+ .cl-header{gap:12px;padding:12px 16px}.cl-header .cl-logo{width:106px}.cl-header nav{gap:12px;font-size:11px}.cl-header nav a:last-child{padding:8px 10px}
+ .cl-main{padding:32px 16px 42px}.cl-intro{display:block;padding-bottom:25px}.cl-intro .cl-demo-note{max-width:none;margin-top:20px}
+ .cl-plans{grid-template-columns:1fr;gap:12px}.cl-plan{padding:19px}.cl-plan-top{position:absolute;right:16px;top:16px;height:62px}.cl-plan-tool{width:82px;height:70px}.cl-plan h3{max-width:72%;margin:0 0 8px}.cl-plan-price{padding-right:55px}.cl-plan-price strong{font-size:35px}.cl-benefits{margin-bottom:4px;padding:9px 0 15px}.cl-rules{grid-template-columns:1fr;gap:15px;margin-bottom:30px}
+ .cl-footer{grid-template-columns:1fr}.cl-legal{display:grid}.club-dialog{padding:19px}
+ .club-admin-stats{gap:6px}.club-stat{padding:11px 8px}.club-stat span{font-size:11px}.club-stat strong{font-size:20px}
+ .club-admin-row{grid-template-columns:1fr 1fr;gap:11px;padding:13px}.club-row-actions{grid-column:1/-1;display:flex;flex-direction:row;flex-wrap:wrap}.club-row-actions button{width:auto;flex:1}.club-more{width:auto;flex:1}.club-more button{width:100%}.club-admin-filter label{min-width:130px}.club-admin-filter label:last-child{flex:1}.club-admin-head-actions{width:100%}.club-admin-head-actions>*{flex:1}
+}
+@media(max-width:350px){.cl-header nav a:first-child{max-width:65px}.cl-header nav{gap:8px}.club-admin-row{grid-template-columns:1fr}.club-admin-stats{grid-template-columns:1fr}.cl-plan-price strong{font-size:31px}}
+@media(prefers-reduced-motion:reduce){.club-primary,.club-secondary{transition:none}}
