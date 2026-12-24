@@ -166,7 +166,10 @@
  .portfolio-end a{padding:10px 13px;font-size:12px}
 }
 @media(max-width:479px){
- .portfolio-print{flex-basis:100%}
+ .portfolio-grid{--portfolio-gap:9px}
+ .portfolio-print{padding:5px}
+ .portfolio-print figcaption{font-size:clamp(12px,3.5vw,14px);min-height:40px;padding:7px 3px 2px;overflow-wrap:anywhere}
+ .portfolio-expand{width:30px;height:30px;bottom:6px;right:6px}
 }
 @media(prefers-reduced-motion:reduce){
  .portfolio-print img,.portfolio-expand,.portfolio-end a{transform:none!important;transition:none!important}
