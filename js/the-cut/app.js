@@ -496,14 +496,21 @@ function initGallery(){
  if(!dialog || !prints.length)return;
  const photo=$('.proof-photo',dialog);
  const status=$('[role="status"]',dialog);
- let current=0;
- function show(index){
-  current=(index+prints.length)%prints.length;
-  const link=prints[current];
-  photo.src=link.href;
-  photo.alt=link.querySelector('img').alt;
+ let current=0,serial=0;
+ async function show(index, direction=0){
+  const target=(index+prints.length)%prints.length, link=prints[target], token=++serial;
+  const incoming=new Image(); incoming.src=link.href;
+  try{await incoming.decode()}catch{}
+  if(token!==serial)return;
+  photo.getAnimations().forEach(a=>a.cancel());
+  if(direction && motion() && photo.src && photo.animate){
+   const anim=photo.animate([{transform:'translateX(0)'},{transform:'translateX('+(-direction*35)+'px)'}],{duration:150,easing:'ease-in'});
+   try{await anim.finished}catch{return}
+   if(token!==serial)return;
+  }
+  current=target;photo.src=link.href;photo.alt=link.querySelector('img').alt;
   status.textContent=link.nextElementSibling.textContent;
-  if(motion())photo.animate([{opacity:.55},{opacity:1}],{duration:220});
+  if(direction && motion() && photo.animate)photo.animate([{transform:'translateX('+(direction*35)+'px)'},{transform:'translateX(0)'}],{duration:260,easing:'cubic-bezier(.22,1,.36,1)'});
  }
  prints.forEach((link,index)=>{
   on(link,'click',event=>{
@@ -513,14 +520,14 @@ function initGallery(){
    dialog.showModal();
   });
  });
- on($('[data-gallery-prev]',dialog),'click',()=>show(current-1));
- on($('[data-gallery-next]',dialog),'click',()=>show(current+1));
+ on($('[data-gallery-prev]',dialog),'click',()=>show(current-1,-1));
+ on($('[data-gallery-next]',dialog),'click',()=>show(current+1,1));
  on($('.dialog-close',dialog),'click',()=>dialog.close());
  on(dialog,'click',event=>{if(event.target===dialog)dialog.close()});
  on(dialog,'keydown',event=>{
   if(event.key==='ArrowLeft'||event.key==='ArrowRight'){
    event.preventDefault();
-   show(current+(event.key==='ArrowLeft'?-1:1));
+   show(current+(event.key==='ArrowLeft'?-1:1),event.key==='ArrowLeft'?-1:1);
   }
  });
 }
