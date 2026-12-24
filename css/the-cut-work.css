@@ -107,14 +107,14 @@
  height:34px;
  background:var(--portfolio-mat);
  color:var(--portfolio-ink);
- font:600 19px/1 var(--body);
+ pointer-events:none;
  transition:background .2s,color .2s;
 }
+.portfolio-expand svg{display:block;width:18px;height:18px;flex:none}
 .portfolio-print a:focus-visible,.portfolio-end a:focus-visible{
  outline:2px solid var(--portfolio-accent);
  outline-offset:-3px;
 }
-.proof-view button:focus-visible{outline:3px solid #edbe99;outline-offset:-4px}
 @media(hover:hover) and (pointer:fine){
  .portfolio-print a:hover img{transform:scale(1.035)}
  .portfolio-print a:hover .portfolio-expand{background:var(--portfolio-ink);color:var(--portfolio-mat)}
