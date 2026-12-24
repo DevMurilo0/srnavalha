@@ -1,5 +1,5 @@
 /* Compact editorial composition with the original photo viewer. */
-.portfolio{--portfolio-paper:#e9e3d8;--portfolio-copper:#d2ac91;color:var(--portfolio-paper);background:radial-gradient(ellipse at 12% 0%,#30251f 0%,transparent 38%),#171412;padding:clamp(45px,5.5vw,88px) max(var(--gutter),calc((100% - 1460px)/2)) clamp(40px,5vw,78px);isolation:isolate;overflow:clip}
+.portfolio{--portfolio-paper:#e9e3d8;--portfolio-copper:#d2ac91;color:var(--portfolio-paper);background:#171412;padding:clamp(45px,5.5vw,88px) max(var(--gutter),calc((100% - 1460px)/2)) clamp(40px,5vw,78px);isolation:isolate;overflow:clip}
 .portfolio-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin-bottom:clamp(24px,3vw,44px)}
 .portfolio-kicker{color:var(--portfolio-copper);font:750 11px/1.4 var(--body);letter-spacing:.16em;margin-bottom:16px}
 .portfolio-heading h2{font:720 clamp(39px,5.4vw,80px)/1.01 var(--body);letter-spacing:-.065em;margin:0}
