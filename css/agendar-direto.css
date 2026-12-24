@@ -338,3 +338,14 @@
  .bk-auto .bk-team-choice .bk-prof{grid-template-columns:32px minmax(0,1fr);gap:5px;padding:7px}
  .bk-auto .bk-team-choice .bk-prof-thumb{width:32px;height:32px}
 }
+
+/* Service choices use the same charcoal palette as the booking header. */
+.bk-auto .bk-service,.bk-auto .bk-service-featured{background:#242321;border-color:#3b3732;color:#f8f5ef}
+.bk-auto .bk-service-featured{background:#1c1b19;border-color:#38342f}
+.bk-auto .bk-service-info strong,.bk-auto .bk-service .bk-service-meta,.bk-auto .bk-service-meta strong{color:#f8f5ef}
+.bk-auto .bk-service-info small,.bk-auto .bk-service-meta small{color:#c8c0b5}
+.bk-auto .bk-service .bk-service-check{border-color:#797168;background:transparent;color:#ede5d9}
+.bk-auto .bk-service:hover{background:#38332e;border-color:#8c7964;color:#fff}
+.bk-auto .bk-service[aria-pressed=true]{background:#3e342b;border-color:#ba9e7f;color:#fff}
+.bk-auto .bk-service[aria-pressed=true] .bk-service-check{background:#eadcc8;border-color:#eadcc8;color:#211d19}
+.bk-auto .bk-service:focus-visible{outline:2px solid #a88763;outline-offset:2px}

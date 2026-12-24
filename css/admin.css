@@ -1312,3 +1312,23 @@ body{background:var(--paper);color:var(--ink)}
  #dashboard .appointment .action-main>a,#dashboard .appointment .action-main>button{flex:1 1 auto;min-height:44px}
  #dashboard .appointment .appointment-manage{margin-left:0}
 }
+
+/* Dark navigation, keeping the redesigned workspace and compact menu. */
+#dashboard .dash-sidebar{background:#1b1a18;color:#f1ede7;border-right-color:#35312d;color-scheme:dark}
+#dashboard .dash-logo{border-bottom-color:#3b3732}
+#dashboard .dash-logo .team-brand-mark{filter:none;opacity:1}
+#dashboard .nav-group+.nav-group,#dashboard .side-links{border-color:#3b3732}
+#dashboard .nav-group-title{color:#bcb3a8}
+#dashboard .dash-sidebar nav a{color:#e8e2da}
+#dashboard .dash-sidebar nav a.active{background:#41372e;color:#fff;box-shadow:inset 3px 0 0 #c2a889}
+#dashboard .dash-sidebar nav a:hover:not(.active){background:#302c27;color:#fff}
+#dashboard .dash-sidebar nav a span.side-nav-count{color:#eee5d9!important}
+#dashboard .dash-sidebar nav a span.side-nav-count.is-zero{color:#b5aca0!important}
+#dashboard .side-links a,#dashboard .side-links button{color:#e8e2da}
+#dashboard .side-links a:hover,#dashboard .side-links button:hover{background:#302c27;color:#fff}
+#dashboard .side-links #admin-logout{color:#eba79a}
+#dashboard .side-links #admin-logout:hover{background:#392824;color:#ffd0c4}
+#dashboard .dash-sidebar a:focus-visible,#dashboard .dash-sidebar button:focus-visible{outline-color:#e1c7a8}
+@media(max-width:800px){
+ #dashboard .dash-sidebar .team-menu-close{background:#302c27;border-color:#51483d;color:#f1ede7}
+}
