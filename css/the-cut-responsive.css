@@ -8,15 +8,18 @@
  .team-copy>.eyebrow{grid-column:1/-1;grid-row:1}
  .team h2{grid-column:1/-1;grid-row:2;font-size:clamp(33px,8.2vw,60px);margin:0;line-height:1.08}
  .team h2 em{white-space:normal;line-height:1.12}
- .team-list{grid-column:1;grid-row:3;width:100%;margin:0;align-self:center;min-width:0;background:var(--ivory)}
+ .team-list{grid-column:1;grid-row:3;width:100%;margin:0;align-self:center;min-width:0;background:transparent}
  .team-list button{min-height:clamp(43px,9vw,58px);padding:8px 10px;font-size:clamp(15px,4vw,22px);gap:5px}
+ .team-list button:not([aria-pressed=true]){background:transparent}
  .team-list button[aria-pressed=true]{box-shadow:none;border-left:3px solid #77766b}
  .team-list button .arrow{width:15px;height:15px}
- .portrait-scene{position:relative;grid-column:2;grid-row:3;inset:auto;width:100%;min-width:0;height:clamp(245px,66vw,440px);align-self:stretch;z-index:1;pointer-events:none;background:#e4ded2}
+ .portrait-scene{position:relative;grid-column:2;grid-row:3;inset:auto;width:100%;min-width:0;height:clamp(260px,74vw,480px);align-self:stretch;z-index:1;pointer-events:none;background:#e4ded2}
  .portrait-paper{inset:0;background:#eee9df;clip-path:polygon(24% 0,100% 12%,100% 100%,0 100%)}
  .portrait-scene,.portrait-depth,.portrait-stage,.portrait-stage img{box-shadow:none;filter:none}
  .portrait-depth{transform:none!important}
- .portrait-stage img{object-fit:contain;object-position:center bottom}
+ /* The larger portrait is anchored on the right, without changing the columns
+    or clipping its glide behind the transparent list. */
+ .portrait-stage img{left:auto;right:-10%;width:135%;max-width:none;height:100%;object-fit:contain;object-position:center bottom}
  .team-material{display:none}
  .team-aside{position:relative;grid-column:1/-1;grid-row:4;inset:auto;width:auto;display:flex;align-items:center;justify-content:space-between;gap:14px;padding-top:8px;font-size:13px}
  .team-aside>p{font-size:clamp(11px,3vw,15px);flex:1}
