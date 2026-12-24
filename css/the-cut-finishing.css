@@ -1,0 +1,87 @@
+/* Consistent photographic/editorial hierarchy across the homepage.
+   Names are the H2 headings; slogans provide a smaller secondary line. */
+main section[id] .section-title{
+ display:block;font:780 clamp(32px,3.65vw,59px)/1.04 var(--body);
+ color:inherit;letter-spacing:-.045em;margin:0 0 clamp(10px,1.15vw,18px);
+ white-space:normal;overflow-wrap:normal;
+}
+main section[id] .section-title::before{display:none;content:none}
+main section[id] .section-phrase{
+ display:block;max-width:none;margin:0;font:650 clamp(19px,1.9vw,29px)/1.36 var(--body);
+ letter-spacing:-.025em;color:inherit;
+}
+main section[id] .section-phrase span{display:inline}
+main section[id] .section-phrase em{
+ display:inline;font:400 normal 1em/1.36 var(--serif);letter-spacing:-.03em;color:var(--walnut);
+}
+main section.dark .section-phrase em{color:#d8ad87}
+main section[id] .section-phrase strong{font-weight:inherit}
+main .portfolio .portfolio-heading .section-title{color:var(--portfolio-ink)}
+main .portfolio .section-phrase em{color:var(--portfolio-accent)}
+main .portfolio .portfolio-heading{align-items:end}
+main .house .house-copy>.section-phrase{margin-bottom:clamp(13px,1.4vw,24px)}
+main .team .team-copy>.section-phrase{margin-bottom:clamp(12px,1.2vw,18px)}
+main .team-list{margin-top:clamp(13px,1.45vw,24px)}
+main .products-copy>.section-title{margin-bottom:clamp(12px,1.3vw,20px)}
+main .location .location-copy>.section-phrase{margin-bottom:clamp(10px,1.3vw,20px)}
+main section[id].booking-cta .booking-copy>.section-phrase{margin:0 0 16px;max-width:none;font-size:clamp(19px,1.9vw,29px);line-height:1.36;letter-spacing:-.025em}
+main .booking-cta .booking-copy>.section-title{font-size:clamp(32px,3.65vw,59px)}
+/* A warm solid brass tone separates the main action from white hero text. */
+.hero .hero-content{z-index:6}
+.hero .hero-actions{align-items:center;gap:clamp(16px,2.2vw,34px)}
+.hero .hero-actions .hero-booking-primary{
+ display:grid;grid-template-columns:24px minmax(0,1fr) 24px;align-items:center;gap:14px;
+ min-height:62px;min-width:282px;padding:14px 20px;
+ border:1px solid #efcba2;background:#d9a66e;color:#211911;
+ box-shadow:0 8px 25px #09080655;font:800 clamp(15px,1.23vw,18px)/1.25 var(--body);
+ text-align:left;transition:background .24s ease,box-shadow .24s ease,transform .24s ease;
+}
+.hero .hero-actions .hero-booking-primary .icon-calendar{height:24px;width:24px}
+.hero .hero-actions .hero-booking-primary .arrow{height:22px;width:22px;transition:transform .23s ease}
+.hero .hero-actions .hero-booking-primary:hover{
+ background:#edbd89;color:#211911;transform:translateY(-2px);box-shadow:0 12px 28px #09080688;
+}
+.hero .hero-actions .hero-booking-primary:hover .arrow{transform:translateX(3px)}
+.hero .hero-actions .hero-booking-primary:active{transform:translateY(1px)}
+.hero .hero-actions .hero-booking-primary:focus-visible{outline:2px solid #f3dbbe;outline-offset:4px}
+.hero .hero-actions .text-link{font-size:clamp(12px,1.05vw,15px);font-weight:650;color:var(--ivory)}
+/* The combo's own cutout uses its natural metal highlights. */
+.service-menu .service-line[data-service="comb-corte-barboterapia"] .service-object img{filter:drop-shadow(0 4px 6px #0006)}
+@media(max-width:1100px) and (min-width:851px){
+ main section[id] .section-title,main .booking-cta .booking-copy>.section-title{font-size:clamp(29px,3.45vw,44px)}
+}
+@media(max-width:850px){
+ main section[id] .section-title,main .booking-cta .booking-copy>.section-title{font-size:clamp(30px,7.2vw,47px);margin:0 0 12px}
+ main section[id] .section-phrase,main section[id].booking-cta .booking-copy>.section-phrase{font-size:clamp(18px,4.5vw,24px)}
+ main .team .team-copy>.section-title{grid-row:1;grid-column:1/-1;z-index:3;position:relative;margin:0}
+ main .team .team-copy>.section-phrase{grid-row:2;grid-column:1/-1;z-index:3;position:relative;margin:0}
+ main .team-list{margin:0}
+ main .location .location-copy>.section-phrase{margin:0 0 12px}
+}
+@media(max-width:700px){
+ .hero .hero-message{margin-top:clamp(18px,5vw,28px)}
+ .hero .hero-description{margin-bottom:17px}
+ .hero .hero-actions{display:flex;flex-direction:column;align-items:flex-start;gap:8px;width:100%;max-width:440px}
+ .hero .hero-actions .hero-booking-primary{width:100%;min-width:0;min-height:58px;padding:13px 16px;font-size:16px}
+ .hero .hero-actions .text-link{min-height:38px;font-size:13px;gap:9px}
+}
+@media(max-width:360px){
+ main section[id] .section-title,main .booking-cta .booking-copy>.section-title{font-size:28px}
+ .hero .hero-actions .hero-booking-primary{font-size:15px;gap:10px}
+}
+@media(min-width:701px) and (max-height:650px){
+ .hero .hero-actions .hero-booking-primary{min-height:52px;padding-block:10px}
+}
+@media(prefers-reduced-motion:reduce){
+ .hero .hero-actions .hero-booking-primary,.hero .hero-actions .hero-booking-primary .arrow{transition:none}
+ .hero .hero-actions .hero-booking-primary:hover,.hero .hero-actions .hero-booking-primary:active,.hero .hero-actions .hero-booking-primary:hover .arrow{transform:none}
+}
+
+/* A single gentle highlight when the existing hero entrance finishes. */
+@media(prefers-reduced-motion:no-preference){
+ .motion-enabled .hero-actions[data-reveal="done"] .hero-booking-primary{animation:hero-booking-highlight 1.1s ease-out .12s 1}
+ @keyframes hero-booking-highlight{
+  0%,100%{box-shadow:0 8px 25px #09080655,0 0 0 0 #d9a66e00}
+  42%{box-shadow:0 8px 25px #09080655,0 0 0 6px #d9a66e50}
+ }
+}

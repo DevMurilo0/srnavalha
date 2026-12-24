@@ -492,44 +492,118 @@ function initProductExperience(){
 
 function initGallery(){
  const dialog=$('.proof-view');
- const prints=$$('.portfolio-print a');
- if(!dialog || !prints.length)return;
- const photo=$('.proof-photo',dialog);
+ if(!dialog)return;
+ const stage=$('.proof-stage',dialog),prints=$$('.portfolio-print a');
+ if(!stage||!prints.length)return;
  const status=$('[role="status"]',dialog);
- let current=0,serial=0;
- async function show(index, direction=0){
-  const target=(index+prints.length)%prints.length, link=prints[target], token=++serial;
-  const incoming=new Image(); incoming.src=link.href;
-  try{await incoming.decode()}catch{}
-  if(token!==serial)return;
-  photo.getAnimations().forEach(a=>a.cancel());
-  if(direction && motion() && photo.src && photo.animate){
-   const anim=photo.animate([{transform:'translateX(0)'},{transform:'translateX('+(-direction*35)+'px)'}],{duration:150,easing:'ease-in'});
-   try{await anim.finished}catch{return}
-   if(token!==serial)return;
+ const cache=new Map();
+ let current=0,session=0,busy=false,queued=0,touch=null;
+ const wrap=i=>(i+prints.length)%prints.length;
+ const thumbnail=i=>{const img=prints[i].querySelector('img');return img.currentSrc||img.src||prints[i].href};
+ const caption=i=>prints[i].nextElementSibling.textContent.trim();
+ function prepare(i){
+  const url=prints[i].href;
+  if(!cache.has(url)){
+   const image=new Image();
+   image.src=url;
+   const ready=image.decode().then(()=>url,()=>{cache.delete(url);return thumbnail(i)});
+   cache.set(url,ready);
   }
-  current=target;photo.src=link.href;photo.alt=link.querySelector('img').alt;
-  status.textContent=link.nextElementSibling.textContent;
-  if(direction && motion() && photo.animate)photo.animate([{transform:'translateX('+(direction*35)+'px)'},{transform:'translateX(0)'}],{duration:260,easing:'cubic-bezier(.22,1,.36,1)'});
+  return cache.get(url);
+ }
+ function prepareNeighbors(){
+  if(prints.length>1){prepare(wrap(current-1));prepare(wrap(current+1))}
+ }
+ function makeSlide(i,src){
+  const slide=document.createElement('div');
+  slide.className='proof-slide';
+  const image=document.createElement('img');
+  image.className='proof-photo';image.alt=prints[i].querySelector('img').alt;
+  image.draggable=false;image.src=src;
+  slide.append(image);
+  return slide;
+ }
+ function clearStage(){
+  for(const el of stage.children){el.getAnimations?.().forEach(anim=>anim.cancel())}
+  stage.replaceChildren();
+ }
+ function open(i){
+  session++;busy=false;queued=0;touch=null;current=i;
+  const token=session;
+  clearStage();
+  const slide=makeSlide(i,thumbnail(i));
+  stage.append(slide);
+  status.textContent=caption(i);
+  dialog.showModal();
+  prepare(i).then(src=>{
+   if(session===token&&dialog.open&&stage.firstElementChild===slide&&!busy)slide.firstElementChild.src=src;
+  });
+  prepareNeighbors();
+ }
+ async function step(direction){
+  if(!dialog.open||prints.length<2)return;
+  if(busy){queued=direction;return}
+  busy=true;queued=0;
+  const token=session,nextIndex=wrap(current+direction),before=stage.firstElementChild;
+  try{
+   const src=await prepare(nextIndex);
+   if(token!==session||!dialog.open)return;
+   const incoming=makeSlide(nextIndex,src);
+   try{await incoming.firstElementChild.decode()}catch{}
+   if(token!==session||!dialog.open)return;
+   if(before&&motion()&&typeof incoming.animate==='function'){
+    // The previous and next photos move simultaneously through the same viewport.
+    // No opacity changes or abrupt source swaps are involved.
+    incoming.style.transform='translateX('+(direction*100)+'%)';
+    stage.append(incoming);
+    const options={duration:440,easing:'cubic-bezier(.4,0,.2,1)',fill:'both'};
+    const out=before.animate([{transform:'translateX(0)'},{transform:'translateX('+(-direction*100)+'%)'}],options);
+    const enter=incoming.animate([{transform:'translateX('+(direction*100)+'%)'},{transform:'translateX(0)'}],options);
+    await Promise.allSettled([out.finished,enter.finished]);
+    if(token!==session||!dialog.open)return;
+    incoming.style.transform='translateX(0)';
+    before.remove();out.cancel();enter.cancel();
+    incoming.style.removeProperty('transform');
+   }else stage.replaceChildren(incoming);
+   current=nextIndex;status.textContent=caption(current);
+   prepareNeighbors();
+  }finally{
+   if(token===session){
+    busy=false;
+    if(dialog.open&&queued){const next=queued;queued=0;step(next)}
+   }
+  }
  }
  prints.forEach((link,index)=>{
   on(link,'click',event=>{
    if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
-   event.preventDefault();
-   show(index);
-   dialog.showModal();
+   event.preventDefault();open(index);
   });
  });
- on($('[data-gallery-prev]',dialog),'click',()=>show(current-1,-1));
- on($('[data-gallery-next]',dialog),'click',()=>show(current+1,1));
+ on($('[data-gallery-prev]',dialog),'click',()=>step(-1));
+ on($('[data-gallery-next]',dialog),'click',()=>step(1));
  on($('.dialog-close',dialog),'click',()=>dialog.close());
- on(dialog,'click',event=>{if(event.target===dialog)dialog.close()});
+ on(dialog,'click',event=>{
+  if(event.target===dialog||event.target===stage||event.target.matches('.proof-slide,.proof-main'))dialog.close();
+ });
+ on(dialog,'close',()=>{
+  if(dialog.open)return;
+  session++;busy=false;queued=0;touch=null;clearStage();
+ });
  on(dialog,'keydown',event=>{
   if(event.key==='ArrowLeft'||event.key==='ArrowRight'){
-   event.preventDefault();
-   show(current+(event.key==='ArrowLeft'?-1:1),event.key==='ArrowLeft'?-1:1);
+   event.preventDefault();step(event.key==='ArrowLeft'?-1:1);
   }
  });
+ on(stage,'pointerdown',event=>{
+  if(event.pointerType==='touch')touch={x:event.clientX,y:event.clientY,id:event.pointerId};
+ });
+ on(stage,'pointerup',event=>{
+  if(!touch||touch.id!==event.pointerId)return;
+  const dx=event.clientX-touch.x,dy=event.clientY-touch.y;touch=null;
+  if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.25)step(dx<0?1:-1);
+ });
+ on(stage,'pointercancel',()=>{touch=null});
 }
 function initReviews(){
  const dialog=$('.reviews-dialog'),button=$('[data-open-reviews]');

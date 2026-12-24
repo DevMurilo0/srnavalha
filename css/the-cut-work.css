@@ -25,17 +25,6 @@
  letter-spacing:.13em;
  margin-bottom:16px;
 }
-.portfolio .portfolio-heading h2{
- font:760 clamp(40px,5.4vw,82px)/1.04 var(--body);
- letter-spacing:-.065em;
- margin:0;
-}
-.portfolio .portfolio-heading h2 em{
- display:block;
- color:var(--portfolio-accent);
- font:400 normal .84em/1.14 var(--serif);
- letter-spacing:-.055em;
-}
 .portfolio-heading-note{
  display:flex;
  flex-direction:column;
@@ -149,14 +138,12 @@
 }
 @media(max-width:900px){
  .portfolio-print{flex-basis:calc((100% - var(--portfolio-gap)) / 2)}
- .portfolio .portfolio-heading h2{font-size:clamp(36px,6.4vw,58px);line-height:1.05}
-}
+ }
 @media(max-width:600px){
  .portfolio{padding-block:42px 35px}
  .portfolio-heading{grid-template-columns:minmax(0,1fr);gap:17px;margin-bottom:22px}
  .portfolio-kicker{font-size:10px;margin-bottom:11px}
- .portfolio .portfolio-heading h2{font-size:clamp(31px,9vw,46px);letter-spacing:-.055em}
- .portfolio-heading-note{flex-direction:row;align-items:center;justify-content:space-between;gap:12px;text-align:left}
+  .portfolio-heading-note{flex-direction:row;align-items:center;justify-content:space-between;gap:12px;text-align:left}
  .portfolio-heading-note p{font-size:12px;max-width:17ch}
  .portfolio-grid{--portfolio-gap:11px}
  .portfolio-print{padding:7px}
@@ -174,12 +161,3 @@
 @media(prefers-reduced-motion:reduce){
  .portfolio-print img,.portfolio-expand,.portfolio-end a{transform:none!important;transition:none!important}
 }
-
-/* Section names lead, with their supporting phrases beneath. */
-.portfolio .portfolio-kicker{font-size:clamp(28px,4vw,56px);line-height:1.05;letter-spacing:-.04em}
-.portfolio .portfolio-heading h2{font-size:clamp(19px,2.2vw,32px);line-height:1.2;letter-spacing:-.035em}
-.hero-actions .button-light{min-height:56px;padding:15px 22px;font-size:clamp(14px,1.1vw,17px);border:2px solid #e9e3d8;background:#e9e3d8;color:#141412;font-weight:800}
-.hero-actions .button-light:hover,.hero-actions .button-light:focus-visible{background:#fff;color:#141412;outline:2px solid #e9e3d8;outline-offset:4px}
-main section:not(.hero):not(.portfolio) .eyebrow{font-size:clamp(23px,3vw,44px);line-height:1.1;letter-spacing:-.035em}
-main section:not(.hero):not(.portfolio) .eyebrow + h2{font-size:clamp(18px,2.1vw,30px);line-height:1.15}
-@media(max-width:600px){.portfolio .portfolio-kicker{font-size:clamp(26px,7vw,36px)}.portfolio .portfolio-heading h2{font-size:clamp(19px,5vw,24px)}main section:not(.hero):not(.portfolio) .eyebrow{font-size:clamp(23px,6vw,32px)}main section:not(.hero):not(.portfolio) .eyebrow + h2{font-size:clamp(18px,5vw,24px)}}
