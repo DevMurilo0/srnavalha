@@ -492,81 +492,87 @@ function initProductExperience(){
 
 function initGallery(){
  const dialog=$('.proof-view');
- if(!dialog)return;
- const stage=$('.proof-stage',dialog),prints=$$('.portfolio-print a');
- if(!stage||!prints.length)return;
- const status=$('[role="status"]',dialog);
- const cache=new Map();
- let current=0,session=0,busy=false,queued=0,touch=null;
- const wrap=i=>(i+prints.length)%prints.length;
- const thumbnail=i=>{const img=prints[i].querySelector('img');return img.currentSrc||img.src||prints[i].href};
+ if(!dialog||typeof dialog.showModal!=='function')return;
+ const stage=$('.proof-stage',dialog),track=$('.proof-track',dialog),prints=$$('.portfolio-print a');
+ if(!stage||!track||!prints.length)return;
+ const title=$('.proof-caption',dialog),counter=$('.proof-count',dialog);
+ const cache=new Map(),total=prints.length;
+ let current=0,session=0,busy=false,queued=0,gesture=null,animation=null,offset=0,opener=null;
+ const wrap=i=>(i+total)%total;
+ const thumbnail=i=>{const img=$('img',prints[i]);return img.currentSrc||img.src||prints[i].href};
  const caption=i=>prints[i].nextElementSibling.textContent.trim();
+ const stride=()=>stage.clientWidth+(parseFloat(getComputedStyle(dialog).getPropertyValue('--proof-gap'))||0);
+ const transform=x=>'translate3d('+x+'px,0,0)';
+ function position(x){offset=x;track.style.transform=x?transform(x):''}
  function prepare(i){
   const url=prints[i].href;
   if(!cache.has(url)){
-   const image=new Image();
-   image.src=url;
-   const ready=image.decode().then(()=>url,()=>{cache.delete(url);return thumbnail(i)});
-   cache.set(url,ready);
+   const image=new Image();image.src=url;
+   cache.set(url,image.decode().then(()=>url,()=>{cache.delete(url);return thumbnail(i)}));
   }
   return cache.get(url);
  }
- function prepareNeighbors(){
-  if(prints.length>1){prepare(wrap(current-1));prepare(wrap(current+1))}
- }
- function makeSlide(i,src){
-  const slide=document.createElement('div');
-  slide.className='proof-slide';
-  const image=document.createElement('img');
-  image.className='proof-photo';image.alt=prints[i].querySelector('img').alt;
-  image.draggable=false;image.src=src;
-  slide.append(image);
+ function makeSlide(index){
+  const slide=document.createElement('div'),img=document.createElement('img');
+  slide.className='proof-slide';slide.dataset.index=String(index);
+  img.className='proof-photo';img.alt=$('img',prints[index]).alt;
+  img.draggable=false;img.decoding='async';img.src=thumbnail(index);
+  slide.append(img);
+  // Decode the full-size source ahead of time. Never blank an existing photo
+  // while downloading, nor replace the current slide during its animation.
+  prepare(index).then(url=>{
+   if(slide.isConnected&&img.src!==url)img.src=url;
+  });
   return slide;
  }
- function clearStage(){
-  for(const el of stage.children){el.getAnimations?.().forEach(anim=>anim.cancel())}
-  stage.replaceChildren();
+ function renderWindow(){
+  const old=[...track.children],next=[];
+  for(const slot of total>1?[-1,0,1]:[0]){
+   const index=wrap(current+slot);
+   const existing=old.find(el=>Number(el.dataset.index)===index&&!next.includes(el));
+   const slide=existing||makeSlide(index);
+   slide.dataset.slot=String(slot);
+   slide.setAttribute('aria-hidden',slot===0?'false':'true');
+   next.push(slide);
+  }
+  track.replaceChildren(...next);
+  title.textContent=caption(current);
+  counter.textContent=(current+1)+' / '+total;
  }
- function open(i){
-  session++;busy=false;queued=0;touch=null;current=i;
-  const token=session;
-  clearStage();
-  const slide=makeSlide(i,thumbnail(i));
-  stage.append(slide);
-  status.textContent=caption(i);
+ function open(index,link){
+  session++;animation?.cancel();animation=null;busy=false;queued=0;gesture=null;
+  current=index;opener=link;track.replaceChildren();position(0);
   dialog.showModal();
-  prepare(i).then(src=>{
-   if(session===token&&dialog.open&&stage.firstElementChild===slide&&!busy)slide.firstElementChild.src=src;
-  });
-  prepareNeighbors();
+  renderWindow();
+ }
+ function finishGesture(){
+  const g=gesture;gesture=null;stage.classList.remove('is-dragging');
+  if(g&&stage.hasPointerCapture?.(g.id))stage.releasePointerCapture(g.id);
+  return g;
  }
  async function step(direction){
-  if(!dialog.open||prints.length<2)return;
-  if(busy){queued=direction;return}
+  if(!dialog.open||(direction&&total<2))return;
+  if(busy){if(direction)queued=direction;return}
+  if(gesture)return;
   busy=true;queued=0;
-  const token=session,nextIndex=wrap(current+direction),before=stage.firstElementChild;
+  const token=session,start=offset,distance=stride(),target=-direction*distance;
   try{
-   const src=await prepare(nextIndex);
-   if(token!==session||!dialog.open)return;
-   const incoming=makeSlide(nextIndex,src);
-   try{await incoming.firstElementChild.decode()}catch{}
-   if(token!==session||!dialog.open)return;
-   if(before&&motion()&&typeof incoming.animate==='function'){
-    // The previous and next photos move simultaneously through the same viewport.
-    // No opacity changes or abrupt source swaps are involved.
-    incoming.style.transform='translateX('+(direction*100)+'%)';
-    stage.append(incoming);
-    const options={duration:440,easing:'cubic-bezier(.4,0,.2,1)',fill:'both'};
-    const out=before.animate([{transform:'translateX(0)'},{transform:'translateX('+(-direction*100)+'%)'}],options);
-    const enter=incoming.animate([{transform:'translateX('+(direction*100)+'%)'},{transform:'translateX(0)'}],options);
-    await Promise.allSettled([out.finished,enter.finished]);
+   if(motion()&&typeof track.animate==='function'&&Math.abs(target-start)>.5){
+    const remaining=Math.abs(target-start)/Math.max(distance,1);
+    const duration=direction?Math.round(230+160*Math.min(remaining,1)):220;
+    const effect=track.animate([{transform:transform(start)},{transform:transform(target)}],
+     {duration,easing:'cubic-bezier(.22,.8,.25,1)',fill:'both'});
+    animation=effect;
+    await effect.finished.catch(()=>{});
     if(token!==session||!dialog.open)return;
-    incoming.style.transform='translateX(0)';
-    before.remove();out.cancel();enter.cancel();
-    incoming.style.removeProperty('transform');
-   }else stage.replaceChildren(incoming);
-   current=nextIndex;status.textContent=caption(current);
-   prepareNeighbors();
+    // Re-center only after the sliding photo has arrived. Its DOM node
+    // is recycled as the new middle slide, so there is no visible jump.
+    if(direction)current=wrap(current+direction);
+    position(0);renderWindow();effect.cancel();animation=null;
+   }else{
+    if(direction)current=wrap(current+direction);
+    position(0);renderWindow();
+   }
   }finally{
    if(token===session){
     busy=false;
@@ -574,21 +580,21 @@ function initGallery(){
    }
   }
  }
- prints.forEach((link,index)=>{
-  on(link,'click',event=>{
-   if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
-   event.preventDefault();open(index);
-  });
- });
+ prints.forEach((link,index)=>on(link,'click',event=>{
+  if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+  event.preventDefault();open(index,link);
+ }));
  on($('[data-gallery-prev]',dialog),'click',()=>step(-1));
  on($('[data-gallery-next]',dialog),'click',()=>step(1));
- on($('.dialog-close',dialog),'click',()=>dialog.close());
+ on($('.proof-close',dialog),'click',()=>dialog.close());
  on(dialog,'click',event=>{
-  if(event.target===dialog||event.target===stage||event.target.matches('.proof-slide,.proof-main'))dialog.close();
+  if(event.target===dialog||event.target.matches('.proof-main'))dialog.close();
  });
  on(dialog,'close',()=>{
   if(dialog.open)return;
-  session++;busy=false;queued=0;touch=null;clearStage();
+  session++;finishGesture();animation?.cancel();animation=null;busy=false;queued=0;
+  position(0);track.replaceChildren();
+  opener?.focus({preventScroll:true});opener=null;
  });
  on(dialog,'keydown',event=>{
   if(event.key==='ArrowLeft'||event.key==='ArrowRight'){
@@ -596,14 +602,35 @@ function initGallery(){
   }
  });
  on(stage,'pointerdown',event=>{
-  if(event.pointerType==='touch')touch={x:event.clientX,y:event.clientY,id:event.pointerId};
+  if(busy||gesture||total<2||!event.isPrimary||event.button!==0)return;
+  gesture={id:event.pointerId,x:event.clientX,y:event.clientY,time:performance.now(),drag:false};
+  stage.setPointerCapture?.(event.pointerId);
+ });
+ on(stage,'pointermove',event=>{
+  const g=gesture;if(!g||event.pointerId!==g.id||busy)return;
+  const dx=event.clientX-g.x,dy=event.clientY-g.y;
+  if(!g.drag){
+   if(Math.abs(dy)>12&&Math.abs(dy)>Math.abs(dx)*1.15){finishGesture();return}
+   if(Math.abs(dx)<6||Math.abs(dx)<Math.abs(dy)*1.1)return;
+   g.drag=true;stage.classList.add('is-dragging');
+  }
+  const max=stride();
+  position(Math.max(-max,Math.min(max,dx)));
  });
  on(stage,'pointerup',event=>{
-  if(!touch||touch.id!==event.pointerId)return;
-  const dx=event.clientX-touch.x,dy=event.clientY-touch.y;touch=null;
-  if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.25)step(dx<0?1:-1);
+  if(!gesture||gesture.id!==event.pointerId)return;
+  const g=finishGesture();if(!g.drag)return;
+  const dx=event.clientX-g.x,elapsed=Math.max(performance.now()-g.time,1);
+  const threshold=Math.min(100,stride()*.18);
+  const flick=Math.abs(dx)>24&&Math.abs(dx)/elapsed>.45;
+  step(Math.abs(dx)>threshold||flick?(dx<0?1:-1):0);
  });
- on(stage,'pointercancel',()=>{touch=null});
+ function cancelGesture(event){
+  if(!gesture||gesture.id!==event.pointerId)return;
+  const g=finishGesture();if(g.drag)step(0);
+ }
+ on(stage,'pointercancel',cancelGesture);
+ on(stage,'lostpointercapture',cancelGesture);
 }
 function initReviews(){
  const dialog=$('.reviews-dialog'),button=$('[data-open-reviews]');
