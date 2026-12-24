@@ -86,14 +86,22 @@ main .booking-cta .booking-copy>.section-title{font-size:clamp(32px,3.65vw,59px)
  background:transparent;
  box-shadow:0 0 0 200vmax rgb(0 0 0 / 18%);
  opacity:0;
- animation:hero-booking-spotlight 2.8s ease-in-out both;
+ transform-origin:center;
+ animation:hero-booking-spotlight 2.8s ease-in-out both,hero-booking-bounce 2.8s cubic-bezier(.45,0,.2,1) both;
 }
 @keyframes hero-booking-spotlight{
  0%,100%{opacity:0}
  15%,72%{opacity:1}
 }
+/* Move the transparent opening and the CTA in exact synchrony. */
+@keyframes hero-booking-bounce{
+ 0%,83%,100%{transform:translate3d(0,0,0) scale(1)}
+ 18%{transform:translate3d(0,-5px,0) scale(1.055)}
+ 32%{transform:translate3d(0,-1px,0) scale(1.025)}
+ 44%,58%{transform:translate3d(0,-2px,0) scale(1.035)}
+}
 @media(prefers-reduced-motion:no-preference){
- .hero .hero-actions .hero-booking-primary.is-spotlight{animation:hero-booking-gold 2.8s cubic-bezier(.22,1,.36,1) both}
+ .hero .hero-actions .hero-booking-primary.is-spotlight{transform-origin:center;animation:hero-booking-gold 2.8s cubic-bezier(.22,1,.36,1) both,hero-booking-bounce 2.8s cubic-bezier(.45,0,.2,1) both}
  @keyframes hero-booking-gold{
   0%,100%{background:var(--ivory);border-color:transparent;box-shadow:0 8px 18px -12px #0008}
   19%,52%{background:#d9a66e;border-color:#f3d7b3;box-shadow:0 7px 29px #d9a66e55,0 0 0 5px #d9a66e27}
