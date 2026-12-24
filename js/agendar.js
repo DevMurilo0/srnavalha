@@ -116,8 +116,9 @@ async function previewProfessional(pro){
  const next=document.createElement('img');
  next.id='bk-pro-preview';next.className='is-current';next.src=portraitSource(pro);next.alt=pro.name+', profissional da Sr. Navalha';next.width=pro.id==='damiao'?725:800;next.height=next.width;
  stage.append(next);
- if(!mobileBooking.matches&&!reduceMotion.matches&&typeof next.animate==='function'&&!$('#bk-step-1').hidden){
-  const distance=Math.max(100,Math.ceil(stage.clientWidth*1.2));
+ if(!reduceMotion.matches&&typeof next.animate==='function'&&!$('#bk-step-1').hidden){
+  // Mobile portraits travel behind the transparent list, just like on the homepage.
+  const distance=mobileBooking.matches?Math.ceil(stage.closest('.bk-team-choice').clientWidth+80):Math.max(100,Math.ceil(stage.clientWidth*1.2));
   const config={duration:1650,easing:'cubic-bezier(.4,.03,.19,1)',fill:'both'};
   if(existing&&!wasAny){
    const exit=existing.animate([{offset:0,opacity:Number(startOpacity),transform:startTransform},{offset:.76,opacity:1,transform:'translate3d('+distance*.82+'px,0,0)'},{offset:1,opacity:0,transform:'translate3d('+distance+'px,0,0)'}],config);
@@ -283,6 +284,25 @@ mobileBooking.addEventListener('change',()=>{
   syncProfessionalChoice();syncProgress();
   previewProfessional(state.professionalChosen?state.professional:professionals.find(p=>p.id==='eduardo'));
  }
+});
+// Horizontal gestures on the portrait also browse the team; vertical scrolling stays native.
+let portraitGesture;
+const portraitFigure=$('.bk-team-portrait');
+portraitFigure.addEventListener('pointerdown',event=>{
+ if(!mobileBooking.matches||event.pointerType==='mouse'||event.isPrimary===false)return;
+ portraitGesture={x:event.clientX,y:event.clientY,id:event.pointerId};
+ portraitFigure.setPointerCapture?.(event.pointerId);
+});
+portraitFigure.addEventListener('pointercancel',()=>{portraitGesture=undefined});
+portraitFigure.addEventListener('pointerup',event=>{
+ if(!portraitGesture||event.pointerId!==portraitGesture.id)return;
+ const dx=event.clientX-portraitGesture.x,dy=event.clientY-portraitGesture.y;
+ portraitGesture=undefined;
+ if(!mobileBooking.matches||requestInFlight||state.step!==1||Math.abs(dx)<40||Math.abs(dx)<Math.abs(dy)*1.5)return;
+ const options=[...document.querySelectorAll('#bk-professionals .bk-prof:not(.bk-prof-any)')];
+ const id=draftProfessional?.id||requestedPortrait;
+ const current=Math.max(0,options.findIndex(button=>button.dataset.pro===id));
+ options[(current+(dx<0?1:-1)+options.length)%options.length]?.click();
 });
 function renderProfessionals(){
  const container=$('#bk-professionals'),fragment=document.createDocumentFragment();

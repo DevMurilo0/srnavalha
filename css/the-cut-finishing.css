@@ -78,7 +78,7 @@ main .booking-cta .booking-copy>.section-title{font-size:clamp(32px,3.65vw,59px)
 }
 
 /* A brief, non-interactive spotlight after the hero has settled.
-   The transparent center preserves the original booking button. */
+   The transparent center leaves the warm gold highlight undimmed. */
 .hero-booking-spotlight{
  position:fixed;
  z-index:1100;
@@ -91,6 +91,13 @@ main .booking-cta .booking-copy>.section-title{font-size:clamp(32px,3.65vw,59px)
 @keyframes hero-booking-spotlight{
  0%,100%{opacity:0}
  15%,72%{opacity:1}
+}
+@media(prefers-reduced-motion:no-preference){
+ .hero .hero-actions .hero-booking-primary.is-spotlight{animation:hero-booking-gold 2.8s cubic-bezier(.22,1,.36,1) both}
+ @keyframes hero-booking-gold{
+  0%,100%{background:var(--ivory);border-color:transparent;box-shadow:0 8px 18px -12px #0008}
+  19%,52%{background:#d9a66e;border-color:#f3d7b3;box-shadow:0 7px 29px #d9a66e55,0 0 0 5px #d9a66e27}
+ }
 }
 @media(prefers-reduced-motion:reduce){
  .hero-booking-spotlight{display:none}

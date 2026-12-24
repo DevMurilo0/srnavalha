@@ -678,7 +678,7 @@ function initHeroBookingSpotlight(){
  function dismiss(){
   if(settled)return;
   settled=true;observer.disconnect();controller.abort();
-  clearTimeout(timer);overlay?.remove();
+  clearTimeout(timer);overlay?.remove();button.classList.remove('is-spotlight');
  }
  function start(){
   if(settled||started||root.classList.contains('opening-active')||actions.dataset.reveal!=='done')return;
@@ -694,6 +694,7 @@ function initHeroBookingSpotlight(){
   });
   overlay.addEventListener('animationend',dismiss,{once:true,signal});
   document.body.append(overlay);
+  button.classList.add('is-spotlight');
   timer=setTimeout(dismiss,3200);
  }
  // Any intentional interaction takes priority over the introduction.
