@@ -8,7 +8,7 @@ let sharedMode=false,healthKnown=false;
 const localHost=['localhost','127.0.0.1','::1'].includes(location.hostname)||location.protocol==='file:';
 try{const r=await fetch('/api/health',{cache:'no-store',signal:AbortSignal.timeout?.(8000)});if(r.ok){const data=await r.json();healthKnown=typeof data.enabled==='boolean';sharedMode=data.enabled===true;}}catch{}
 if(localHost&&!healthKnown)healthKnown=true;
-const modeLabel=sharedMode?'Agenda compartilhada':healthKnown?'Demonstração local · não sincroniza entre dispositivos':'Agenda indisponível · tente recarregar a página';
+const modeLabel=sharedMode?'Agenda compartilhada':healthKnown?'Modo de teste · dados locais':'Agenda indisponível · tente recarregar a página';
 $('#auth-mode').textContent=modeLabel;
 $('#agenda-mode').textContent=modeLabel;
 $('#auth-mode').dataset.mode=$('#agenda-mode').dataset.mode=sharedMode?'live':healthKnown?'demo':'offline';
@@ -142,6 +142,7 @@ document.addEventListener('keydown',event=>{
 setTeamMenu(false,{restoreFocus:false});
 function showView(){
  const route={'#confirmados':'confirmed','#concluidos':'completed','#cancelados':'cancelled','#respostas':'responses','#mensagens':'send','#sem-confirmacao':'waiting','#agenda-list':'agenda'}[location.hash]||'overview';
+ $('#dashboard').dataset.view=route;
  const labels={overview:'Visão geral',agenda:'Agenda completa',send:'Enviar mensagem',waiting:'Presenças sem confirmação',confirmed:'Presenças confirmadas',completed:'Atendimentos concluídos',cancelled:'Presenças canceladas',responses:'Respostas dos clientes'};
  for(const key of ['overview','send','waiting','confirmed','completed','cancelled','responses'])$('#'+key+'-view').hidden=key!==route&&!(key==='overview'&&route==='agenda');
  $('#current-view-label').textContent=labels[route].toUpperCase();
@@ -322,7 +323,7 @@ async function changeCompletion(booking,completed=true){
    const res=await fetch('/api/bookings',{method:'PATCH',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:booking.id,action:completed?'complete_attendance':'undo_completion'})});
    if(!res.ok)throw Error('Não foi possível salvar a conclusão.');
   }else setDemoAttendanceCompleted(booking.id,completed);
-  feedback(completed?'Atendimento concluído. Registro salvo no histórico.':'Conclusão desfeita. Atendimento voltou para confirmados.');
+  feedback(completed?'Atendimento concluído.':'Conclusão desfeita. Atendimento voltou para confirmados.');
   await renderDashboard();
  }catch{feedback('Não foi possível atualizar o atendimento. Tente novamente.','error')}
  finally{completingBookings.delete(booking.id)}
@@ -652,7 +653,7 @@ async function renderDashboard(useCache=false){
  $('#responses-empty').hidden=filteredResponses.length>0;
  if(!filteredResponses.length)$('#responses-empty-text').textContent=siteResponses.length
   ?'Nenhuma resposta corresponde à busca ou ao período selecionado.'
-  :'As confirmações, cancelamentos e mensagens recebidas aparecerão aqui.';
+  :'Nenhuma resposta recebida.';
 
  // The front of the dashboard only shows the closest future dates.
  const upcoming=entries.filter(b=>['pending','confirmed'].includes(normalizedStatus(b))&&Date.parse(b.starts_at)>=now)
@@ -689,7 +690,7 @@ async function renderDashboard(useCache=false){
  $('#result-count').textContent=matching.length+(matching.length===1?' agendamento encontrado':' agendamentos encontrados');
  $('#empty-list').hidden=matching.length>0;
  if(!matching.length){
-  $('#empty-list p').textContent=entries.length?'Nenhum agendamento corresponde aos filtros de contato, situação ou período. Experimente outra opção.':'Os agendamentos realizados aparecerão nesta agenda.';
+  $('#empty-list p').textContent=entries.length?'Nenhum resultado para os filtros selecionados.':'Não há agendamentos.';
   $('#empty-list a').hidden=entries.length>0;
  }
 

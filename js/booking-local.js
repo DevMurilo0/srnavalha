@@ -1,7 +1,7 @@
 // Protótipo 100% frontend da Sr. Navalha. Não usa servidor, API ou reserva real.
 // Os horários abaixo são FICTÍCIOS e servem apenas para testar a interface.
 // A futura agenda administrativa definirá o expediente verdadeiro dos profissionais.
-import services from './data/services.js';
+import services from './data/services.js?v=20261224-catalog';
 import professionals from './data/professionals.js';
 
 // Start a clean local agenda after the test phase. Never clear the new key on reload.
@@ -121,7 +121,7 @@ function validDay(day) {
 
 export function availableSlots(serviceId, day, professionalId = null, ignoreLocal = false) {
   const service = services.find(s => s.id === serviceId);
-  if (!service || service.category === 'Assinantes' || !validDay(day)) return [];
+  if (!service || service.active === false || service.category === 'Assinantes' || !validDay(day)) return [];
   const duration = Number.parseInt(service.duration, 10);
   if (!Number.isFinite(duration) || duration <= 0) return [];
 
@@ -152,7 +152,7 @@ export function availableSlots(serviceId, day, professionalId = null, ignoreLoca
 }
 
 export function saveDemoBooking({ serviceId, professionalId, slotAt, name, phone }) {
-  const service = services.find(s => s.id === serviceId && s.category !== 'Assinantes');
+  const service = services.find(s => s.id === serviceId && s.active !== false && s.category !== 'Assinantes');
   const pro = professionals.find(p => p.id === professionalId);
   if (!service || !pro) throw new LocalBookingError('INVALID_SELECTION');
   const cleanName = String(name || '').trim();

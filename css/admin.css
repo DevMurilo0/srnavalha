@@ -1044,3 +1044,64 @@ body{background:var(--paper);color:var(--ink)}
 .confirmed-state .undo-attendance:hover,.appointment-actions button.undo-attendance:hover{background:#f1ede7}
 .complete-attendance:focus-visible,.undo-attendance:focus-visible{outline:2px solid #79563c;outline-offset:2px}
 @media(max-width:600px){.confirmed-state .complete-attendance,.confirmed-state .undo-attendance{min-height:44px;max-width:100%;font-size:12px}}
+
+/* Operational dashboard: concise labels, restrained surfaces and clear rows. */
+.auth-art{background:#191816;justify-content:flex-start;gap:34px}
+.auth-art::before{background:none}
+.auth-message{margin:0}
+.auth-message h1{font:680 clamp(28px,3vw,43px)/1.16 var(--body);letter-spacing:-.04em;margin:0}
+.auth-brand{margin:0}
+.login-card{box-shadow:none;border:1px solid #ded8ce;background:#fffefa;border-radius:8px}
+.dashboard .admin-avatar,.dashboard .delivery-mode{display:none}
+.dash-top{border-bottom:1px solid #ded9d1;box-shadow:none}
+.dash-intro h1{font-size:clamp(27px,2.75vw,37px);margin:0 0 8px}
+.dash-intro{margin-bottom:18px}
+.global-client-search{padding:15px 0;border:0;background:transparent;box-shadow:none;margin:0 0 16px}
+.global-client-heading h2{margin:0 0 10px;font-size:17px}
+.global-client-input{background:#fff;border-radius:6px}
+.stats{gap:0;border:1px solid #ded9d1;border-radius:7px;overflow:hidden;background:#fffefa;margin:15px 0 22px}
+.stats .stat{background:none;border:0;border-left:1px solid #ded9d1;border-radius:0;box-shadow:none;padding:15px 18px;min-height:83px}
+.stats .stat:first-child{border-left:0}
+.stats .stat>span{font-size:12px;line-height:1.4;font-weight:650}
+.stats .stat strong{font-size:28px;line-height:1.15;margin:9px 0 0;font-variant-numeric:tabular-nums}
+.stats .stat small[hidden]{display:none}
+.stats .stat-attention{background:#f8f4ec}
+.stats .stat:hover{background:#f2ece4}
+.day-response-grid,.operations-grid{grid-template-columns:1fr;gap:0;margin:0 0 16px}
+.day-response-grid [hidden],.operations-grid [hidden]{display:none!important}
+.day-overview,.upcoming,.appointments,.contact-queue,.recent-replies{box-shadow:none;border-radius:7px}
+.day-response-head,.operations-grid .upcoming-head{padding:15px 17px;gap:10px}
+.day-response-head h2,.operations-grid h2,.section-heading h2{font:720 19px/1.3 var(--body);margin:0}
+.today-empty,.upcoming-empty,.contact-queue-empty,.workflow-empty{font-size:13px;padding:16px}
+.confirmed-heading,.responses-heading{margin:0 0 20px}
+.confirmed-heading h1,.responses-heading h1{font:720 clamp(26px,2.9vw,36px)/1.15 var(--body);letter-spacing:-.035em;margin:0;color:#211d19}
+.confirmed-count{display:flex;align-items:baseline;gap:6px;padding:9px 12px;border:1px solid #ded9d1;border-radius:5px;background:#fffefa;box-shadow:none}
+.confirmed-count strong{font:750 22px/1 var(--body);color:#211d19}
+.confirmed-count span{font-size:11px;white-space:normal}
+.dashboard[data-view="overview"] #agenda-list,.dashboard[data-view="overview"] .workflow-guide{display:none}
+.dashboard[data-view="agenda"] #overview-view> :not(.appointments):not(.workflow-guide){display:none}
+.dashboard[data-view="agenda"] .appointments{margin-top:0}
+.dashboard[data-view="agenda"] .section-heading #agenda-description:empty{display:none}
+#dashboard .dash-sidebar nav a{border-radius:4px}
+.dashboard .dash-footer{margin-top:28px}
+@media(min-width:1101px){
+ #overview-view{display:grid;grid-template-columns:1fr 1fr;column-gap:16px;align-items:start}
+ #overview-view>.dash-intro,#overview-view>.global-client-search,#overview-view>.stats,#overview-view>.appointments,#overview-view>.workflow-guide{grid-column:1/-1}
+ #overview-view>.day-response-grid{grid-column:1}
+ #overview-view>.operations-grid{grid-column:2}
+}
+@media(max-width:1100px){
+ .stats .stat:nth-child(3){border-left:0;border-top:1px solid #ded9d1}
+ .stats .stat:nth-child(4){border-top:1px solid #ded9d1}
+}
+@media(max-width:800px){
+ .auth-art{gap:14px;padding:22px}
+ .auth-message h1{font-size:24px}
+ .auth-main{padding:55px 18px 30px}
+ .global-client-search{padding:10px 0}
+ .stats .stat{padding:12px;min-height:76px}
+ .stats .stat>span{font-size:11px}
+ .stats .stat strong{font-size:25px}
+ .confirmed-heading,.responses-heading{align-items:flex-start;gap:11px}
+ .confirmed-count{align-self:flex-start}
+}

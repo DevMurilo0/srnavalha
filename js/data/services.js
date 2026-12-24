@@ -4,7 +4,7 @@ export default [
     "name": "Acabamento com navalha",
     "sourceName": "ACABAMENTO COM NAVALHA",
     "category": "Acabamentos",
-    "price": "R$ 10,00",
+    "price": "R$ 15,00",
     "fromPrice": false,
     "duration": "15 min",
     "description": "",
@@ -26,7 +26,7 @@ export default [
     "name": "Alisamento",
     "sourceName": "ALISAMENTO",
     "category": "Tratamentos",
-    "price": "R$ 30,00",
+    "price": "R$ 40,00",
     "fromPrice": true,
     "duration": "30 min",
     "description": "O valor varia conforme o tamanho do cabelo.",
@@ -70,11 +70,22 @@ export default [
     "name": "Barba pigmentada",
     "sourceName": "BARBA PIGMENTADA",
     "category": "Barba",
-    "price": "R$ 40,00",
-    "fromPrice": false,
+    "price": "R$ 45,00",
+    "fromPrice": true,
     "duration": "30 min",
     "description": "Disponível para barba simples e barboterapia, conforme o catálogo.",
     "sourceDescription": "PROCEDIMENTO FEITA TANTO PARA BARBA SIMPLES COMO TBM PARA BARBOTERAPIA!!"
+  },
+  {
+    "id": "barba-camuflada",
+    "name": "Barba camuflada",
+    "sourceName": "BARBA CAMUFLADA",
+    "category": "Barba",
+    "duration": "30 min",
+    "description": "",
+    "sourceDescription": "",
+    "price": "R$ 50,00",
+    "fromPrice": false
   },
   {
     "id": "barba-premium",
@@ -85,7 +96,8 @@ export default [
     "fromPrice": false,
     "duration": "30 min",
     "description": "Barba completa e cheia de beneficios",
-    "sourceDescription": "BARBA COMPLETA E CHEIA DE BENEFICIOS"
+    "sourceDescription": "BARBA COMPLETA E CHEIA DE BENEFICIOS",
+    "active": false
   },
   {
     "id": "barba-simples",
@@ -103,7 +115,7 @@ export default [
     "name": "Barboterapia",
     "sourceName": "BARBOTERAPIA",
     "category": "Barba",
-    "price": "R$ 30,00",
+    "price": "R$ 35,00",
     "fromPrice": false,
     "duration": "45 min",
     "description": "",
@@ -118,7 +130,8 @@ export default [
     "fromPrice": false,
     "duration": "30 min",
     "description": "",
-    "sourceDescription": ""
+    "sourceDescription": "",
+    "active": false
   },
   {
     "id": "camuflagem-capilar",
@@ -136,7 +149,7 @@ export default [
     "name": "Corte + barboterapia",
     "sourceName": "COMB. CORTE+BARBOTERAPIA",
     "category": "Combos",
-    "price": "R$ 55,00",
+    "price": "R$ 65,00",
     "fromPrice": false,
     "duration": "45 min",
     "description": "",
@@ -147,7 +160,7 @@ export default [
     "name": "Corte + barba simples",
     "sourceName": "COMB.CORT+BARB.SIMPLES",
     "category": "Combos",
-    "price": "R$ 50,00",
+    "price": "R$ 55,00",
     "fromPrice": false,
     "duration": "45 min",
     "description": "",
@@ -189,9 +202,9 @@ export default [
   {
     "id": "cortee",
     "name": "Corte",
-    "sourceName": "CORTEE",
+    "sourceName": "CORTE",
     "category": "Corte",
-    "price": "R$ 30,00",
+    "price": "R$ 35,00",
     "fromPrice": false,
     "duration": "30 min",
     "description": "Corte com fade e acabamento, conforme a apresentação do serviço no catálogo.",
@@ -254,10 +267,10 @@ export default [
   },
   {
     "id": "limpeza-de-pele",
-    "name": "Limpeza de pele",
-    "sourceName": "LIMPEZA DE PELE",
+    "name": "Limpeza de pele completa",
+    "sourceName": "LIMPEZA DE PELE COMPLETA",
     "category": "Cuidados",
-    "price": "R$ 30,00",
+    "price": "R$ 60,00",
     "fromPrice": false,
     "duration": "30 min",
     "description": "Para todos os tipos de pele",
@@ -268,7 +281,7 @@ export default [
     "name": "Luzes",
     "sourceName": "LUZES",
     "category": "Tratamentos",
-    "price": "R$ 80,00",
+    "price": "R$ 90,00",
     "fromPrice": true,
     "duration": "45 min",
     "description": "O catálogo orienta que o cabelo não tenha química para este procedimento. Confirme com a equipe.",
@@ -294,7 +307,8 @@ export default [
     "fromPrice": false,
     "duration": "30 min",
     "description": "Técnica terapêutica voltada para quem pratica atividades físicas, seja de forma amadora ou profissional. seu objetivo é preparar o corpo para o exercício, otimizar o desempenho e acelerar a recuperação muscular após treinos ou competições.",
-    "sourceDescription": "Técnica terapêutica voltada para quem pratica atividades físicas, seja de forma amadora ou profissional. Seu objetivo é preparar o corpo para o exercício, otimizar o desempenho e acelerar a recuperação muscular após treinos ou competições."
+    "sourceDescription": "Técnica terapêutica voltada para quem pratica atividades físicas, seja de forma amadora ou profissional. Seu objetivo é preparar o corpo para o exercício, otimizar o desempenho e acelerar a recuperação muscular após treinos ou competições.",
+    "active": false
   },
   {
     "id": "massagem-relaxante",
@@ -305,18 +319,19 @@ export default [
     "fromPrice": false,
     "duration": "30 min",
     "description": "Aliviar o estresse, reduzir a tensão muscular e promover uma sensação geral de conforto.",
-    "sourceDescription": "Aliviar o estresse, reduzir a tensão muscular e promover uma sensação geral de bem-estar."
+    "sourceDescription": "Aliviar o estresse, reduzir a tensão muscular e promover uma sensação geral de bem-estar.",
+    "active": false
   },
   {
     "id": "pigmentacao-capilar",
     "name": "Pigmentação capilar",
     "sourceName": "PIGMENTACAO CAPILAR",
     "category": "Tratamentos",
-    "price": "R$ 55,00",
+    "price": "R$ 50,00",
     "fromPrice": true,
     "duration": "45 min",
-    "description": "Pigmentação capilar com corte incluído, conforme o catálogo.",
-    "sourceDescription": "PIGMENTACAO PARA TODOS OS TIPOSDE CABELO(CORTE INCLUSO)"
+    "description": "Pigmentação para todos os tipos de cabelo.",
+    "sourceDescription": "PIGMENTACAO PARA TODOS OS TIPOSDE CABELO"
   },
   {
     "id": "platinado",
@@ -367,7 +382,7 @@ export default [
     "name": "Selagem (gg)",
     "sourceName": "SELAGEM (GG)",
     "category": "Tratamentos",
-    "price": "R$ 130,00",
+    "price": "R$ 140,00",
     "fromPrice": true,
     "duration": "120 min",
     "description": "",
@@ -378,7 +393,7 @@ export default [
     "name": "Selagem (m)",
     "sourceName": "SELAGEM (M)",
     "category": "Tratamentos",
-    "price": "R$ 80,00",
+    "price": "R$ 90,00",
     "fromPrice": true,
     "duration": "90 min",
     "description": "",
@@ -389,7 +404,7 @@ export default [
     "name": "Selagem (p)",
     "sourceName": "SELAGEM (P)",
     "category": "Tratamentos",
-    "price": "R$ 70,00",
+    "price": "R$ 80,00",
     "fromPrice": true,
     "duration": "90 min",
     "description": "Este valor altera dependendo do comprimmento do cabelo!",
@@ -404,7 +419,8 @@ export default [
     "fromPrice": false,
     "duration": "90 min",
     "description": "",
-    "sourceDescription": ""
+    "sourceDescription": "",
+    "active": false
   },
   {
     "id": "sobrancelha",
@@ -437,7 +453,8 @@ export default [
     "fromPrice": false,
     "duration": "30 min",
     "description": "Valor promocional de segunda a quarta, conforme informado no catálogo.",
-    "sourceDescription": "ESSE VALOR É PARA DIAS PROMOCIONAIS DE SEGUNDA A QUARTA!!"
+    "sourceDescription": "ESSE VALOR É PARA DIAS PROMOCIONAIS DE SEGUNDA A QUARTA!!",
+    "active": false
   },
   {
     "id": "sobranselha-hidratacao",
@@ -448,7 +465,8 @@ export default [
     "fromPrice": false,
     "duration": "30 min",
     "description": "",
-    "sourceDescription": ""
+    "sourceDescription": "",
+    "active": false
   },
   {
     "id": "ventosaterapia-1hr",
@@ -459,6 +477,7 @@ export default [
     "fromPrice": false,
     "duration": "60 min",
     "description": "Ventosaterapia atendimento alternativo no qual são usadas ventosas que criam um vácuo na pele, para melhorar a circulação sanguínea em um local do corpo.",
-    "sourceDescription": "Ventosaterapia Atendimento alternativo no qual são usadas ventosas que criam um vácuo na pele, para melhorar a circulação sanguínea em um local do corpo."
+    "sourceDescription": "Ventosaterapia Atendimento alternativo no qual são usadas ventosas que criam um vácuo na pele, para melhorar a circulação sanguínea em um local do corpo.",
+    "active": false
   }
 ];
