@@ -7,8 +7,8 @@
 <meta name="description" content="Agenda da equipe Sr. Navalha. Acompanhe horários, contatos e presenças.">
 <title>Gestão de horários · Sr. Navalha</title>
 <link rel="icon" href="assets/decor/favicon-v8.png">
-<link rel="stylesheet" href="css/admin.css?v=20261224-clean">
-<script type="module" src="js/admin.js?v=agenda-v8-clean"></script>
+<link rel="stylesheet" href="css/admin.css?v=20261224-workspace">
+<script type="module" src="js/admin.js?v=agenda-v9-workspace"></script>
 </head>
 <body>
 <a class="skip" href="#main">Ir para a agenda</a>
@@ -19,7 +19,7 @@
   
  </aside>
  <main class="auth-main">
-  <a class="auth-back" href="agendar.html">← Voltar ao agendamento</a>
+  <a class="auth-back" href="index.html">← Voltar à página inicial</a>
   <div class="login-card">
    <h2>Entrar</h2>
    <p id="auth-mode" class="auth-mode" role="status">Verificando conexão com a agenda…</p>
@@ -41,112 +41,83 @@
   <a class="dash-logo" href="index.html" aria-label="Sr. Navalha, página inicial"><svg class="team-brand-mark" viewBox="0 34 640 330" aria-hidden="true" focusable="false"><defs><filter id="dash-logo-filter" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 .965 0 0 0 0 .95 0 0 0 0 .925 .466 .466 .466 0 -.34"/></filter></defs><image href="assets/images/v8/logo-640.webp" width="640" height="412" filter="url(#dash-logo-filter)"/></svg></a>
   
   <nav aria-label="Navegação administrativa">
-   <a class="active" href="#main" data-admin-nav="overview" aria-current="page">Visão geral</a>
-   <a href="#agenda-list" data-admin-nav="agenda">Agenda completa</a>
-   <a href="#mensagens" data-admin-nav="send">Enviar mensagem <span class="side-response-count side-nav-count" title="Todos os agendamentos pendentes sem mensagem" id="side-send-count">0</span></a>
-   <a href="#sem-confirmacao" data-admin-nav="waiting">Presenças sem confirmação <span class="side-response-count side-nav-count" title="Todos os agendamentos com mensagem enviada e sem resposta" id="side-waiting-count">0</span></a>
-   <a href="#confirmados" data-admin-nav="confirmed">Presenças confirmadas <span class="side-confirmed-count side-nav-count" title="Presenças confirmadas de todas as datas" id="side-confirmed-count">0</span></a>
-   <a href="#concluidos" data-admin-nav="completed">Atendimentos concluídos <span class="side-confirmed-count side-nav-count" id="side-completed-count" title="Total de atendimentos concluídos">0</span></a>
-   <a href="#cancelados" data-admin-nav="cancelled">Presenças canceladas <span class="side-response-count side-nav-count" id="side-cancelled-count" title="Todos os agendamentos cancelados">0</span></a>
-   <a href="#respostas" data-admin-nav="responses">Respostas dos clientes <span class="side-response-count side-nav-count" id="side-response-count">0</span></a>
+   <div class="nav-group"><a class="active" aria-current="page" href="#main" data-admin-nav="overview"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/><path d="M18 16v4m-2-2h4"/></svg><span class="nav-text">Visão geral</span></a><a href="#agenda-list" data-admin-nav="agenda"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18"/></svg><span class="nav-text">Agenda completa</span></a></div>
+   <div class="nav-group"><p class="nav-group-title">Atendimento</p><a href="#mensagens" data-admin-nav="send"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5 9 9 0 0 1-4-.9L3 21l1.9-5.5A8.5 8.5 0 1 1 21 11.5Z"/><path d="m9 12 2 2 4-4"/></svg><span class="nav-text">Enviar mensagem</span><span class="side-nav-count" id="side-send-count">0</span></a><a href="#sem-confirmacao" data-admin-nav="waiting"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span class="nav-text">Sem confirmação</span><span class="side-nav-count" id="side-waiting-count">0</span></a><a href="#confirmados" data-admin-nav="confirmed"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg><span class="nav-text">Confirmados</span><span class="side-nav-count" id="side-confirmed-count">0</span></a><a href="#concluidos" data-admin-nav="completed"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="m8 12 3 3 5-6"/></svg><span class="nav-text">Concluídos</span><span class="side-nav-count" id="side-completed-count">0</span></a><a href="#cancelados" data-admin-nav="cancelled"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6m0-6-6 6"/></svg><span class="nav-text">Cancelados</span><span class="side-nav-count" id="side-cancelled-count">0</span></a></div>
+   <div class="nav-group"><a href="#respostas" data-admin-nav="responses"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v14H4zM4 13h4l2 3h4l2-3h4"/></svg><span class="nav-text">Respostas dos clientes</span><span class="side-nav-count" id="side-response-count">0</span></a></div>
   </nav>
-  <a class="side-booking-link" href="agendar.html">Abrir agendamento <span aria-hidden="true">↗</span></a>
-  <div class="side-bottom"><span>GRAVATÁ · PERNAMBUCO</span><button id="admin-logout" type="button">Sair do painel ↗</button></div>
+  <div class="side-links">
+   <a class="side-booking-link" href="index.html"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7M5 9v12h14V9M10 21v-6h4v6"/></svg><span>Voltar à página inicial</span></a>
+   <a class="side-booking-link" href="agendar.html"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 5h6v6m0-6-9 9M19 13v6H5V5h6"/></svg><span>Abrir agendamento</span></a>
+   <button id="admin-logout" type="button"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H4v16h6m4-12 4 4-4 4m-5-4h9"/></svg><span>Sair</span></button>
+  </div>
  </aside>
  <div class="team-menu-overlay" id="team-menu-overlay" aria-hidden="true"></div>
  <main id="main" class="dash-content">
-  <header class="dash-top"><button type="button" id="team-menu-toggle" class="team-menu-toggle" aria-controls="team-sidebar" aria-expanded="false" aria-label="Abrir menu da equipe"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Menu</span></button><div class="dash-breadcrumb">SR. NAVALHA <span class="breadcrumb-separator">/</span> <span id="current-view-label">VISÃO GERAL</span></div><div class="dash-top-right"><span id="delivery-mode" class="delivery-mode">WhatsApp · aplicativo</span><span id="dash-clock"></span><span class="admin-avatar" aria-label="Equipe Sr. Navalha">SN</span></div></header>
+  <header class="dash-top"><button type="button" id="team-menu-toggle" class="team-menu-toggle" aria-controls="team-sidebar" aria-expanded="false" aria-label="Abrir menu da equipe"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Menu</span></button><div class="dash-breadcrumb"><span id="current-view-label">Visão geral</span></div><div class="dash-top-right"><p id="agenda-mode" class="agenda-mode" role="status"></p><button type="button" id="refresh-bookings" class="refresh-bookings" aria-label="Atualizar lista de agendamentos">Atualizar <span aria-hidden="true">↻</span></button><a class="top-home" href="index.html"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7M5 9v12h14V9M10 21v-6h4v6"/></svg><span>Início do site</span></a></div></header>
   <div class="dash-wrap">
-   <p id="agenda-mode" class="agenda-mode" role="status"></p>
    <p class="admin-feedback" id="admin-feedback" role="status" aria-live="polite" hidden></p>
    <section id="overview-view" class="dash-view" aria-label="Visão geral da agenda">
    <header class="dash-intro">
-    <div class="intro-copy"><h1>Agenda da barbearia</h1><p class="dash-date" id="dash-date"></p></div>
+    <div class="intro-copy"><h1>Agenda</h1><p class="dash-date" id="dash-date"></p></div>
     <a class="new-booking" href="agendar.html"><span aria-hidden="true">＋</span> Novo agendamento</a>
    </header>
    <section class="global-client-search" aria-labelledby="global-client-title">
-    <div class="global-client-heading"><h2 id="global-client-title">Buscar cliente</h2></div>
+    <div class="global-client-heading"><h2 id="global-client-title">Buscar cliente em toda a agenda</h2></div>
     <div class="global-client-input"><label class="sr-only" for="global-client-search">Nome, telefone ou serviço</label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input id="global-client-search" type="search" placeholder="Digite o nome ou telefone do cliente" autocomplete="off"><button id="global-client-clear" type="button" aria-label="Limpar busca">Limpar</button></div>
-    <div id="global-client-panel" class="global-client-panel" hidden><p id="global-client-count" role="status"></p><div id="global-client-results" class="global-client-results"></div><p id="global-client-empty" hidden>Nenhum agendamento encontrado. Tente outro nome ou telefone.</p></div>
+    <div id="global-client-panel" class="global-client-panel" hidden><p id="global-client-count" role="status"></p><div id="global-client-results" class="global-client-results"></div><p id="global-client-empty" hidden>Nenhum cliente encontrado.</p></div>
    </section>
-   <div class="stats" aria-label="Resumo da agenda">
-    <button type="button" class="stat stat-attention" data-quick-filter="unsent"><span>Sem mensagem</span><strong id="stat-contact-waiting">0</strong></button>
-    <button type="button" class="stat" data-quick-filter="pending"><span>Aguardando confirmação</span><strong id="stat-pending">0</strong></button>
-    <button type="button" class="stat" data-quick-filter="confirmed"><span>Confirmados</span><strong id="stat-confirmed">0</strong></button>
-    <button type="button" class="stat stat-minor" data-quick-filter="responses"><span>Respostas</span><strong id="stat-site-responses">0</strong><small hidden><span id="stat-total">0</span> agendamentos · <span id="stat-cancelled">0</span> cancelados</small></button>
-   </div>
-   <div class="day-response-grid">
-    <section class="day-overview" aria-labelledby="today-title">
-     <div class="day-response-head">
-      <div><h2 id="today-title">Atendimentos de hoje</h2></div>
-      <span id="today-date" class="day-badge">Hoje</span>
+   <section class="schedule-board" aria-label="Horários da agenda">
+    <div class="schedule-board-head">
+     <div class="schedule-switch" role="group" aria-label="Período da agenda">
+      <button type="button" data-overview-period="today" aria-pressed="true">Hoje <span id="today-all">0</span></button>
+      <button type="button" data-overview-period="upcoming" aria-pressed="false">Próximos dias <span id="upcoming-window">0</span></button>
      </div>
-     <div class="today-totals" aria-label="Situação dos horários de hoje">
-      <span><strong id="today-all">0</strong> horários</span>
-      <span><strong id="today-confirmed">0</strong> confirmados</span>
-      <span><strong id="today-cancelled">0</strong> cancelados</span><span><strong id="today-completed">0</strong> concluídos</span>
-     </div>
+     <a href="#agenda-list" class="schedule-all">Agenda completa <span aria-hidden="true">→</span></a>
+    </div>
+    <section id="today-schedule" aria-label="Atendimentos de hoje">
+     <div class="schedule-columns" aria-hidden="true"><span>Horário</span><span>Cliente / serviço</span><span>Situação</span><span>Ação</span></div>
      <div class="today-list" id="today-list" aria-live="polite"></div>
-     <p class="today-empty" id="today-empty" hidden>Nenhum agendamento para hoje.</p>
+     <p class="schedule-empty" id="today-empty" hidden>Nenhum horário para hoje.</p>
     </section>
-    <section class="recent-replies" aria-labelledby="recent-replies-title" hidden>
-     <div class="day-response-head">
-      <div><h2 id="recent-replies-title">Respostas recebidas</h2></div>
-      <span class="day-badge" id="recent-replies-count">0</span>
-     </div>
-     <div class="recent-replies-list" id="recent-replies-list" aria-live="polite"></div>
-     <p id="recent-replies-empty" class="today-empty" hidden>Ainda não há respostas.</p>
-     <a class="section-bottom-link" href="#respostas">Ver todas as respostas <span aria-hidden="true">↗</span></a>
-    </section>
-   </div>
-   <div class="operations-grid">
-    <section class="upcoming" id="upcoming-section" aria-labelledby="upcoming-title">
-     <div class="upcoming-head"><div><h2 id="upcoming-title">Próximos horários</h2></div><span class="upcoming-window" id="upcoming-window">Próximos horários</span></div>
+    <section id="upcoming-section" aria-label="Próximos dias" hidden>
+     <div class="schedule-columns" aria-hidden="true"><span>Data / horário</span><span>Cliente / serviço</span><span>Situação</span><span>Ação</span></div>
      <div id="upcoming-list" class="upcoming-list" aria-live="polite"></div>
-     <p id="upcoming-empty" class="upcoming-empty" hidden>Nenhum horário futuro agendado.</p>
-     <a class="section-bottom-link" href="#agenda-list">Ver agenda completa <span aria-hidden="true">↗</span></a>
+     <p id="upcoming-empty" class="schedule-empty" hidden>Nenhum horário nos próximos dias.</p>
     </section>
-    <section class="contact-queue" id="contact-queue" aria-labelledby="contact-queue-title" hidden>
-     <div class="contact-queue-head">
-      <h2 id="contact-queue-title">Contatos pendentes</h2>
-      
-     </div>
-     <div class="contact-queue-list" id="contact-queue-list" aria-live="polite"></div>
-     <p class="contact-queue-empty" id="contact-queue-empty" hidden>Nenhum contato pendente nos próximos horários.</p>
-     <button id="open-pending-contacts" class="section-bottom-link" type="button">Ver todos os pendentes <span aria-hidden="true">↗</span></button>
-    </section>
-   </div>
+   </section>
    <section class="appointments" id="agenda-list" aria-labelledby="agenda-title">
-    <div class="section-heading"><div><h2 id="agenda-title">Agenda completa</h2><p id="agenda-description"></p></div><button type="button" id="refresh-bookings" class="refresh-bookings" aria-label="Atualizar lista de agendamentos">Atualizar lista <span aria-hidden="true">↻</span></button></div>
+    <div class="section-heading"><div><h2 id="agenda-title">Agenda completa</h2></div></div>
 
     <div class="agenda-controls">
-     <label class="search-box" for="admin-search"><span class="sr-only">Buscar cliente, telefone ou serviço</span><input id="admin-search" type="search" placeholder="Buscar nome, telefone ou serviço" autocomplete="off"></label>
-     <div class="contact-filters" role="group" aria-label="Situação das mensagens">
+     <label class="search-box" for="admin-search"><span class="sr-only">Buscar cliente, telefone ou serviço</span><input id="admin-search" type="search" placeholder="Buscar cliente, telefone ou serviço" autocomplete="off"></label>
+    </div>
+    <div class="agenda-quick-tools">
+     <label for="admin-professional">Profissional <select id="admin-professional"><option value="all">Todos os barbeiros</option></select></label>
+     <label for="admin-period">Período <select id="admin-period"><option value="all">Todas as datas</option><option value="today">Hoje</option><option value="week">Próximos 7 dias</option></select></label>
+     <label for="admin-day">Data <input type="date" id="admin-day"></label>
+     <button type="button" id="admin-clear-filters">Limpar filtros</button>
+    </div>
+    <div class="agenda-status-filters filters" role="group" aria-label="Filtrar situação do agendamento">
+     <button type="button" data-status="all" aria-pressed="true">Todos</button>
+     <button type="button" data-status="pending" aria-pressed="false">Aguardando</button>
+     <button type="button" data-status="confirmed" aria-pressed="false">Confirmados</button>
+     <button type="button" data-status="cancelled" aria-pressed="false">Cancelados</button>
+     <button type="button" data-status="completed" aria-pressed="false">Concluídos</button>
+    </div>
+    <details class="agenda-advanced" id="agenda-advanced">
+     <summary>Filtrar por mensagem <span aria-hidden="true">⌄</span></summary>
+     <div class="agenda-advanced-content contact-filters" role="group" aria-label="Situação das mensagens">
       <button type="button" data-message-filter="all" aria-pressed="true">Todos <span id="msg-total-count">0</span></button>
       <button type="button" data-message-filter="unsent" aria-pressed="false">Sem mensagem <span id="msg-unsent-count">0</span></button>
       <button type="button" data-message-filter="sent" aria-pressed="false">Mensagem enviada <span id="msg-sent-count">0</span></button>
      </div>
-    </div>
-    <div class="agenda-quick-tools"><label for="admin-professional">Profissional <select id="admin-professional"><option value="all">Todos os barbeiros</option></select></label><label for="admin-day">Dia específico <input type="date" id="admin-day"></label><button type="button" id="admin-clear-filters">Limpar filtros</button></div>
-    <details class="agenda-advanced" id="agenda-advanced">
-     <summary>Situação e período <span aria-hidden="true">⌄</span></summary>
-     <div class="agenda-advanced-content">
-      <div class="filters" role="group" aria-label="Filtrar situação do agendamento">
-       <button type="button" data-status="all" aria-pressed="true">Todas as situações</button>
-       <button type="button" data-status="pending" aria-pressed="false">Aguardando</button>
-       <button type="button" data-status="confirmed" aria-pressed="false">Confirmado</button>
-       <button type="button" data-status="cancelled" aria-pressed="false">Cancelado</button>
-       <button type="button" data-status="completed" aria-pressed="false">Concluído</button>
-      </div>
-      <label class="date-filter" for="admin-period">Período <select id="admin-period"><option value="all">Todas as datas</option><option value="today">Hoje</option><option value="week">Próximos 7 dias</option></select></label>
-     </div>
     </details>
     <div class="list-overview"><span id="result-count">0 agendamentos</span></div>
     <div id="appointments-list" class="appointments-list" aria-live="polite"></div>
-    <div id="empty-list" class="empty-list" hidden><h3>Nenhum agendamento.</h3><p>Os agendamentos aparecerão nesta agenda.</p><a href="agendar.html">Abrir agendamento ↗</a></div>
+    <div id="empty-list" class="empty-list" hidden><h3>Nenhum agendamento.</h3><p>Não há horários para exibir.</p><a href="agendar.html">Abrir agendamento ↗</a></div>
    </section>
    <details class="workflow-guide">
-    <summary>Como funciona a confirmação pelo WhatsApp? <span aria-hidden="true">⌄</span></summary>
+    <summary>Ajuda com confirmações <span aria-hidden="true">⌄</span></summary>
     <ol>
      <li>Toque em <strong>Mensagem</strong> para abrir o aplicativo com o texto e o link de resposta.</li>
      <li>Confira o número, envie no WhatsApp e registre em <strong>Já enviei</strong>.</li>
@@ -163,25 +134,25 @@
     </header>
     <p id="whatsapp-inbox-status" role="status">Consultando integração do WhatsApp…</p>
     <div class="responses-toolbar">
-     <label for="responses-search">Encontrar cliente <input id="responses-search" type="search" autocomplete="off" placeholder="Nome, telefone ou serviço"></label>
+     <label for="responses-search">Buscar cliente <input id="responses-search" type="search" autocomplete="off" placeholder="Nome, telefone ou serviço"></label>
      <label for="responses-period">Período <select id="responses-period"><option value="all">Todas as respostas</option><option value="today">Respondidas hoje</option></select></label>
-    </div>
+    <button id="responses-clear" class="clear-filters" type="button">Limpar filtros</button></div>
     <div class="responses-list" id="responses-list" aria-live="polite"></div>
     <div class="responses-empty" id="responses-empty" hidden>
      <h2>Nenhuma resposta encontrada.</h2>
      <p id="responses-empty-text">As confirmações, cancelamentos e mensagens recebidas aparecerão aqui.</p>
-     <button id="responses-clear" type="button">Limpar filtros</button>
+     
     </div>
    </section>
 <section id="send-view" class="dash-view workflow-view" aria-labelledby="send-title" hidden>
  <header class="confirmed-heading"><div><h1 id="send-title">Enviar mensagem</h1></div><div class="confirmed-count"><strong id="send-count">0</strong><span>agendamentos</span></div></header>
  <div class="workflow-toolbar"><label>Período<select id="send-period"><option value="all" selected>Todas as datas</option><option value="today">Hoje</option><option value="tomorrow">Amanhã</option><option value="next2">Hoje e amanhã</option><option value="week">Próximos 7 dias</option></select></label><label>Escolher data<input type="date" id="send-day"></label><label>Buscar cliente<input type="search" id="send-search" placeholder="Nome, telefone ou serviço" autocomplete="off"></label><button type="button" id="send-clear">Limpar filtros</button></div>
- <div id="send-list" class="workflow-list" aria-live="polite"></div><p id="send-empty" class="workflow-empty" hidden>Nenhum agendamento pendente sem mensagem corresponde aos filtros.</p>
+ <div id="send-list" class="workflow-list" aria-live="polite"></div><p id="send-empty" class="workflow-empty" hidden>Nenhuma mensagem pendente.</p>
  </section>
 <section id="waiting-view" class="dash-view workflow-view" aria-labelledby="waiting-title" hidden>
  <header class="confirmed-heading"><div><h1 id="waiting-title">Presenças sem confirmação</h1></div><div class="confirmed-count"><strong id="waiting-count">0</strong><span>agendamentos</span></div></header>
  <div class="workflow-toolbar"><label>Período<select id="waiting-period"><option value="all" selected>Todas as datas</option><option value="today">Hoje</option><option value="tomorrow">Amanhã</option><option value="next2">Hoje e amanhã</option><option value="week">Próximos 7 dias</option></select></label><label>Escolher data<input type="date" id="waiting-day"></label><label>Buscar cliente<input type="search" id="waiting-search" placeholder="Nome, telefone ou serviço" autocomplete="off"></label><button type="button" id="waiting-clear">Limpar filtros</button></div>
- <div id="waiting-list" class="workflow-list" aria-live="polite"></div><p id="waiting-empty" class="workflow-empty" hidden>Nenhum agendamento com mensagem enviada e sem confirmação corresponde aos filtros.</p>
+ <div id="waiting-list" class="workflow-list" aria-live="polite"></div><p id="waiting-empty" class="workflow-empty" hidden>Nenhum cliente aguardando resposta.</p>
  </section>
    <section id="confirmed-view" class="dash-view confirmed-view" aria-labelledby="confirmed-title" hidden>
     <div class="confirmed-heading">
@@ -189,12 +160,12 @@
      <div class="confirmed-count"><strong id="confirmed-count">0</strong><span>confirmados</span></div>
     </div>
     <div class="confirmed-toolbar">
-     <label class="confirmed-search"><span>Encontrar cliente</span><input id="confirmed-search" type="search" autocomplete="off" placeholder="Nome, telefone, serviço ou código"></label>
+     <label class="confirmed-search"><span>Buscar cliente</span><input id="confirmed-search" type="search" autocomplete="off" placeholder="Nome, telefone ou serviço"></label>
      <label class="confirmed-period"><span>Mostrar</span><select id="confirmed-period"><option value="all" selected>Todas as datas</option><option value="today">Hoje</option><option value="tomorrow">Amanhã</option><option value="next2">Hoje e amanhã</option><option value="week">Próximos 7 dias</option><option value="past">Histórico anterior</option></select></label><label class="confirmed-period"><span>Escolher data</span><input type="date" id="confirmed-day"></label>
-    </div>
+    <button id="confirmed-clear" class="clear-filters" type="button">Limpar filtros</button></div>
     <div class="confirmed-table-head" aria-hidden="true"><span>CLIENTE / CONTATO</span><span>SERVIÇO / PROFISSIONAL</span><span>DATA / HORÁRIO</span><span>SITUAÇÃO</span></div>
     <div class="confirmed-list" id="confirmed-list" aria-live="polite"></div>
-    <div class="confirmed-empty" id="confirmed-empty" hidden><h2>Nenhum cliente confirmado.</h2><p id="confirmed-empty-detail">Quando alguém confirmar o horário, aparecerá nesta lista.</p><button id="confirmed-clear" type="button">Limpar filtros</button></div>
+    <div class="confirmed-empty" id="confirmed-empty" hidden><h2>Nenhum cliente confirmado.</h2><p id="confirmed-empty-detail">Quando alguém confirmar o horário, aparecerá nesta lista.</p></div>
    </section>
    <section id="cancelled-view" class="dash-view confirmed-view cancelled-view" aria-labelledby="cancelled-title" hidden>
     <div class="confirmed-heading">
@@ -202,12 +173,12 @@
      <div class="confirmed-count"><strong id="cancelled-count">0</strong><span>cancelados</span></div>
     </div>
     <div class="confirmed-toolbar">
-     <label class="confirmed-search"><span>Encontrar cliente</span><input id="cancelled-search" type="search" autocomplete="off" placeholder="Nome, telefone, serviço ou código"></label>
+     <label class="confirmed-search"><span>Buscar cliente</span><input id="cancelled-search" type="search" autocomplete="off" placeholder="Nome, telefone ou serviço"></label>
      <label class="confirmed-period"><span>Mostrar</span><select id="cancelled-period"><option value="today">Hoje</option><option value="tomorrow">Amanhã</option><option value="next2">Hoje e amanhã</option><option value="week">Próximos 7 dias</option><option value="all" selected>Todas as datas</option><option value="past">Histórico anterior</option></select></label><label class="confirmed-period"><span>Escolher data</span><input type="date" id="cancelled-day"></label>
-    </div>
+    <button id="cancelled-clear" class="clear-filters" type="button">Limpar filtros</button></div>
     <div class="confirmed-table-head" aria-hidden="true"><span>CLIENTE / CONTATO</span><span>SERVIÇO / PROFISSIONAL</span><span>DATA / HORÁRIO</span><span>SITUAÇÃO</span></div>
     <div class="confirmed-list" id="cancelled-list" aria-live="polite"></div>
-    <div class="confirmed-empty" id="cancelled-empty" hidden><h2>Nenhum cancelamento neste período.</h2><p id="cancelled-empty-detail">Os cancelamentos registrados aparecerão aqui.</p><button id="cancelled-clear" type="button">Limpar filtros</button></div>
+    <div class="confirmed-empty" id="cancelled-empty" hidden><h2>Nenhum cancelamento neste período.</h2><p id="cancelled-empty-detail">Os cancelamentos registrados aparecerão aqui.</p></div>
    </section>
    <section id="completed-view" class="dash-view confirmed-view completed-view" aria-labelledby="completed-title" hidden>
     <div class="confirmed-heading">
@@ -215,22 +186,22 @@
      <div class="confirmed-count"><strong id="completed-count">0</strong><span>concluídos</span></div>
     </div>
     <div class="confirmed-toolbar">
-     <label class="confirmed-search"><span>Encontrar cliente</span><input id="completed-search" type="search" autocomplete="off" placeholder="Nome, telefone, serviço ou código"></label>
+     <label class="confirmed-search"><span>Buscar cliente</span><input id="completed-search" type="search" autocomplete="off" placeholder="Nome, telefone ou serviço"></label>
      <label class="confirmed-period"><span>Período da conclusão</span><select id="completed-period"><option value="all" selected>Todas as datas</option><option value="today">Hoje</option><option value="past">Histórico anterior</option></select></label>
      <label class="confirmed-period"><span>Data da conclusão</span><input type="date" id="completed-day"></label>
-    </div>
+    <button id="completed-clear" class="clear-filters" type="button">Limpar filtros</button></div>
     <div class="confirmed-table-head" aria-hidden="true"><span>CLIENTE / CONTATO</span><span>SERVIÇO / PROFISSIONAL</span><span>DATA / HORÁRIO</span><span>SITUAÇÃO</span></div>
     <div class="confirmed-list" id="completed-list" aria-live="polite"></div>
-    <div class="confirmed-empty" id="completed-empty" hidden><h2>Nenhum atendimento concluído.</h2><button id="completed-clear" type="button">Limpar filtros</button></div>
+    <div class="confirmed-empty" id="completed-empty" hidden><h2>Nenhum atendimento concluído.</h2></div>
    </section>
-   <footer class="dash-footer"><span>SR. NAVALHA · GRAVATÁ / PE</span><span>Desenvolvido por <a href="https://murilogabriel.com.br" target="_blank" rel="noopener noreferrer">Murilo Gabriel</a></span></footer>
+   <footer class="dash-footer"><span>Sr. Navalha · Gravatá / PE</span><span>Desenvolvido por <a href="https://murilogabriel.com.br" target="_blank" rel="noopener noreferrer">Murilo Gabriel</a></span></footer>
   </div>
  </main>
 </section>
 <dialog id="message-dialog" class="message-dialog" aria-labelledby="message-title">
- <div class="message-dialog-head"><div><h2 id="message-title">Enviar confirmação</h2><p class="message-step-note">O cliente responde pelo link individual do agendamento.</p></div><button id="message-close" class="dialog-x" type="button" aria-label="Fechar mensagem">×</button></div>
+ <div class="message-dialog-head"><div><h2 id="message-title">Enviar confirmação</h2></div><button id="message-close" class="dialog-x" type="button" aria-label="Fechar mensagem">×</button></div>
  <p id="message-recipient" class="message-recipient"></p>
- <div class="message-preview-head"><span>Mensagem pronta</span><span>WhatsApp</span></div>
+ <div class="message-preview-head"><span>Mensagem</span></div>
  <div class="message-preview"><p id="message-preview"></p></div>
  <div class="message-confirm-link"><span>Link de confirmação</span><a id="message-confirm-url" href="confirmar.html" target="_blank" rel="noopener noreferrer">Abrir página do cliente ↗</a><button type="button" id="message-copy-link">Copiar link</button></div>
  <p id="message-send-error" class="message-send-error" role="alert" hidden></p>
@@ -248,7 +219,7 @@
  <div class="status-dialog-actions"><button id="status-cancel" type="button">Voltar</button><button id="status-apply" type="button">Confirmar alteração</button></div>
 </dialog>
 <dialog id="reply-dialog" class="reply-dialog" aria-labelledby="reply-title">
- <button class="dialog-x" type="button" id="close-reply" aria-label="Fechar janela">×</button><p class="micro-label">SIMULAR RESPOSTA</p><h2 id="reply-title">Confirmação do cliente</h2>
+ <button class="dialog-x" type="button" id="close-reply" aria-label="Fechar janela">×</button><h2 id="reply-title">Confirmação do cliente</h2>
  <p>Visualize como o cliente confirma ou cancela pelo site. No modo de demonstração, a resposta só será registrada neste navegador.</p>
  <div class="reply-links"><a id="reply-choice" href="#">Abrir página de confirmação ↗</a></div>
 </dialog>
