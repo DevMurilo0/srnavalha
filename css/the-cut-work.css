@@ -1,4 +1,4 @@
-/* A horizontal photographic collection, inspired by printed contact sheets. */
+/* A photographic collection in a naturally scrolling editorial grid. */
 .portfolio{
  --portfolio-paper:#d2cbbd;
  --portfolio-ink:#211e19;
@@ -48,45 +48,13 @@
  font:550 clamp(13px,1.18vw,17px)/1.55 var(--body);
  max-width:24ch;
 }
-.portfolio-nav{
- display:flex;
- align-items:center;
- gap:8px;
-}
-.portfolio-nav button{
- display:grid;
- place-items:center;
- height:46px;
- width:46px;
- padding:0;
- border:1px solid var(--portfolio-ink);
- background:transparent;
- color:var(--portfolio-ink);
- font:500 24px/1 var(--body);
- transition:background .22s ease,color .22s ease,border-color .22s ease;
-}
-.portfolio-nav button:not(:disabled):hover,
-.portfolio-nav button:not(:disabled):focus-visible{
- background:var(--portfolio-ink);
- color:var(--portfolio-mat);
-}
-.portfolio-nav button:disabled{
- opacity:.35;
- cursor:default;
-}
 .portfolio-grid{
- display:grid;
- grid-auto-flow:column;
- grid-auto-columns:clamp(218px,28.5%,354px);
- align-items:start;
- gap:clamp(11px,1.45vw,22px);
- overflow-x:auto;
- overscroll-behavior-x:contain;
- scroll-snap-type:x mandatory;
- scroll-behavior:smooth;
- padding:0 0 15px;
- scrollbar-width:thin;
- scrollbar-color:var(--portfolio-accent) var(--portfolio-line);
+ --portfolio-gap:clamp(11px,1.45vw,22px);
+ display:flex;
+ flex-wrap:wrap;
+ justify-content:center;
+ align-items:stretch;
+ gap:var(--portfolio-gap);
 }
 .portfolio-print{
  min-width:0;
@@ -94,7 +62,7 @@
  background:var(--portfolio-mat);
  border:1px solid #a59e90;
  padding:clamp(6px,.65vw,10px);
- scroll-snap-align:start;
+ flex:0 0 calc((100% - 4 * var(--portfolio-gap)) / 5);
 }
 .portfolio-print a{
  position:relative;
@@ -142,7 +110,7 @@
  font:600 19px/1 var(--body);
  transition:background .2s,color .2s;
 }
-.portfolio-grid:focus-visible,.portfolio-print a:focus-visible,.portfolio-nav button:focus-visible,.portfolio-end a:focus-visible{
+.portfolio-print a:focus-visible,.portfolio-end a:focus-visible{
  outline:2px solid var(--portfolio-accent);
  outline-offset:-3px;
 }
@@ -176,8 +144,11 @@
  transition:background .22s ease,color .22s ease;
 }
 .portfolio-end a:hover,.portfolio-end a:focus-visible{background:var(--portfolio-ink);color:var(--portfolio-mat)}
+@media(min-width:901px) and (max-width:1199px){
+ .portfolio-print{flex-basis:calc((100% - 2 * var(--portfolio-gap)) / 3)}
+}
 @media(max-width:900px){
- .portfolio-grid{grid-auto-columns:clamp(185px,38%,315px)}
+ .portfolio-print{flex-basis:calc((100% - var(--portfolio-gap)) / 2)}
  .portfolio .portfolio-heading h2{font-size:clamp(36px,6.4vw,58px);line-height:1.05}
 }
 @media(max-width:600px){
@@ -187,16 +158,16 @@
  .portfolio .portfolio-heading h2{font-size:clamp(31px,9vw,46px);letter-spacing:-.055em}
  .portfolio-heading-note{flex-direction:row;align-items:center;justify-content:space-between;gap:12px;text-align:left}
  .portfolio-heading-note p{font-size:12px;max-width:17ch}
- .portfolio-nav{gap:6px;flex:none}
- .portfolio-nav button{height:44px;width:44px;font-size:22px}
- .portfolio-grid{grid-auto-columns:78%;gap:11px;padding-bottom:12px}
+ .portfolio-grid{--portfolio-gap:11px}
  .portfolio-print{padding:7px}
  .portfolio-print figcaption{min-height:43px;font-size:14px}
  .portfolio-expand{width:32px;height:32px}
  .portfolio-end{align-items:flex-start;flex-direction:column;gap:12px}
  .portfolio-end a{padding:10px 13px;font-size:12px}
 }
+@media(max-width:479px){
+ .portfolio-print{flex-basis:100%}
+}
 @media(prefers-reduced-motion:reduce){
- .portfolio-grid{scroll-behavior:auto}
- .portfolio-print img,.portfolio-expand,.portfolio-nav button,.portfolio-end a{transform:none!important;transition:none!important}
+ .portfolio-print img,.portfolio-expand,.portfolio-end a{transform:none!important;transition:none!important}
 }
