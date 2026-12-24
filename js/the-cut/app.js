@@ -496,28 +496,6 @@ function initGallery(){
  if(!dialog || !prints.length)return;
  const photo=$('.proof-photo',dialog);
  const status=$('[role="status"]',dialog);
- const track=$('#portfolio-track'),nav=$('.portfolio-nav');
- const prev=$('[data-portfolio-prev]'),next=$('[data-portfolio-next]');
- if(track&&nav&&prev&&next){
-  nav.hidden=false;
-  function syncRail(){
-   const max=Math.max(0,track.scrollWidth-track.clientWidth);
-   prev.disabled=track.scrollLeft<=2;
-   next.disabled=track.scrollLeft>=max-2;
-  }
-  function stepRail(direction){
-   const card=track.querySelector('.portfolio-print');
-   if(!card)return;
-   const gap=parseFloat(getComputedStyle(track).columnGap)||0;
-   track.scrollBy({left:direction*(card.getBoundingClientRect().width+gap),behavior:motion()?'smooth':'auto'});
-  }
-  on(prev,'click',()=>stepRail(-1));
-  on(next,'click',()=>stepRail(1));
-  on(track,'scroll',syncRail,{passive:true});
-  if('ResizeObserver' in window)new ResizeObserver(syncRail).observe(track);
-  else on(window,'resize',syncRail,{passive:true});
-  syncRail();
- }
  let current=0;
  function show(index){
   current=(index+prints.length)%prints.length;
