@@ -668,6 +668,45 @@ function initFloatCTA(){
  compact.addEventListener('change',update);update();
 }
 
+// Wait for both the opening cover and the hero's entrance to finish.
+function initHeroBookingSpotlight(){
+ const root=document.documentElement,actions=$('.hero-actions'),button=$('.hero-booking-primary');
+ if(!actions||!button||!motion()||location.hash||!root.classList.contains('motion-enabled')||!('MutationObserver' in window))return;
+ const controller=new AbortController(),{signal}=controller;
+ let overlay=null,timer=0,settled=false,started=false;
+ const observer=new MutationObserver(start);
+ function dismiss(){
+  if(settled)return;
+  settled=true;observer.disconnect();controller.abort();
+  clearTimeout(timer);overlay?.remove();
+ }
+ function start(){
+  if(settled||started||root.classList.contains('opening-active')||actions.dataset.reveal!=='done')return;
+  const rect=button.getBoundingClientRect();
+  if(window.__motionReleased||document.hidden||!motion()||scrollY>12||!rect.width||!rect.height||rect.top<0||rect.bottom>innerHeight||rect.left<0||rect.right>innerWidth){dismiss();return}
+  started=true;observer.disconnect();
+  overlay=document.createElement('div');
+  overlay.className='hero-booking-spotlight';
+  overlay.setAttribute('aria-hidden','true');
+  Object.assign(overlay.style,{
+   top:rect.top+'px',left:rect.left+'px',width:rect.width+'px',height:rect.height+'px',
+   borderRadius:getComputedStyle(button).borderRadius
+  });
+  overlay.addEventListener('animationend',dismiss,{once:true,signal});
+  document.body.append(overlay);
+  timer=setTimeout(dismiss,3200);
+ }
+ // Any intentional interaction takes priority over the introduction.
+ for(const type of ['pointerdown','keydown','resize','pagehide','wheel','touchmove'])window.addEventListener(type,dismiss,{passive:true,signal});
+ window.addEventListener('scroll',()=>{if(started||scrollY>12)dismiss()},{passive:true,signal});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)dismiss()},{signal});
+ reduce.addEventListener('change',dismiss,{signal});
+ button.addEventListener('pointerenter',()=>{if(started)dismiss()},{signal});
+ observer.observe(root,{attributes:true,attributeFilter:['class']});
+ observer.observe(actions,{attributes:true,attributeFilter:['data-reveal']});
+ start();
+}
+
 function boot(){
  initMobileMenu();
  initLocationMap();
@@ -680,6 +719,7 @@ function boot(){
  initReviews();
  initBooking();
  initFloatCTA();
+ initHeroBookingSpotlight();
  initEditorialMotion();
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});
