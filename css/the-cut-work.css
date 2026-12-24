@@ -174,3 +174,12 @@
 @media(prefers-reduced-motion:reduce){
  .portfolio-print img,.portfolio-expand,.portfolio-end a{transform:none!important;transition:none!important}
 }
+
+/* Section names lead, with their supporting phrases beneath. */
+.portfolio .portfolio-kicker{font-size:clamp(28px,4vw,56px);line-height:1.05;letter-spacing:-.04em}
+.portfolio .portfolio-heading h2{font-size:clamp(19px,2.2vw,32px);line-height:1.2;letter-spacing:-.035em}
+.hero-actions .button-light{min-height:56px;padding:15px 22px;font-size:clamp(14px,1.1vw,17px);border:2px solid #e9e3d8;background:#e9e3d8;color:#141412;font-weight:800}
+.hero-actions .button-light:hover,.hero-actions .button-light:focus-visible{background:#fff;color:#141412;outline:2px solid #e9e3d8;outline-offset:4px}
+main section:not(.hero):not(.portfolio) .eyebrow{font-size:clamp(23px,3vw,44px);line-height:1.1;letter-spacing:-.035em}
+main section:not(.hero):not(.portfolio) .eyebrow + h2{font-size:clamp(18px,2.1vw,30px);line-height:1.15}
+@media(max-width:600px){.portfolio .portfolio-kicker{font-size:clamp(26px,7vw,36px)}.portfolio .portfolio-heading h2{font-size:clamp(19px,5vw,24px)}main section:not(.hero):not(.portfolio) .eyebrow{font-size:clamp(23px,6vw,32px)}main section:not(.hero):not(.portfolio) .eyebrow + h2{font-size:clamp(18px,5vw,24px)}}
