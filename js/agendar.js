@@ -8,8 +8,7 @@ const $ = selector => document.querySelector(selector);
 const state = { service: null, professional: null, slot: null, filter: 'Todos', slots: [], busy: false, step:0, professionalChosen:false, dateChosen:false };
 const featured = ['cortee', 'barba-simples', 'comb-cort-barb-simples'];
 const servicePhotos={'barba-simples':'68eea85370f10.png','barboterapia':'68eea8a7cd8ee.png','comb-cort-barb-simples':'68eeb074b2ad5.png','corte-atipico':'6ace448d6d5a9.png','corte-infantil':'68eeafb152350.png','luzes':'68eeb0f543b19.png','platinado':'68eeb129440e1.png','selagem-g':'68eeb66e3ca34.png','selagem-p':'68eeb6ed1829e.png','sobrancelha':'68eeb16487fbe.png'};
-const serviceTools={Barba:'navalha',Corte:'tesoura',Tratamentos:'pulverizador',Cuidados:'pincel',Combos:'maquina',Acabamentos:'navalha'};
-function serviceImage(service){return servicePhotos[service.id]?'https://s3-sa-east-1.amazonaws.com/img-appbarber-appbeleza/srnavala-pqjj/'+servicePhotos[service.id]:'assets/images/the-cut/tools/'+(serviceTools[service.category]||'tesoura')+'.webp';}
+function serviceImage(service){return servicePhotos[service.id]?'https://s3-sa-east-1.amazonaws.com/img-appbarber-appbeleza/srnavala-pqjj/'+servicePhotos[service.id]:null;}
 const qs = new URLSearchParams(location.search);
 const tz = 'America/Recife';
 let sharedMode=false;
@@ -218,11 +217,11 @@ function serviceButton(service,main=false){
   button.className='bk-service'+(main?' bk-service-featured':'')+(pressed?' is-selected':'');
   button.dataset.id=service.id;if(!isPlan)button.setAttribute('aria-pressed',String(pressed));
   const info=document.createElement('span');info.className='bk-service-info';
-  const thumb=document.createElement('img');thumb.className='bk-service-thumb';thumb.src=serviceImage(service);thumb.alt='';thumb.loading='lazy';thumb.decoding='async';thumb.onerror=()=>{thumb.onerror=null;thumb.src='assets/images/the-cut/tools/'+(serviceTools[service.category]||'tesoura')+'.webp'};
+  const imageUrl=serviceImage(service);if(imageUrl){const thumb=document.createElement('img');thumb.className='bk-service-thumb';thumb.src=imageUrl;thumb.alt='';thumb.loading='lazy';thumb.decoding='async';thumb.onerror=()=>thumb.remove();info.append(thumb);}
   const text=document.createElement('span');text.className='bk-service-copy';
   const strong=document.createElement('strong');strong.textContent=service.name;
   const small=document.createElement('small');small.textContent=isPlan?'Uso ilimitado · Segunda a sexta':service.duration;
-  text.append(strong,small);info.append(thumb,text);
+  text.append(strong,small);info.append(text);
   const price=document.createElement('span');price.className='bk-service-meta';
   if(service.fromPrice){const from=document.createElement('small');from.textContent='A partir de';price.append(from);}
   const value=document.createElement('strong');value.textContent=plan?clubMoney(plan.price)+'/mês':service.price;price.append(value);
