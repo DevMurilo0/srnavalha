@@ -189,7 +189,7 @@ function setSelectionFeedback() {
 }
 function renderFilters() {
   const container = $('#bk-filters');
-  const categories = ['Todos','Corte','Barba','Combos','Acabamentos','Tratamentos','Cuidados','Assinantes'].filter(category=>category==='Todos'||services.some(service=>service.category===category));
+  const categories = ['Todos','Barba','Corte','Tratamentos','Cuidados','Combos','Acabamentos'].filter(category=>category==='Todos'||services.some(service=>service.category===category));
   container.replaceChildren(...categories.map(category => {
     const button = document.createElement('button');
     button.type = 'button';button.textContent = category;
@@ -245,6 +245,7 @@ function renderServices() {
   $('#bk-featured-group').hidden=!defaultList;
   $('#bk-featured').replaceChildren(...featured.map(id=>services.find(service=>service.id===id)).filter(Boolean).map(service=>serviceButton(service,true)));
   const selected=services.filter(service=>
+    service.category!=='Assinantes'&&
     (!defaultList||!featured.includes(service.id))&&
     (state.filter==='Todos'||service.category===state.filter)&&
     (!query||fold(service.name+' '+service.category+' '+service.description).includes(query))
@@ -252,7 +253,7 @@ function renderServices() {
   $('#bk-other-title').textContent=defaultList?'Outros serviços':query?'Resultados da busca':state.filter;
   $('#bk-service-count').textContent=selected.length+' '+(selected.length===1?'serviço':'serviços');
   const container=$('#bk-services'),fragment=document.createDocumentFragment();
-  const categories=['Corte','Barba','Combos','Acabamentos','Tratamentos','Cuidados','Assinantes'];
+  const categories=['Barba','Corte','Tratamentos','Cuidados','Combos','Acabamentos'];
   for(const category of categories){
     const group=selected.filter(service=>service.category===category).sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'));
     if(!group.length)continue;
