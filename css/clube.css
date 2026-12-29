@@ -122,3 +122,7 @@
 }
 @media(max-width:350px){.cl-header nav a:first-child{max-width:65px}.cl-header nav{gap:8px}.club-admin-row{grid-template-columns:1fr}.club-admin-stats{grid-template-columns:1fr}.cl-plan-price strong{font-size:31px}}
 @media(prefers-reduced-motion:reduce){.club-primary,.club-secondary{transition:none}}
+
+/* Arte original do clube nas opções de assinatura. */
+.cl-plan-emblem{display:block;width:78px;height:78px;object-fit:contain;border-radius:12px;background:#1b1a1a}
+@media(max-width:700px){.cl-plan-emblem{width:62px;height:62px}}

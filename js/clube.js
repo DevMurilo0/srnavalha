@@ -14,7 +14,7 @@ function render(){
   const db=readClub(),available=db.plans.filter(p=>p.enabled);
   $('#cl-plans').replaceChildren(...available.map(p=>{
    const card=h('article','cl-plan'+(p.id==='cabelo-barba'?' cl-plan-dark':''));
-   const head=h('div','cl-plan-top'),img=h('img','cl-plan-tool');img.src='assets/images/the-cut/tools/'+p.tool+'.webp';img.alt='';img.onerror=()=>img.hidden=true;
+   const head=h('div','cl-plan-top'),img=h('img','cl-plan-emblem');img.src='https://s3-sa-east-1.amazonaws.com/img-appbarber-appbeleza/srnavala-pqjj/68ded7f2773f4.png';img.alt='';img.loading='lazy';img.onerror=()=>{img.hidden=true};
    head.append(img);card.append(head,h('h3','',p.name));
    const value=h('div','cl-plan-price');value.append(h('strong','',money(p.price)),h('span','','/mês'));card.append(value,h('p','cl-plan-service',p.service+' · '+p.minutes+' min'));
    const list=h('ul','cl-benefits');for(const t of ['Uso ilimitado','100% de cobertura do serviço','Segunda a sexta-feira'])list.append(h('li','',t));card.append(list);
