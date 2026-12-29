@@ -178,7 +178,35 @@ function normalizedPhone(value) {
   return null;
 }
 function invalidateRequest() { updateSummary(); }
-let profile,memberPlan,clubBooking=false;
+let profile,memberPlan,clubBooking=false,alternateContact=false;
+function savedContact(){
+ const validPhone=profile?.phone&&normalizedPhone(profile.phone);
+ return {name:profile?.name||'',phone:validPhone?profile.phone:'(81) 90000-0000',demoPhone:!validPhone}
+}
+function setMemberContact(alternate=false){
+ if(!clubBooking||!profile)return;
+ alternateContact=alternate;
+ const saved=savedContact();
+ $('#bk-saved-contact').hidden=alternate;
+ $('#bk-contact-fields').hidden=!alternate;
+ $('#bk-alternate-contact').hidden=false;
+ $('#bk-alternate-contact').setAttribute('aria-expanded',String(alternate));
+ $('#bk-alternate-contact').textContent=alternate?'Usar os dados da minha conta':'Usar outro nome e telefone';
+ $('#bk-saved-name').textContent=saved.name;
+ $('#bk-saved-phone').textContent=saved.phone;
+ $('#bk-demo-phone').hidden=!saved.demoPhone;
+ $('#bk-name').value=alternate?'':saved.name;
+ $('#bk-phone').value=alternate?'':saved.phone;
+ $('.bk-consent').hidden=true;
+ $('#bk-consent').checked=true;
+ $('.bk-form-local-note').hidden=true;
+ $('#bk-member-consent').hidden=false;
+ $('#bk-contact-title').textContent='Finalizar agendamento';
+ $('[data-book-step="4"]').textContent='Finalizar';
+ $('#bk-contact-heading p').textContent=alternate?'Informe os dados deste atendimento.':'Confira os dados da sua conta e confirme o horário.';
+ $('#bk-name').removeAttribute('aria-invalid');$('#bk-phone').removeAttribute('aria-invalid');$('#bk-form-error').textContent='';
+}
+
 function syncMember(){
  if(!connectionKnown||sharedMode)return;
  try{
@@ -197,8 +225,9 @@ function syncMember(){
  const btn=$('.member-entry-secondary');
  btn.href='agendar.html#escolhas';btn.textContent='Usar meu plano →'
  }
- if(!$('#bk-name').value)$('#bk-name').value=profile.name;
- if(!$('#bk-phone').value)$('#bk-phone').value=profile.phone||'(81) 90000-0000';
+ if(clubBooking)setMemberContact(false);
+ else{if(!$('#bk-name').value)$('#bk-name').value=profile.name;
+ if(!$('#bk-phone').value)$('#bk-phone').value=profile.phone||'(81) 90000-0000';}
  }catch{profile=null;memberPlan=null}
 }
 function isPlanService(id){return clubBooking&&id===serviceId(memberPlan)}
@@ -222,7 +251,7 @@ function updateSummary() {
    const match=statusOf(memberPlan)==='active'&&serviceId(memberPlan)===state.service.id;
    const free=included();
    note.classList.toggle('avulso',!free&&(!match||state.dateChosen));
-   note.textContent=free?'Incluído na assinatura · R$ 0,00 neste atendimento':match&&!state.dateChosen?'Plano válido de segunda a sexta, antes de '+dateLabel(memberPlan.validUntil)+'.':'Atendimento avulso · '+state.service.price+' · Seu plano não cobre esta escolha.';
+   note.textContent=free?'Incluído na assinatura · R$ 0,00 neste atendimento':match&&!state.dateChosen?'Plano válido de segunda a sexta, antes de '+dateLabel(memberPlan.validUntil)+'.':'Atendimento avulso · '+(state.service.fromPrice?'A partir de ':'')+state.service.price+' · Seu plano não cobre esta escolha.';
    if(planBooking()&&match&&!state.dateChosen){$('#bk-recap-price').textContent='Incluído no plano em dias úteis';$('#bk-mobile-recap').textContent=state.service.name+' · Incluído no plano'}
    if(free){$('#bk-recap-price').textContent='Incluído no plano · R$ 0,00';$('#bk-mobile-recap').textContent=state.service.name+' · Incluído no plano'}
   }
@@ -231,7 +260,7 @@ function updateSummary() {
   const submit = $('#bk-submit');
   submit.disabled = !canBook;
   syncProgress();
-  submit.querySelector('.bk-submit-label').textContent = requestInFlight ? 'Enviando…' : sharedMode ? 'Solicitar agendamento' : 'Salvar teste local';
+  submit.querySelector('.bk-submit-label').textContent = requestInFlight ? 'Enviando…' : sharedMode ? 'Solicitar agendamento' : clubBooking?'Finalizar agendamento':'Salvar teste local';
 }
 function formatHour(iso) {
   return new Intl.DateTimeFormat('pt-BR', { timeZone: tz, hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(iso));
@@ -529,6 +558,7 @@ function validateFields() {
 async function submitBooking(event) {
   event.preventDefault();
   if (state.step!==4 || requestInFlight || agendaLoading || !connectionKnown) return;
+  if(clubBooking&&!alternateContact){const saved=savedContact();$('#bk-name').value=saved.name;$('#bk-phone').value=saved.phone;}
   if(planBooking()&&!included()){$('#bk-form-error').textContent='O plano não cobre esta data. Escolha outro dia.';return}
   const problem = validateFields();
   if (problem) {
@@ -625,6 +655,7 @@ $('#bk-date').addEventListener('change', () => {
 $('#bk-slot-retry').addEventListener('click', refreshSlots);
 for (const input of ['#bk-name','#bk-phone','#bk-consent']) $(input).addEventListener('input', () => {$(input).removeAttribute('aria-invalid');$('#bk-form-error').textContent='';invalidateRequest()});
 $('#bk-form').addEventListener('submit', submitBooking);
+$('#bk-alternate-contact').addEventListener('click',()=>{if(!clubBooking||requestInFlight)return;setMemberContact(!alternateContact);updateSummary();if(alternateContact)$('#bk-name').focus()});
 $('#bk-new-booking').addEventListener('click', () => location.assign('agendar.html'));
 window.addEventListener('storage', e => {
   if(!sharedMode&&e.key==='sn:perfil:1'){location.reload();return}

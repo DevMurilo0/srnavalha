@@ -21,7 +21,7 @@ function render(message=''){
  view.innerHTML=`<div class="auth-layout"><section class="auth-form"><h1>${newUser?'Crie sua conta.':'Entre na sua conta.'}</h1>
  ${plan?row(plan.name,money(plan.price)+' por mês · Entre para continuar'):''}
  <p class="member-muted">Acompanhe seus horários e a sua assinatura.</p>
- <form id="account">${newUser?'<label>Nome<input name="customer" required maxlength="70" minlength="2" placeholder="Lucas Silva" autocomplete="off"></label>':''}
+ <form id="account">${newUser?'<label>Nome<input name="customer" required maxlength="70" minlength="2" placeholder="Lucas Silva" autocomplete="off"></label><label>WhatsApp com DDD (opcional)<input name="phone" type="tel" inputmode="tel" maxlength="20" placeholder="(81) 90000-0000" autocomplete="off"></label>':''}
  <label>E-mail<input name="email" type="email" required maxlength="100" placeholder="lucas@example.com" autocomplete="off"></label>
  <label>Senha de teste<input name="password" type="password" required minlength="6" placeholder="••••••" autocomplete="off"></label>
  <p class="auth-hint">Use um e-mail fictício e a senha de demonstração <strong>123456</strong>. Nenhuma senha real será armazenada.</p>
@@ -82,7 +82,7 @@ view.onsubmit=e=>{
  if(e.target.id==='profile-form'){try{updateProfile(data.get('customer'),data.get('phone'));render('Dados atualizados.')}catch(err){notify(err.message)}return}
  if(e.target.id!=='account')return;
  const email=data.get('email').trim().toLowerCase();
- try{if(data.get('password')!==demoPassword)throw Error('Use a senha de teste 123456.');if(mode==='new')signup(data.get('customer'),email);
+ try{if(data.get('password')!==demoPassword)throw Error('Use a senha de teste 123456.');if(mode==='new'){const phone=String(data.get('phone')||'').replace(/\D/g,'');if(phone&&!/^\d{10,11}$/.test(phone))throw Error('Confira o telefone fictício com DDD.');signup(data.get('customer'),email);if(phone)updateProfile(data.get('customer'),phone);}
  else{const p=profiles().find(x=>x.email===email);if(!p)throw Error('Perfil não encontrado. Clique em Criar conta.');enter(p.id)}
  transition()}catch(err){notify(err.message)}
 };

@@ -111,3 +111,29 @@
 .booking-club .bk-auto .bk-day[aria-pressed=true],.booking-club .bk-auto .bk-slot[aria-pressed=true]{background:#eae6dd;border-color:#eae6dd;color:#222}
 @media(max-width:760px){.booking-club .club-booking-hero{gap:10px 12px;padding-bottom:12px}.booking-club .bk-auto .club-included-service{min-height:72px;padding:10px}.booking-club .bk-auto .club-included-service .bk-service-info strong{font-size:15px}.booking-club .bk-auto .club-included-service .bk-service-meta strong{font-size:10px;padding:5px 7px}.booking-club .club-active{padding-left:5px;margin-left:5px}}
 @media(prefers-reduced-motion:reduce){.booking-club .bk-auto .bk-service{transition:none}}
+
+/* Finalização rápida e contraste em marfim no clube. */
+.bk-contact-fields{display:contents}
+#bk-contact-fields[hidden],#bk-saved-contact[hidden],#bk-alternate-contact[hidden],#bk-member-consent[hidden],.bk-consent[hidden],.bk-form-local-note[hidden],#bk-demo-phone[hidden]{display:none!important}
+.booking-club .bk-auto .club-included-service{background:#eeeae2;border-color:#eeeae2;color:#222}
+.booking-club .bk-auto .club-included-service:hover,.booking-club .bk-auto .club-included-service[aria-pressed=true]{background:#fffcf5;border-color:#fff;color:#171717}
+.booking-club .bk-auto .club-included-service .bk-service-info strong{color:#222}
+.booking-club .bk-auto .club-included-service .bk-service-info small{color:#625f59}
+.booking-club .bk-auto .club-included-service .bk-service-meta strong{background:#242424;color:#f8f5ee!important}
+.booking-club .bk-auto .club-included-service .bk-service-check{border-color:#8d8980;color:#292929}
+.booking-club .bk-auto .bk-ticket-top{background:#eae6dd;color:#292929;border-color:#eae6dd;border-radius:7px 7px 0 0}
+.booking-club .bk-auto .bk-ticket-top span{color:#292929}
+.booking-club .club-account-link{background:#eae6dd;color:#222;border-color:#eae6dd}
+.booking-club .club-account-link:hover{background:#fff;color:#222}
+.booking-club .bk-saved-contact{display:flex;align-items:center;gap:16px;padding:21px 22px;border:1px solid #eeeae2;border-radius:7px;background:#eeeae2;color:#232323;grid-column:1/-1}
+.booking-club .bk-contact-badge{display:grid;place-items:center;border:1px solid #a8a398;border-radius:50%;width:40px;height:40px;flex:none;color:#292929;font-size:19px}
+.booking-club .bk-saved-contact>div:last-child{display:grid;gap:5px;min-width:0}
+.booking-club .bk-saved-contact strong{font-size:19px;line-height:1.25;color:#222;overflow-wrap:anywhere}
+.booking-club .bk-saved-contact span{font-size:14px;color:#4f4d48}
+.booking-club .bk-saved-contact small{font-size:11px;color:#68655e}
+.booking-club .bk-member-consent{font-size:12px;line-height:1.55;color:#c6c3bb;margin:8px 0;grid-column:1/-1}
+.booking-club #bk-alternate-contact{border:0;border-bottom:1px solid #8e8980;background:transparent;color:#eeeae2;text-align:center;justify-self:center;padding:10px 2px;min-height:44px;font:650 13px/1.4 var(--body);grid-column:1/-1}
+.booking-club #bk-alternate-contact:hover{color:#fff;border-color:#fff}
+.booking-club .bk-auto #bk-step-4 #bk-submit{background:#eeeae2;color:#222;border-color:#eeeae2}
+.booking-club .bk-auto #bk-step-4 #bk-submit:not(:disabled):hover{background:#fff;color:#171717}
+@media(max-width:760px){.booking-club .bk-saved-contact{padding:16px;gap:12px}.booking-club .bk-saved-contact strong{font-size:17px}.booking-club .bk-contact-badge{width:34px;height:34px}.booking-club .bk-auto .bk-ticket-top{border-radius:0}}

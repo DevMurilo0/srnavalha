@@ -15,8 +15,8 @@
   <link rel="stylesheet" href="css/the-cut-booking-icons.css">
   <link rel="stylesheet" href="css/agendar-direto.css?v=20261224-default-any">
   <link rel="stylesheet" href="css/clube.css?v=1">
-  <link rel="stylesheet" href="css/conta-entrada.css?v=9">
-  <script type="module" src="js/agendar.js?v=clube-demo-8"></script>
+  <link rel="stylesheet" href="css/conta-entrada.css?v=10">
+  <script type="module" src="js/agendar.js?v=clube-demo-9"></script>
 </head>
 <body>
   <a href="#agendamento" class="bk-skip">Ir para o agendamento</a>
@@ -90,15 +90,20 @@
               <p>Informe seu nome e WhatsApp para concluir.</p>
             </div>
             <form id="bk-form" class="bk-form" novalidate>
+              <div id="bk-saved-contact" class="bk-saved-contact" hidden><div class="bk-contact-badge" aria-hidden="true">✓</div><div><small>Dados da sua conta</small><strong id="bk-saved-name"></strong><span id="bk-saved-phone"></span><small id="bk-demo-phone" hidden>Telefone fictício da demonstração</small></div></div>
+              <div id="bk-contact-fields" class="bk-contact-fields">
               <label for="bk-name">Nome completo</label>
               <input class="bk-name" aria-describedby="bk-form-error" id="bk-name" name="name" type="text" minlength="2" maxlength="70" autocomplete="name" placeholder="Digite seu nome" required>
               <label for="bk-phone">WhatsApp com DDD</label>
               <input class="bk-name" aria-describedby="bk-form-error" id="bk-phone" name="phone" type="tel" inputmode="tel" maxlength="20" autocomplete="tel" placeholder="(81) 99999 9999" required>
 
+              </div>
               <label class="bk-consent"><input type="checkbox" id="bk-consent" required><span>Leia as condições do agendamento antes de continuar.</span></label>
               <p class="bk-form-local-note">Verificando o modo de agendamento.</p>
+              <p class="bk-member-consent" id="bk-member-consent" hidden>Ao finalizar, você confirma os dados acima e entende que esta é uma simulação sem reserva real.</p>
               <p class="bk-form-error" id="bk-form-error" role="alert" aria-live="assertive"></p>
               <button type="submit" id="bk-submit" class="bk-form-submit" hidden disabled><span class="bk-submit-label">Concluir agendamento</span><span aria-hidden="true">→</span></button>
+              <button type="button" id="bk-alternate-contact" class="bk-alternate-contact" aria-expanded="false" aria-controls="bk-contact-fields" hidden>Usar outro nome e telefone</button>
               
             </form>
           </section>

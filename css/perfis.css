@@ -106,3 +106,10 @@
 .member-active #view .member-plan-top{color:#d3cec4}
 .member-active #view .member-plan-card p{color:#c7c3ba}
 .member-active :focus-visible{outline-color:#eae6dd}
+
+.member-active #view .membership-pass{background:#eeeae2;color:#222;border-color:#eeeae2}
+.member-active #view .membership-pass .pass-info h2{color:#222}
+.member-active #view .membership-pass .pass-info p{color:#56524b}
+.member-active #view .membership-pass .pass-info img{filter:brightness(.25)}
+.member-active #view .membership-pass .member-button-light{background:#252525;color:#f5f2eb!important;border-color:#252525}
+.member-active #view .membership-pass .member-button-light:hover{background:#3b3b3b;color:#fff!important;border-color:#3b3b3b}
