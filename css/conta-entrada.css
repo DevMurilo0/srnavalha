@@ -137,3 +137,16 @@
 .booking-club .bk-auto #bk-step-4 #bk-submit{background:#eeeae2;color:#222;border-color:#eeeae2}
 .booking-club .bk-auto #bk-step-4 #bk-submit:not(:disabled):hover{background:#fff;color:#171717}
 @media(max-width:760px){.booking-club .bk-saved-contact{padding:16px;gap:12px}.booking-club .bk-saved-contact strong{font-size:17px}.booking-club .bk-contact-badge{width:34px;height:34px}.booking-club .bk-auto .bk-ticket-top{border-radius:0}}
+
+/* Branco óptico em superfícies pontuais, sem halo ou efeitos luminosos. */
+.booking-club{--club-white:#fffdf9;--club-white-hover:#fff}
+.booking-club .club-member-identity p{display:inline-flex;align-items:center;flex-wrap:wrap;gap:8px;padding:5px 7px 5px 10px;border:1px solid #777571;border-radius:5px;background:#292929;color:#fffdf9;font-size:13px;line-height:1.25}
+.booking-club #club-plan-name{color:#fffdf9;font-weight:800;letter-spacing:-.015em}
+.booking-club .club-active{margin:0;padding:4px 8px;border:0;border-radius:3px;background:var(--club-white);color:#202020;font-size:10px;font-weight:800;letter-spacing:.025em}
+.booking-club .club-account-link,.booking-club .bk-auto .club-included-service,.booking-club .bk-auto .bk-ticket-top,.booking-club .bk-saved-contact{background:var(--club-white);border-color:var(--club-white)}
+.booking-club .club-account-link:hover,.booking-club .bk-auto .club-included-service:hover,.booking-club .bk-auto .club-included-service[aria-pressed=true]{background:var(--club-white-hover);border-color:var(--club-white-hover)}
+.booking-club .bk-auto .bk-filters button[aria-pressed=true],.booking-club .bk-auto .bk-team-choice .bk-prof[aria-pressed=true],.booking-club .bk-auto #bk-step-2 .bk-day[aria-pressed=true],.booking-club .bk-auto #bk-step-3 .bk-slot[aria-pressed=true],.booking-club .bk-auto .bk-confirm-pro,.booking-club .bk-auto #bk-step-4 #bk-submit{background:var(--club-white);border-color:var(--club-white);color:#202020}
+.booking-club .bk-auto-progress button[aria-current=step]{color:#fffdf9;border-color:#fffdf9}
+.booking-club .bk-auto .bk-service.club-included-service .bk-service-meta strong{background:#242424;color:#fffdf9!important}
+.booking-club .bk-auto #bk-step-4 #bk-submit:not(:disabled):hover{background:#fff;border-color:#fff}
+@media(max-width:760px){.booking-club .club-member-identity p{gap:5px;padding:4px 5px 4px 7px;font-size:11px}.booking-club .club-active{font-size:9px;padding:3px 5px}.booking-club .club-member-identity h1{margin-bottom:5px}}

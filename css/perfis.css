@@ -113,3 +113,8 @@
 .member-active #view .membership-pass .pass-info img{filter:brightness(.25)}
 .member-active #view .membership-pass .member-button-light{background:#252525;color:#f5f2eb!important;border-color:#252525}
 .member-active #view .membership-pass .member-button-light:hover{background:#3b3b3b;color:#fff!important;border-color:#3b3b3b}
+
+.member-active #view .membership-pass{background:#fffdf9;border-color:#fffdf9}
+.member-active #view .member-pill.active,.member-active #view .account-nav button[aria-current=page],.member-active #view .member-button,.member-active #view .member-button-light,.member-active #view .account-panel .member-button-light,.member-active #view .account-overview .member-box .member-button-light{background:#fffdf9;border-color:#fffdf9;color:#202020!important}
+.member-active #view .membership-pass .member-button-light{background:#252525;border-color:#252525;color:#fffdf9!important}
+.member-active #view .membership-pass .member-button-light:hover{background:#3b3b3b;border-color:#3b3b3b;color:#fff!important}
