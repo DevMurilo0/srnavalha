@@ -65,7 +65,7 @@ function maxStep(){
 }
 function validSelectedDay(){
  const field=$('#bk-date'),day=field.value;
- return Boolean(day&&day>=dateAtRecife()&&day<=addDays(dateAtRecife(),30)&&new Date(day+'T12:00:00Z').getUTCDay()!==0);
+ return Boolean(day&&day>=dateAtRecife()&&day<=addDays(dateAtRecife(),30)&&new Date(day+'T12:00:00Z').getUTCDay()!==0&&(!clubBooking||covered(memberPlan,serviceId(memberPlan),day)));
 }
 function syncProgress(){
  const max=maxStep();
@@ -178,11 +178,16 @@ function normalizedPhone(value) {
   return null;
 }
 function invalidateRequest() { updateSummary(); }
-let profile,memberPlan;
+let profile,memberPlan,clubBooking=false;
 function syncMember(){
  if(!connectionKnown||sharedMode)return;
  try{
  profile=current();memberPlan=subscription(profile);
+ clubBooking=Boolean(memberPlan&&statusOf(memberPlan)==='active'&&qs.get('modo')!=='avulso'&&(!qs.get('servico')||qs.get('servico')===serviceId(memberPlan)));
+ document.body.classList.toggle('booking-club',clubBooking);
+ const club=$('#club-hero');club.hidden=!clubBooking;
+ if(clubBooking){$('#club-greeting').textContent=profile.name.split(' ')[0]+', seu próximo corte.';$('#club-plan-name').textContent=memberPlan.plan.name;$('#club-validity').textContent='Segunda a sexta · Até '+dateLabel(memberPlan.validUntil);}
+ renderServices();renderDays();
  if(!profile)return;
  const name=$('.member-entry-copy strong'),desc=$('.member-entry-copy p');
  name.textContent='Olá, '+profile.name.split(' ')[0]+'.';
@@ -193,7 +198,7 @@ function syncMember(){
  btn.href='agendar.html?servico='+serviceId(memberPlan)+'#escolhas';btn.textContent='Usar meu plano →'
  }
  if(!$('#bk-name').value)$('#bk-name').value=profile.name;
- if(!$('#bk-phone').value)$('#bk-phone').value='(81) 90000-0000';
+ if(!$('#bk-phone').value)$('#bk-phone').value=profile.phone||'(81) 90000-0000';
  }catch{profile=null;memberPlan=null}
 }
 function included(){return state.dateChosen&&covered(memberPlan,state.service?.id,$('#bk-date').value)}
@@ -216,6 +221,7 @@ function updateSummary() {
    const free=included();
    note.classList.toggle('avulso',!free&&(!match||state.dateChosen));
    note.textContent=free?'Incluído na assinatura · R$ 0,00 neste atendimento':match&&!state.dateChosen?'Plano válido de segunda a sexta, antes de '+dateLabel(memberPlan.validUntil)+'.':'Atendimento avulso · '+state.service.price+' · Seu plano não cobre esta escolha.';
+   if(clubBooking&&match&&!state.dateChosen){$('#bk-recap-price').textContent='Incluído no plano em dias úteis';$('#bk-mobile-recap').textContent=state.service.name+' · Incluído no plano'}
    if(free){$('#bk-recap-price').textContent='Incluído no plano · R$ 0,00';$('#bk-mobile-recap').textContent=state.service.name+' · Incluído no plano'}
   }
   const canBook = Boolean(state.step===4 && connectionKnown && !agendaLoading && state.service && state.slot && !requestInFlight);
@@ -273,7 +279,7 @@ function serviceButton(service,main=false){
   text.append(strong,small);info.append(text);
   const price=document.createElement('span');price.className='bk-service-meta';
   if(service.fromPrice){const from=document.createElement('small');from.textContent='A partir de';price.append(from);}
-  const value=document.createElement('strong');value.textContent=plan?clubMoney(plan.price)+'/mês':service.price;price.append(value);
+  const value=document.createElement('strong');value.textContent=clubBooking&&service.id===serviceId(memberPlan)?'Incluído':plan?clubMoney(plan.price)+'/mês':service.price;price.append(value);
   const check=document.createElement('span');check.className='bk-service-check';check.setAttribute('aria-hidden','true');
   check.textContent=pressed?'✓':service.category==='Assinantes'?'↗':'›';
   button.append(info,price,check);
@@ -293,6 +299,13 @@ function serviceButton(service,main=false){
   return button;
 }
 function renderServices() {
+  if(clubBooking){
+   const service=services.find(x=>x.id===serviceId(memberPlan));
+   $('#bk-featured-group').hidden=false;$('#bk-featured-title').textContent='Incluído na sua assinatura';
+   $('#bk-featured').replaceChildren(...(service?[serviceButton(service,true)]:[]));
+   $('#bk-services').replaceChildren();$('#bk-empty').hidden=true;return
+  }
+  $('#bk-featured-title').textContent='Principais';
   const query=fold($('#bk-search').value.trim());
   const defaultList=state.filter==='Todos'&&!query;
   $('#bk-featured-group').hidden=!defaultList;
@@ -410,7 +423,7 @@ function renderDays() {
     button.dataset.day = date;
     button.setAttribute('aria-pressed', String(date === chosen));
     button.setAttribute('aria-label', (index===0?'Hoje, ':'')+readableDate(date));
-     button.disabled=new Date(date+'T12:00:00Z').getUTCDay()===0;
+     button.disabled=new Date(date+'T12:00:00Z').getUTCDay()===0||(clubBooking&&!covered(memberPlan,serviceId(memberPlan),date));
     const heading = document.createElement('span');
     heading.textContent = index === 0 ? 'HOJE' : weekday.toUpperCase();
     const number = document.createElement('strong');
@@ -473,8 +486,8 @@ async function refreshSlots() {
  if(!state.service){status.textContent='Escolha o serviço para visualizar os horários.';setSelectionFeedback();return;}
  if(state.service.category==='Assinantes'){status.textContent='Escolha um serviço avulso para agendar.';setSelectionFeedback();return;}
  if(!state.professionalChosen||!state.dateChosen){status.textContent='Escolha o profissional e a data para consultar os horários.';setSelectionFeedback();return;}
- if(!day||!$('#bk-date').checkValidity()||day<dateAtRecife()||day>addDays(dateAtRecife(),30)||new Date(day+'T12:00:00Z').getUTCDay()===0){
-  status.textContent='Escolha uma data válida de segunda a sábado.';setSelectionFeedback();return;
+ if((clubBooking&&!covered(memberPlan,state.service.id,day))||!day||!$('#bk-date').checkValidity()||day<dateAtRecife()||day>addDays(dateAtRecife(),30)||new Date(day+'T12:00:00Z').getUTCDay()===0){
+  status.textContent=clubBooking?'Escolha um dia útil dentro da vigência do plano.':'Escolha uma data válida de segunda a sábado.';setSelectionFeedback();return;
  }
  let slots=availableSlots(state.service.id,day,state.professional?.id||null,sharedMode);
  if(sharedMode){
@@ -517,6 +530,7 @@ function validateFields() {
 async function submitBooking(event) {
   event.preventDefault();
   if (state.step!==4 || requestInFlight || agendaLoading || !connectionKnown) return;
+  if(clubBooking&&!included()){$('#bk-form-error').textContent='O plano não cobre esta data. Escolha outro dia.';return}
   const problem = validateFields();
   if (problem) {
     showStatus(problem, 'warning');
@@ -607,7 +621,7 @@ $('#bk-search').addEventListener('input', () => {
 $('#bk-date').addEventListener('change', () => {
   state.dateChosen=validSelectedDay();
   renderDays();refreshSlots();
-  if(state.dateChosen)showStep(3);else $('#bk-inline-error').textContent='Escolha uma data válida de segunda a sábado.';
+  if(state.dateChosen)showStep(3);else $('#bk-inline-error').textContent=clubBooking?'Escolha um dia útil dentro da vigência do plano.':'Escolha uma data válida de segunda a sábado.';
 });
 $('#bk-slot-retry').addEventListener('click', refreshSlots);
 for (const input of ['#bk-name','#bk-phone','#bk-consent']) $(input).addEventListener('input', () => {$(input).removeAttribute('aria-invalid');$('#bk-form-error').textContent='';invalidateRequest()});
@@ -615,7 +629,7 @@ $('#bk-form').addEventListener('submit', submitBooking);
 $('#bk-new-booking').addEventListener('click', () => location.assign('agendar.html'));
 window.addEventListener('storage', e => {
   if(!sharedMode&&e.key==='sn:perfil:1'){location.reload();return}
-  if(!sharedMode&&e.key==='srnavalha:clube-demo:v1'){syncMember();updateSummary()}
+  if(!sharedMode&&e.key==='srnavalha:clube-demo:v1'){location.reload();return}
   if (e.key === BOOKING_STORAGE_KEY && !$('#escolhas').hidden) refreshSlots();
 });
 window.addEventListener('pageshow', event => {

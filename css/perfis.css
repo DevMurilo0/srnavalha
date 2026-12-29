@@ -28,3 +28,50 @@
 #view summary{cursor:pointer;font-weight:700;padding:10px 0}
 #view .member-muted{color:#635c52}
 @media(max-width:760px){#view .member-grid{grid-template-columns:1fr;gap:14px;margin:16px 0}#view .cover{min-height:170px;padding:16px;grid-row:1;flex-direction:row;align-items:center;gap:16px;justify-content:start;background-image:linear-gradient(90deg,#161414e6,#16141465),url('../assets/images/the-cut/portfolio/navalha-480.webp')}#view .cover img{width:76px;margin:0}#view .cover h2{font-size:23px;margin:0}.club-strip{gap:6px}#view .member-box{padding:18px}#view .cluster{gap:12px}.member-main{padding-top:18px}}
+
+/* A identidade do clube usa fotografia da casa, papel e tinta. */
+.member-page{background:#efede6}
+.member-main{max-width:1280px}
+#view .auth-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.95fr);margin:26px 0;min-height:580px;border:1px solid #d4d0c5}
+#view .auth-form{background:#fbfaf6;padding:clamp(24px,4vw,57px)}
+#view .auth-form h1{font-size:clamp(32px,4vw,50px);max-width:430px}
+#view .auth-form p{font-size:13px}
+#view .auth-form input{border-radius:0}
+#view .auth-submit{width:100%;justify-content:space-between;border-radius:0}
+#view .auth-hint{color:#6b655c;font-size:12px!important}
+#view .auth-alternatives{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:23px 0 14px}
+#view .auth-alternatives>span{grid-column:1/-1;color:#6b655c;font-size:12px;text-align:center}
+#view .auth-alternatives button{border:1px solid #d4d0c5;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:9px;min-height:46px;padding:8px;font-size:14px;font-weight:700}
+.provider-symbol{font-size:18px}
+#view .auth-switch{margin:10px 0;color:#55514a}
+#view .demo-access{border-top:1px solid #dedbd1;margin-top:22px;font-size:12px}
+#view .auth-art{background:#252320 url('../assets/images/the-cut/portfolio/navalha-800.webp') center 45%/cover;display:flex;align-items:end;min-height:450px}
+#view .auth-art>div{background:#181816ed;color:#f2efe5;padding:26px 34px;width:100%;display:flex;align-items:center;gap:22px}
+#view .auth-art img{width:96px;max-width:25%}
+#view .auth-art p{font-size:clamp(24px,3vw,38px);line-height:1.1;font-weight:800;letter-spacing:-.04em;margin:0}
+#view .auth-art em{font:normal .8em MemberSerif,Georgia,serif;color:#e3ded2}
+#view .account-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:28px 0}
+#view .account-heading h1{margin-bottom:2px}
+#view .account-heading p{margin:0;color:#6a655a;font-size:13px}
+.account-shell{display:grid;grid-template-columns:196px minmax(0,1fr);gap:28px}
+#view .account-nav{display:flex;flex-direction:column;align-self:start;border-top:1px solid #aaa69c}
+#view .account-nav button{border-bottom:1px solid #ccc8bd;min-height:46px;text-decoration:none;text-align:left;padding:12px;font-weight:700;font-size:14px}
+#view .account-nav button[aria-current="page"]{background:#242321;color:#f7f4ec}
+#view .account-content{min-width:0}
+#view .account-content .member-grid{margin:0;align-items:stretch}
+#view .account-panel{border-radius:0;min-height:260px}
+#view .account-panel .member-button-light,#view .account-overview .member-box .member-button-light{background:#242321;color:#fff!important;border-color:#242321;width:fit-content}
+#view .account-panel h3{font-size:16px;margin:26px 0 8px}
+#view .membership-pass{box-sizing:border-box;position:relative;min-height:360px;display:flex;flex-direction:column;background:#232321;color:#f4f1e7;overflow:hidden;border:1px solid #292824}
+.pass-photo{height:155px;background:url('../assets/images/the-cut/portfolio/navalha-800.webp') center 40%/cover;filter:grayscale(1)}
+.pass-info{padding:22px 26px;position:relative}
+#view .pass-info img{position:absolute;right:22px;top:-54px;width:88px;background:#232321;padding:5px;border:1px solid #f4f1e750}
+#view .pass-info>span{font-size:10px;letter-spacing:.14em}
+#view .pass-info h2{font-family:MemberSerif,Georgia,serif;font-weight:400;font-size:clamp(24px,3vw,32px);margin:15px 0 4px}
+#view .pass-info p{font-size:13px;color:#cfccc1;margin:8px 0}
+#view .membership-pass .member-button-light,#view .member-plan-card .member-button-light{background:#efede5;border:1px solid #efede5;color:#1e1e1b!important;border-radius:0}
+#view .member-plan-card,#view .member-box{border-radius:0}
+#view #profile-form{max-width:500px}
+#ask select{display:block;margin:12px 0;padding:10px;width:100%}
+@media(max-width:980px){.account-shell{grid-template-columns:1fr;gap:16px}#view .account-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid #ccc8bd}#view .account-nav button{text-align:center;border-bottom:1px solid #ccc8bd;padding:9px 5px;font-size:13px}}
+@media(max-width:760px){#view .auth-layout{grid-template-columns:1fr;min-height:0;margin:16px 0}#view .auth-art{grid-row:1;min-height:180px}#view .auth-art>div{padding:16px;background:#181816d9}#view .auth-art img{width:64px}#view .auth-form{padding:22px 18px}#view .account-content .member-grid{grid-template-columns:1fr}#view .account-heading{margin:16px 0}#view .account-heading h1{font-size:30px}#view .pass-photo{height:145px}#view .membership-pass{min-height:0}#view .account-panel .line{align-items:start}#view .account-panel .line .cluster{flex-basis:100%}}
