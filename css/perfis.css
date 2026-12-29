@@ -80,17 +80,29 @@
 #view .pass-info{padding:30px;min-height:220px;display:flex;flex-direction:column;justify-content:end}
 #view .pass-info img{position:static;width:72px;border:0;padding:0;margin:0 0 16px;background:transparent}
 #view .pass-info .member-button{margin-top:18px}
-.member-page.member-active{background:#181917;color:#f0eee8;color-scheme:dark}
-.member-active .club-strip{border-color:#3d4038;color:#b8bbae}
-.member-active #view .account-heading p,.member-active #view .member-muted,.member-active #view .line small{color:#b9bdb0}
-.member-active #view .account-nav,.member-active #view .account-nav button,.member-active #view .line{border-color:#454940}
-.member-active #view .account-nav button[aria-current=page]{background:#e5e8dc;color:#20241c}
-.member-active #view .member-box,.member-active #view .member-plan-card,.member-active #view .membership-pass{background:#242720;border-color:#454940;color:#f0eee8}
-.member-active #view .member-plan-card p{color:#c7ccbd}
-.member-active #view input,.member-active #view select{background:#181917;border-color:#62665b;color:#f0eee8}
-.member-active #view .member-button,.member-active #view .member-button-light,.member-active #view .account-panel .member-button-light,.member-active #view .account-overview .member-box .member-button-light{background:#e5e8dc;border-color:#e5e8dc;color:#20241c!important}
-.member-active #notice:not(:empty){background:#30382d;color:#e2e9d8;border-color:#839479}
-.member-active #ask{background:#242720;color:#f0eee8;border-color:#555b4f}
+.member-page.member-active{background:#171717;color:#f0eee8;color-scheme:dark}
+.member-active .club-strip{border-color:#3c3c3c;color:#b8b5af}
+.member-active #view .account-heading p,.member-active #view .member-muted,.member-active #view .line small{color:#b9b6b0}
+.member-active #view .account-nav,.member-active #view .account-nav button,.member-active #view .line{border-color:#444444}
+.member-active #view .account-nav button[aria-current=page]{background:#eae6dd;color:#202020}
+.member-active #view .member-box,.member-active #view .member-plan-card,.member-active #view .membership-pass{background:#242424;border-color:#444444;color:#f0eee8}
+.member-active #view .member-plan-card p{color:#c7c3ba}
+.member-active #view input,.member-active #view select{background:#171717;border-color:#62605d;color:#f0eee8}
+.member-active #view .member-button,.member-active #view .member-button-light,.member-active #view .account-panel .member-button-light,.member-active #view .account-overview .member-box .member-button-light{background:#eae6dd;border-color:#eae6dd;color:#202020!important}
+.member-active #notice:not(:empty){background:#2d2d2d;color:#e9e4db;border-color:#b8b3aa}
+.member-active #ask{background:#242424;color:#f0eee8;border-color:#555555}
 .member-active #ask button{color:inherit}
-.member-active #ask button.member-button{background:#e5e8dc;color:#20241c!important}
+.member-active #ask button.member-button{background:#eae6dd;color:#202020!important}
 @media(max-width:760px){#view .pass-info{padding:22px;min-height:0}#view .pass-info img{width:58px}}
+
+/* Mesma paleta da experiência de agendamento do clube. */
+.member-active #view .member-pill.active{background:#eae6dd;color:#242424;border:1px solid #eae6dd}
+.member-active #view .membership-pass{background:#303030;border:1px solid #a7a197;border-radius:8px}
+.member-active #view .membership-pass .pass-info h2{color:#f4f0e8}
+.member-active #view .member-box,.member-active #view .member-plan-card{background:#242424;border-color:#444;border-radius:8px}
+.member-active #view .member-button,.member-active #view .member-button-light{border-radius:5px}
+.member-active #view .member-button:hover,.member-active #view .member-button-light:hover{background:#fff;border-color:#fff;color:#202020!important}
+.member-active #view .account-nav button[aria-current=page]{background:#eae6dd;color:#202020}
+.member-active #view .member-plan-top{color:#d3cec4}
+.member-active #view .member-plan-card p{color:#c7c3ba}
+.member-active :focus-visible{outline-color:#eae6dd}
