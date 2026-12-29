@@ -118,3 +118,60 @@
 .member-active #view .member-pill.active,.member-active #view .account-nav button[aria-current=page],.member-active #view .member-button,.member-active #view .member-button-light,.member-active #view .account-panel .member-button-light,.member-active #view .account-overview .member-box .member-button-light{background:#fffdf9;border-color:#fffdf9;color:#202020!important}
 .member-active #view .membership-pass .member-button-light{background:#252525;border-color:#252525;color:#fffdf9!important}
 .member-active #view .membership-pass .member-button-light:hover{background:#3b3b3b;border-color:#3b3b3b;color:#fff!important}
+
+
+/* Conta: agenda e histórico, com a mesma identidade visual do clube. */
+#view .account-content .account-overview{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr)}
+#view .account-panel-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+#view .account-panel-heading h2{margin:0}
+#view .account-panel-heading button{padding:8px 0;min-height:44px;white-space:nowrap;font-weight:700}
+#view .appointment-count{font-size:12px;color:#6b655c}
+#view .overview-history{margin-top:20px}
+#view .appointment-list{display:grid;gap:12px}
+#view .appointment-card{min-width:0;border:1px solid #d8d4ca;background:#fffdf9;padding:16px;border-radius:6px}
+#view .appointment-card-top{display:grid;grid-template-columns:58px minmax(0,1fr);gap:14px;align-items:start}
+#view .appointment-date{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:66px;border:1px solid #dad4c7;background:#efede6;border-radius:4px;color:#242321;line-height:1}
+#view .appointment-date strong{font-size:27px;letter-spacing:-.06em}
+#view .appointment-date span{margin-top:5px;text-transform:uppercase;font-size:11px;font-weight:800}
+#view .appointment-information h3{font-size:18px;line-height:1.25;letter-spacing:-.035em;margin:5px 0}
+#view .appointment-information p{margin:3px 0;font-size:13px;color:#635c52}
+#view .appointment-day{font-size:11px;font-weight:650;color:#635c52;text-transform:none}
+#view .appointment-meta{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;font-size:11px;margin-top:10px;color:#635c52}
+#view .appointment-status{border:1px solid #d6d0c4;padding:4px 8px;font-size:11px;font-weight:750;line-height:1.25;border-radius:4px;background:#f2f0e9;color:#4e493f}
+#view .appointment-status.confirmed,#view .appointment-status.completed{background:#262626;border-color:#262626;color:#fffdf9}
+#view .appointment-status.cancelled{border-color:#bcaaa5;color:#754941;background:#f7efed}
+#view .appointment-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:14px;padding-top:12px;border-top:1px solid #e1ddd3}
+#view .appointment-actions button{min-height:44px}
+#view .appointment-actions button:not(.member-button){padding:8px 0;text-align:left}
+#view .appointment-actions .member-button{width:100%}
+#view .appointment-reference{font-size:11px;color:#635c52;margin:9px 0 0}
+#view .appointment-rating{font-size:13px;font-weight:700}
+#view .account-empty{padding:22px 0;display:grid;gap:4px}
+#view .account-empty strong{font-size:15px}
+#view .account-empty p{margin:0}
+#view .account-empty .member-button{margin-top:12px}
+#view .history-filters{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+#view .history-filters button{border:1px solid #d0cbc0;border-radius:4px;text-decoration:none;padding:8px 12px;font-weight:700;min-height:40px}
+#view .history-filters button[aria-pressed=true]{background:#262626;border-color:#262626;color:#fffdf9}
+#view .plan-use-history{margin-top:26px;border-top:1px solid #d8d4ca}
+#view .plan-use-history h3{margin-top:18px}
+.member-active #view .appointment-card{background:#1c1c1c;border-color:#484848}
+.member-active #view .appointment-date{background:#fffdf9;border-color:#fffdf9;color:#202020}
+.member-active #view .appointment-information p,.member-active #view .appointment-day,.member-active #view .appointment-meta,.member-active #view .appointment-reference,.member-active #view .appointment-count{color:#c6c3bd}
+.member-active #view .appointment-status{background:#303030;color:#efede6;border-color:#666}
+.member-active #view .appointment-status.confirmed,.member-active #view .appointment-status.completed{background:#fffdf9;color:#202020;border-color:#fffdf9}
+.member-active #view .appointment-status.cancelled{color:#efcfc7;border-color:#7d625e}
+.member-active #view .appointment-actions,.member-active #view .history-filters button,.member-active #view .plan-use-history{border-color:#4b4b4b}
+.member-active #view .history-filters button[aria-pressed=true]{background:#fffdf9;color:#202020;border-color:#fffdf9}
+@media(max-width:760px){
+ #view .account-content .account-overview{grid-template-columns:1fr}
+ #view .next-appointment-box{grid-row:1}
+ #view .appointment-card{padding:13px}
+ #view .appointment-card-top{grid-template-columns:52px minmax(0,1fr);gap:11px}
+ #view .appointment-information h3{font-size:17px}
+ #view .account-panel-heading h2{font-size:20px}
+ #view .account-nav button{min-height:48px}
+ #view .history-filters button{min-height:44px;flex:1 1 auto;padding:8px}
+ #view .account-panel .member-button-light,#view .account-overview .member-box .member-button-light{width:100%}
+ #view .appointment-actions{justify-content:space-between}
+}

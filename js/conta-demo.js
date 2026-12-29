@@ -10,7 +10,27 @@ const row=(title,desc,action='')=>'<div class="line"><div><strong>'+esc(title)+'
 let selected=new URLSearchParams(location.search).get('plano'),mode='login',section=selected?'subscription':'overview';
 const tabs=[['overview','Visão geral'],['bookings','Meus horários'],['subscription','Assinatura'],['payments','Pagamentos'],['history','Histórico'],['profile','Meus dados']];
 const demoPassword='123456';
-const bookingDate=b=>new Date(b.starts_at).toLocaleString('pt-BR',{timeZone:'America/Recife',dateStyle:'short',timeStyle:'short'});
+const TZ='America/Recife';
+const formatDate=(value,options)=>new Intl.DateTimeFormat('pt-BR',{timeZone:TZ,...options}).format(new Date(value));
+const dayKey=value=>{const p=new Intl.DateTimeFormat('en-CA',{timeZone:TZ,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(value));return ['year','month','day'].map(k=>p.find(x=>x.type===k).value).join('-')};
+const hour=value=>formatDate(value,{hour:'2-digit',minute:'2-digit'});
+const statusLabels={pending:'Aguardando confirmação',confirmed:'Confirmado',completed:'Concluído',cancelled:'Cancelado',past:'Sem conclusão registrada'};
+let historyFilter='all';
+const historyState=b=>['pending','confirmed'].includes(normalizedStatus(b))?'past':normalizedStatus(b);
+const statusPill=(status)=>'<span class="appointment-status '+status+'">'+esc(statusLabels[status]||'Sem status')+'</span>';
+const safeDate=b=>formatDate(b.starts_at,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+function relativeDay(value){
+ const key=dayKey(value),now=dayKey(new Date()),tomorrow=new Date(now+'T12:00:00Z');tomorrow.setUTCDate(tomorrow.getUTCDate()+1);
+ return key===now?'Hoje':key===tomorrow.toISOString().slice(0,10)?'Amanhã':'';
+}
+const appointmentActions=b=>'<div class="appointment-actions">'+(normalizedStatus(b)==='pending' ? button('confirm/'+b.id,'Confirmar presença',true):'')+button('calendar/'+b.id,'Salvar no calendário')+button('remove/'+b.id,'Cancelar horário')+'</div>';
+function appointmentCard(b,{next=false,past=false}={}){
+ const st=past?historyState(b):normalizedStatus(b),r=past&&st==='completed'?reviewFor(b):null;
+ const relative=next?relativeDay(b.starts_at):'';
+ return '<article class="appointment-card '+(next?'appointment-next':'')+'"><div class="appointment-card-top"><div class="appointment-date" aria-hidden="true"><strong>'+formatDate(b.starts_at,{day:'2-digit'})+'</strong><span>'+formatDate(b.starts_at,{month:'short'}).replace('.','')+'</span></div><div class="appointment-information"><span class="appointment-day">'+esc((relative?relative+' · ':'')+safeDate(b))+'</span><h3>'+esc(b.service_name)+'</h3><p>'+esc(b.professional_name)+' · '+hour(b.starts_at)+'–'+hour(b.ends_at)+'</p><div class="appointment-meta">'+statusPill(st)+'<span>'+ (b.clubRef?'Incluído no plano':'Avulso')+'</span></div></div></div>'+(!past?appointmentActions(b):st==='completed'?'<div class="appointment-actions">'+(r?'<span class="appointment-rating">Sua avaliação: '+esc(r)+'/5</span>':button('review/'+b.id,'Avaliar atendimento'))+'</div>':'')+(next&&b.reference?'<p class="appointment-reference">Código do horário: '+esc(b.reference)+'</p>':'')+'</article>';
+}
+const emptyState=(title,description,action='')=>'<div class="account-empty"><strong>'+title+'</strong><p class="member-muted">'+description+'</p>'+action+'</div>';
+
 function reviewFor(b){return JSON.parse(localStorage.getItem('sn:avaliacoes:1')||'{}')[b.id]}
 function render(message=''){
  const db=readClub(),p=current(),s=subscription(p),plan=db.plans.find(x=>x.id===selected&&x.enabled);
@@ -44,13 +64,19 @@ function render(message=''){
  const methods='<label>Forma de pagamento<select id="method">'+METHODS.map(m=>'<option '+(s?.method===m?'selected':'')+'>'+m+'</option>').join('')+'</select></label>';
  const card=s||plan;
 
- const upcoming=bookings.filter(b=>['pending','confirmed'].includes(normalizedStatus(b))&&Date.parse(b.starts_at)>Date.now());
- const bookingRows=list=>list.map(b=>{const st=normalizedStatus(b),open=upcoming.includes(b),r=reviewFor(b);return row(b.service_name+' · '+b.professional_name,bookingDate(b)+' · '+({pending:'Aguardando confirmação',confirmed:'Confirmado',completed:'Concluído',cancelled:'Cancelado'}[st])+(b.clubRef?' · Clube':' · Avulso'),'<div class="cluster">'+(open?(st==='pending'?button('confirm/'+b.id,'Confirmar presença'):'')+button('calendar/'+b.id,'Salvar lembrete')+button('remove/'+b.id,'Cancelar horário'):st==='completed'?(r?'<small>Avaliação: '+r+'/5</small>':button('review/'+b.id,'Avaliar atendimento')):'')+'</div>')}).join('');
+ const upcoming=bookings.filter(b=>['pending','confirmed'].includes(normalizedStatus(b))&&Date.parse(b.starts_at)>Date.now()).sort((a,b)=>Date.parse(a.starts_at)-Date.parse(b.starts_at));
+ const past=bookings.filter(b=>!upcoming.includes(b));
+ const historyFilters=[['all','Todos'],['completed','Concluídos'],['cancelled','Cancelados'],['past','Sem conclusão']];
+ const filteredHistory=past.filter(b=>historyFilter==='all'||historyState(b)===historyFilter);
+ const next=upcoming[0];
+ const historyList=filteredHistory.map(b=>appointmentCard(b,{past:true})).join('');
+ const nextCard=next?appointmentCard(next,{next:true}):emptyState('Nenhum horário marcado','Escolha seu próximo serviço e profissional.',link(service,'Agendar horário'));
  view.innerHTML=`<div class="account-heading"><div><h1>Olá, ${esc(p.name.split(' ')[0])}.</h1><p>${active?'Sua área de assinante':'Minha conta'}</p></div>${button('out','Sair da conta')}</div>
  <div class="account-shell"><nav class="account-nav" aria-label="Minha conta">${tabs.map(([id,label])=>'<button type="button" data-do="tab/'+id+'" '+(section===id?'aria-current="page"':'')+'>'+label+'</button>').join('')}</nav><div class="account-content">
  <section ${section==='overview'?'':'hidden'}><div class="member-grid account-overview"><article class="membership-pass">
  <div class="pass-info">${badge}<span>${active?'MEMBRO DO CLUBE':'SR. NAVALHA'}</span><h2>${esc(s?.plan.name||'Seu próximo atendimento')}</h2><p>${active?'Válido até '+dateLabel(s.validUntil):s?STATUS_NAMES[st]:'Conheça as opções do clube'}</p>${active?link(service,'Agendar pelo plano'):link('planos.html',s?'Consultar planos':'Conhecer planos')}</div></article>
- <article class="member-box"><h2>Próximo horário</h2>${upcoming.length?bookingRows([...upcoming].reverse().slice(0,1)):'<p class="member-muted">Nenhum horário marcado.</p>'}${link(service,'Agendar horário')}</article></div></section>
+ <article class="member-box next-appointment-box"><div class="account-panel-heading"><h2>Próximo agendamento</h2>${next?button('tab/bookings','Ver horários'):''}</div>${nextCard}</article></div>
+ <article class="member-box overview-history"><div class="account-panel-heading"><h2>Histórico de atendimentos</h2>${button('tab/history','Ver histórico')}</div>${past.length?appointmentCard(past[0],{past:true}):emptyState('Nenhum atendimento anterior','Seus atendimentos e cancelamentos aparecerão aqui.')}</article></section>
  <section ${section==='subscription'?'':'hidden'}><div class="member-grid"><article class="member-plan-card">
  <div class="member-plan-top">${badge}<span class="member-pill ${st||'pending'}">${s?STATUS_NAMES[st]:plan?'Plano escolhido':'Sem assinatura'}</span></div>
  <h2>${esc(s?.plan.name||plan?.name||'Conheça o clube')}</h2>
@@ -65,12 +91,13 @@ function render(message=''){
  ${!s&&!plan?'<p>Escolha o serviço e o profissional. Seus horários vão aparecer aqui.</p>':''}
  ${link('agendar.html','Ir para o agendamento')}</article></div>
  </section>
- <section class="member-box account-panel" ${section==='bookings'?'':'hidden'}><h2>Meus horários</h2>${bookingRows(upcoming)||'<p class="member-muted">Nenhum horário marcado.</p>'}${link(service,'Novo agendamento')}</section>
+ <section class="member-box account-panel" ${section==='bookings'?'':'hidden'}><div class="account-panel-heading"><h2>Meus horários</h2>${upcoming.length?'<span class="appointment-count">'+upcoming.length+' '+(upcoming.length===1?'horário':'horários')+'</span>':''}</div>${upcoming.length?'<div class="appointment-list">'+upcoming.map(b=>appointmentCard(b)).join('')+'</div>':emptyState('Nenhum horário marcado','Você ainda não tem agendamentos futuros.')}${link(service,'Novo agendamento')}</section>
  <section class="member-box account-panel" ${section==='payments'?'':'hidden'}><h2>Pagamentos</h2>${s?row('Próxima mensalidade',money(s.plan.price)+' · '+(s.validUntil?dateLabel(s.validUntil):'Aguardando pagamento'),button('tab/subscription','Gerenciar')):''}
  <h3>Pagamentos anteriores</h3>${payments.map(x=>row(x.planName,dateLabel(x.paidAt)+' · '+x.method,money(x.amount))).join('')||'<p>Sem pagamentos registrados.</p>'}</section>
- <section class="member-box account-panel" ${section==='history'?'':'hidden'}><h2>Histórico de atendimentos</h2>${bookingRows(bookings.filter(b=>!upcoming.includes(b)))||'<p>Nenhum atendimento anterior.</p>'}
- <h3>Utilizações do plano</h3>${visits.map(x=>row(x.service,dateLabel(x.day)+' · '+x.professional)).join('')||'<p>Nenhum uso registrado pela equipe.</p>'}
- ${mine.filter(x=>x.status==='cancelled').map(x=>row(x.plan.name,x.reference+' · Cancelada')).join('')}</section>
+ <section class="member-box account-panel" ${section==='history'?'':'hidden'}><div class="account-panel-heading"><h2>Histórico de atendimentos</h2><span class="appointment-count">${past.length} ${past.length===1?'registro':'registros'}</span></div>
+ ${past.length?'<div class="history-filters" role="group" aria-label="Filtrar histórico">'+historyFilters.map(([id,label])=>'<button type="button" data-do="history/'+id+'" aria-pressed="'+(historyFilter===id)+'">'+label+'</button>').join('')+'</div>':''}
+ ${historyList?'<div class="appointment-list">'+historyList+'</div>':emptyState(past.length?'Nenhum registro neste filtro':'Nenhum atendimento anterior',past.length?'Selecione Todos para ver os demais registros.':'Seus atendimentos, cancelamentos e avaliações aparecerão aqui.')}
+ ${mine.length?'<div class="plan-use-history"><h3>Utilizações registradas pela equipe</h3>'+ (visits.map(x=>row(x.service,dateLabel(x.day)+' · '+x.professional)).join('')||'<p class="member-muted">Nenhum uso registrado pela equipe.</p>')+'</div>':''}</section>
  <section class="member-box account-panel" ${section==='profile'?'':'hidden'}><h2>Meus dados</h2><form id="profile-form"><label>Nome<input name="customer" required maxlength="70" value="${esc(p.name)}"></label><label>E-mail<input value="${esc(p.email)}" readonly></label><label>Telefone fictício<input name="phone" inputmode="tel" value="${esc(p.phone||'')}" placeholder="(81) 90000-0000"></label><button class="member-button">Salvar dados</button></form><p class="member-muted">Método de entrada: ${p.provider==='google'?'Google simulado':p.provider==='phone'?'Telefone simulado':'E-mail de teste'}</p></section>
  </div></div>`;
 }
@@ -91,14 +118,15 @@ view.onclick=e=>{
  const btn=e.target.closest('[data-do]');if(!btn)return;
  const [action,id]=btn.dataset.do.split('/'),p=current(),s=subscription(p),method=$('#method')?.value;
  try{
- if(action==='tab'){section=id;render();return}
+ if(action==='tab'){section=id;render();if(!btn.closest('.account-nav')){const heading=view.querySelector('.account-content section:not([hidden]) h2');heading?.setAttribute('tabindex','-1');heading?.focus({preventScroll:true});heading?.scrollIntoView({block:'nearest'});}else view.querySelector('[data-do="tab/'+id+'"]')?.focus({preventScroll:true});return}
+ if(action==='history'){historyFilter=id;render();view.querySelector('[data-do="history/'+id+'"]')?.focus({preventScroll:true});return}
  if(action==='forgot'){notify('A senha desta demonstração é 123456. A recuperação por e-mail será integrada depois.');return}
  if(action==='google'||action==='phone'){
  ask.querySelector('h2').textContent=action==='google'?'Simular entrada com Google?':'Simular entrada por telefone?';
  ask.querySelector('p').textContent='Será usado um perfil fictício. Nenhuma conta externa será acessada e nenhum código será enviado.';
  ask.returnValue='';ask.onclose=()=>{if(ask.returnValue!=='yes')return;const email=action+'@demo.invalid';const existing=profiles().find(x=>x.email===email);if(existing)enter(existing.id);else signup(action==='google'?'Lucas Silva':'Marcos Lima',email,action);transition()};ask.showModal();return}
  if(action==='switch'){mode=mode==='new'?'login':'new';render();return}
- if(action==='out'){reset();enter(null);mode='login';section='overview';transition();return}
+ if(action==='out'){reset();enter(null);mode='login';section='overview';historyFilter='all';transition();return}
  if(action==='enter'){enter(id);transition();return}
  if(action==='guest'||action==='member'){
  const member=action==='member';
@@ -130,7 +158,11 @@ view.onclick=e=>{
  try{
  const latest=subscription();
  if(current()?.id!==p.id||latest?.id!==s?.id||latest?.validUntil!==s?.validUntil||latest?.status!==s?.status)return transition('Os dados mudaram. Confira novamente.');
- if(booking)updateDemoBookingStatus(id,action==='confirm'?'confirmed':'cancelled','site');
+ if(booking){
+ const latestBooking=readDemoBookings().find(b=>b.id===id&&b.profileId===p.id);
+ if(!latestBooking||Date.parse(latestBooking.starts_at)<=Date.now()||!['pending','confirmed'].includes(normalizedStatus(latestBooking)))return transition('Este horário mudou. Confira os dados novamente.');
+ updateDemoBookingStatus(id,action==='confirm'?'confirmed':'cancelled','site');
+ }
  else if(action==='pay'||action==='renew'){const order=s||purchase(p,selected,method);confirmPayment(order.id,method||s.method)}
  else setSubscriptionStatus(s.id,action);
  reset();transition(booking?'Horário atualizado.':'Assinatura atualizada na demonstração.')
@@ -140,3 +172,4 @@ view.onclick=e=>{
 };
 addEventListener('storage',()=>{if(!ask.open)render()});addEventListener('pageshow',e=>{if(e.persisted)render()});
 try{render()}catch{notify('Ative o armazenamento local para usar a demonstração.')}
+
