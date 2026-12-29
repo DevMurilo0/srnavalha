@@ -16,6 +16,7 @@ function render(message=''){
  const db=readClub(),p=current(),s=subscription(p),plan=db.plans.find(x=>x.id===selected&&x.enabled);
  $('#notice').textContent=message;
  if(!p){
+ document.body.classList.remove('member-active');
  const newUser=mode==='new';
  view.innerHTML=`<div class="auth-layout"><section class="auth-form"><h1>${newUser?'Crie sua conta.':'Entre na sua conta.'}</h1>
  ${plan?row(plan.name,money(plan.price)+' por mês · Entre para continuar'):''}
@@ -35,11 +36,11 @@ function render(message=''){
  return
  }
  const mine=db.subscriptions.filter(x=>x.profileId===p.id),st=s&&statusOf(s);
- const active=st==='active',due=st==='pending'||st==='overdue';
+ const active=st==='active',due=st==='pending'||st==='overdue';document.body.classList.toggle('member-active',active);
  const payments=db.payments.filter(x=>mine.some(y=>y.id===x.subscriptionId));
  const visits=db.uses.filter(x=>mine.some(y=>y.id===x.subscriptionId));
  const bookings=readDemoBookings().filter(x=>x.profileId===p.id).sort((a,b)=>b.starts_at.localeCompare(a.starts_at));
- const service=active?'agendar.html?servico='+serviceId(s):'agendar.html';
+ const service='agendar.html';
  const methods='<label>Forma de pagamento<select id="method">'+METHODS.map(m=>'<option '+(s?.method===m?'selected':'')+'>'+m+'</option>').join('')+'</select></label>';
  const card=s||plan;
 
@@ -48,7 +49,7 @@ function render(message=''){
  view.innerHTML=`<div class="account-heading"><div><h1>Olá, ${esc(p.name.split(' ')[0])}.</h1><p>${active?'Sua área de assinante':'Minha conta'}</p></div>${button('out','Sair da conta')}</div>
  <div class="account-shell"><nav class="account-nav" aria-label="Minha conta">${tabs.map(([id,label])=>'<button type="button" data-do="tab/'+id+'" '+(section===id?'aria-current="page"':'')+'>'+label+'</button>').join('')}</nav><div class="account-content">
  <section ${section==='overview'?'':'hidden'}><div class="member-grid account-overview"><article class="membership-pass">
- <div class="pass-photo"></div><div class="pass-info">${badge}<span>${active?'MEMBRO DO CLUBE':'SR. NAVALHA'}</span><h2>${esc(s?.plan.name||'Seu próximo atendimento')}</h2><p>${active?'Válido até '+dateLabel(s.validUntil):s?STATUS_NAMES[st]:'Conheça as opções do clube'}</p>${active?link(service,'Agendar pelo plano'):link('planos.html',s?'Consultar planos':'Conhecer planos')}</div></article>
+ <div class="pass-info">${badge}<span>${active?'MEMBRO DO CLUBE':'SR. NAVALHA'}</span><h2>${esc(s?.plan.name||'Seu próximo atendimento')}</h2><p>${active?'Válido até '+dateLabel(s.validUntil):s?STATUS_NAMES[st]:'Conheça as opções do clube'}</p>${active?link(service,'Agendar pelo plano'):link('planos.html',s?'Consultar planos':'Conhecer planos')}</div></article>
  <article class="member-box"><h2>Próximo horário</h2>${upcoming.length?bookingRows([...upcoming].reverse().slice(0,1)):'<p class="member-muted">Nenhum horário marcado.</p>'}${link(service,'Agendar horário')}</article></div></section>
  <section ${section==='subscription'?'':'hidden'}><div class="member-grid"><article class="member-plan-card">
  <div class="member-plan-top">${badge}<span class="member-pill ${st||'pending'}">${s?STATUS_NAMES[st]:plan?'Plano escolhido':'Sem assinatura'}</span></div>

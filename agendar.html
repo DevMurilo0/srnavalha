@@ -15,8 +15,8 @@
   <link rel="stylesheet" href="css/the-cut-booking-icons.css">
   <link rel="stylesheet" href="css/agendar-direto.css?v=20261224-default-any">
   <link rel="stylesheet" href="css/clube.css?v=1">
-  <link rel="stylesheet" href="css/conta-entrada.css?v=7">
-  <script type="module" src="js/agendar.js?v=clube-demo-7"></script>
+  <link rel="stylesheet" href="css/conta-entrada.css?v=8">
+  <script type="module" src="js/agendar.js?v=clube-demo-8"></script>
 </head>
 <body>
   <a href="#agendamento" class="bk-skip">Ir para o agendamento</a>
@@ -28,7 +28,10 @@
     <section class="bk-hero" aria-labelledby="bk-title">
       <div class="bk-hero-copy"><h1 id="bk-title">Agende seu horário.</h1><p class="bk-mode" id="bk-mode" role="status">Verificando a conexão com a agenda…</p></div>
     </section>
-    <section id="club-hero" class="club-booking-hero" hidden aria-label="Agendamento do assinante"><div class="club-booking-photo" aria-hidden="true"></div><div class="club-booking-copy"><div class="club-booking-sign"><img src="assets/images/clube-assinantes-restaurado.webp" alt="Clube Sr. Navalha"><span id="club-plan-name"></span></div><h2 id="club-greeting"></h2><p id="club-validity"></p><p class="club-demo-label">Modo de teste · Nenhuma reserva real</p><nav><a href="minha-conta.html">Minha conta</a><a href="agendar.html?modo=avulso">Ver serviços avulsos ↗</a></nav></div></section>
+    <section id="club-hero" class="club-booking-hero" hidden aria-label="Agendamento do assinante">
+      <div class="club-member-identity"><img src="assets/images/clube-assinantes-restaurado.webp" alt="Clube Sr. Navalha"><div><h1 id="club-greeting"></h1><p><span id="club-plan-name"></span> <span class="club-active">Ativa</span></p></div></div>
+      <div class="club-member-details"><p id="club-validity"></p><small>Modo de teste · Nenhuma reserva real</small></div><a class="club-account-link" href="minha-conta.html">Minha conta ↗</a>
+    </section>
     <section class="member-entry" aria-label="Clube de assinaturas">
       <div class="member-entry-mark" role="img" aria-label="Emblema Clube Sr. Navalha Assinante"></div>
       <div class="member-entry-copy"><span>CLUBE SR. NAVALHA</span><strong>Seu cuidado também pode ser um plano.</strong><p>Acesse sua assinatura ou conheça as opções da casa.</p></div>
@@ -42,7 +45,7 @@
           <div class="bk-stage">
           
           <section class="bk-step" aria-labelledby="bk-service-title" id="bk-step-0">
-            <div class="bk-step-heading"><h3 id="bk-service-title">Escolha o serviço</h3></div>
+            <div class="bk-step-heading"><h3 id="bk-service-title">Escolha o serviço</h3><p id="club-service-hint" hidden>Seu benefício aparece primeiro. Os demais serviços podem ser agendados pelo valor normal.</p></div>
             <section id="bk-featured-group" aria-labelledby="bk-featured-title">
               <h4 class="bk-list-heading" id="bk-featured-title">Principais</h4>
               <div class="bk-services is-featured" id="bk-featured"></div>
@@ -72,7 +75,7 @@
             <div class="bk-day-head"><label for="bk-date">Escolha a data</label><span>Até 30 dias</span></div>
             <div class="bk-days" id="bk-days" aria-label="Escolher um dos próximos sete dias"></div>
             <div class="bk-preferences"><label>Ou selecione outra data<input type="date" id="bk-date" required aria-describedby="bk-date-help"></label></div>
-            <p class="bk-help" id="bk-date-help">Atendimento de segunda a sábado.</p>
+            <p class="bk-help" id="bk-date-help">Atendimento de segunda a sábado.</p><a id="club-regular-date" hidden href="agendar.html">Escolher uma data fora do plano (valor avulso) →</a>
           </section>
           <section class="bk-step bk-step-last" aria-labelledby="bk-data-title" id="bk-step-3" hidden>
             <div class="bk-step-heading"><div><h3 id="bk-data-title">Horário</h3><p id="bk-selected-day">Os horários serão exibidos assim que você escolher o serviço e a data.</p></div></div>

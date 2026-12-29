@@ -75,3 +75,22 @@
 #ask select{display:block;margin:12px 0;padding:10px;width:100%}
 @media(max-width:980px){.account-shell{grid-template-columns:1fr;gap:16px}#view .account-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid #ccc8bd}#view .account-nav button{text-align:center;border-bottom:1px solid #ccc8bd;padding:9px 5px;font-size:13px}}
 @media(max-width:760px){#view .auth-layout{grid-template-columns:1fr;min-height:0;margin:16px 0}#view .auth-art{grid-row:1;min-height:180px}#view .auth-art>div{padding:16px;background:#181816d9}#view .auth-art img{width:64px}#view .auth-form{padding:22px 18px}#view .account-content .member-grid{grid-template-columns:1fr}#view .account-heading{margin:16px 0}#view .account-heading h1{font-size:30px}#view .pass-photo{height:145px}#view .membership-pass{min-height:0}#view .account-panel .line{align-items:start}#view .account-panel .line .cluster{flex-basis:100%}}
+
+#view .membership-pass{min-height:0}
+#view .pass-info{padding:30px;min-height:220px;display:flex;flex-direction:column;justify-content:end}
+#view .pass-info img{position:static;width:72px;border:0;padding:0;margin:0 0 16px;background:transparent}
+#view .pass-info .member-button{margin-top:18px}
+.member-page.member-active{background:#181917;color:#f0eee8;color-scheme:dark}
+.member-active .club-strip{border-color:#3d4038;color:#b8bbae}
+.member-active #view .account-heading p,.member-active #view .member-muted,.member-active #view .line small{color:#b9bdb0}
+.member-active #view .account-nav,.member-active #view .account-nav button,.member-active #view .line{border-color:#454940}
+.member-active #view .account-nav button[aria-current=page]{background:#e5e8dc;color:#20241c}
+.member-active #view .member-box,.member-active #view .member-plan-card,.member-active #view .membership-pass{background:#242720;border-color:#454940;color:#f0eee8}
+.member-active #view .member-plan-card p{color:#c7ccbd}
+.member-active #view input,.member-active #view select{background:#181917;border-color:#62665b;color:#f0eee8}
+.member-active #view .member-button,.member-active #view .member-button-light,.member-active #view .account-panel .member-button-light,.member-active #view .account-overview .member-box .member-button-light{background:#e5e8dc;border-color:#e5e8dc;color:#20241c!important}
+.member-active #notice:not(:empty){background:#30382d;color:#e2e9d8;border-color:#839479}
+.member-active #ask{background:#242720;color:#f0eee8;border-color:#555b4f}
+.member-active #ask button{color:inherit}
+.member-active #ask button.member-button{background:#e5e8dc;color:#20241c!important}
+@media(max-width:760px){#view .pass-info{padding:22px;min-height:0}#view .pass-info img{width:58px}}
