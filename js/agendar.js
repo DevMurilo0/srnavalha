@@ -272,7 +272,7 @@ function setSelectionFeedback() {
   else if (!state.dateChosen) showStatus('Escolha a data do atendimento.','neutral');
   else if (agendaLoading) showStatus('Consultando a disponibilidade…','neutral');
   else if (!state.slot) showStatus(sharedMode?'Escolha o horário desejado.':'Escolha um horário de demonstração.', 'neutral');
-  else showStatus(sharedMode?'Preencha os dados para enviar a solicitação à barbearia.':'Horário de teste escolhido. Preencha os dados para salvar apenas neste navegador.', 'good');
+  else showStatus(sharedMode?'Preencha os dados para enviar a solicitação à barbearia.':clubBooking?'Horário escolhido. Confira os dados e finalize a simulação.':'Horário de teste escolhido. Preencha os dados para salvar apenas neste navegador.', 'good');
   updateSummary();
 }
 function renderFilters() {
