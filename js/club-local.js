@@ -33,13 +33,14 @@ export function statusOf(sub,day=today()){
  if(sub.status!=='active')return sub.status;
  return sub.validUntil&&sub.validUntil>day?'active':'overdue';
 }
-export function createSubscription({planId,name,method}){
+export function createSubscription({planId,name,method,profileId=null}){
  return change(db=>{
+  if(profileId&&db.subscriptions.some(s=>s.profileId===profileId&&s.status!=="cancelled"))throw Error("Você já tem uma assinatura em andamento.");
   const plan=db.plans.find(p=>p.id===planId&&p.enabled);
   if(!plan)throw Error('Este plano não está disponível.');
   const customer=String(name||'').trim();if(customer.length<2||customer.length>70)throw Error('Informe um nome fictício válido.');
   if(!METHODS.includes(method))throw Error('Escolha uma forma de pagamento simulada.');
-  const id=uid(),sub={id,reference:'CL-'+id.slice(0,8).toUpperCase(),name:customer,plan:{...plan},method,status:'pending',createdAt:today(),validFrom:null,validUntil:null};
+  const id=uid(),sub={id,profileId,reference:'CL-'+id.slice(0,8).toUpperCase(),name:customer,plan:{...plan},method,status:'pending',createdAt:today(),validFrom:null,validUntil:null};
   db.subscriptions.unshift(sub);return sub;
  });
 }

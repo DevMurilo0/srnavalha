@@ -1,14 +1,34 @@
-import {readClub,planByService,money as clubMoney} from './club-local.js?v=1';
+import {current,subscription,serviceId,covered} from './perfis.js';
+import {statusOf,STATUS_NAMES,dateLabel,readClub,planByService,money as clubMoney} from './club-local.js?v=2';
 import catalogue from './data/services.js?v=20261224-catalog';
 const services=catalogue.filter(service=>service.active!==false);
 import professionals from './data/professionals.js';
-import { availableSlots, saveDemoBooking, BOOKING_STORAGE_KEY } from './booking-local.js?v=20261224-catalog';
+import { availableSlots, saveDemoBooking, BOOKING_STORAGE_KEY } from './booking-local.js?v=club5';
 
 const $ = selector => document.querySelector(selector);
 const state = { service: null, professional: null, slot: null, filter: 'Todos', slots: [], busy: false, step:0, professionalChosen:false, dateChosen:false };
 const featured = ['cortee', 'barba-simples', 'comb-cort-barb-simples'];
 const servicePhotos={'barba-simples':'68eea85370f10.png','barboterapia':'68eea8a7cd8ee.png','comb-cort-barb-simples':'68eeb074b2ad5.png','corte-atipico':'6ace448d6d5a9.png','corte-infantil':'68eeafb152350.png','luzes':'68eeb0f543b19.png','platinado':'68eeb129440e1.png','selagem-g':'68eeb66e3ca34.png','selagem-p':'68eeb6ed1829e.png','sobrancelha':'68eeb16487fbe.png'};
-function serviceImage(service){return servicePhotos[service.id]?'https://s3-sa-east-1.amazonaws.com/img-appbarber-appbeleza/srnavala-pqjj/'+servicePhotos[service.id]:null;}
+const pictures={
+ cortee:'portfolio/cachos','corte-exclusivo':'portfolio/volume-480','primeiro-corte':'portfolio/infantil-480',
+ 'acabamento-com-navalha':'portfolio/navalha-480','adicional-barba':'portfolio/contorno','comb-corte-barboterapia':'portfolio/vapor-480',
+ 'limpeza-de-pele':'portfolio/toalha-480','mascara-black':'portfolio/ritual',
+ 'barba-pigmentada':'tools/pincel','barba-camuflada':'products/oleo-para-barba',
+ 'camuflagem-capilar':'../v8/shampoo-escurecedor-dom-pelo-640',hidratacao:'../v8/leave-in-640','lavagem-capilar':'../v8/shampoo-4em1-640',
+ 'selagem-gg':'tools/secador','selagem-m':'tools/pente',alisamento:'../v8/pomada-queratina-640',cristalisacao:'tools/pomada','pigmentacao-capilar':'tools/pulverizador'
+};
+const drawings={
+ 'depilacao-naris':'M19 6Q17 19 12 23Q7 32 19 31Q23 37 28 31Q37 32 33 24 M16 28L19 29M26 29L29 28',
+ 'depilacao-orelha':'M11 17C10 0 37 2 33 19C32 24 25 25 25 31C24 39 13 38 14 30M16 16C16 8 29 9 28 17Q26 22 21 22L21 26',
+ 'sobrancelha-cera':'M4 17Q19 4 36 15Q21 11 8 21Z M8 26Q19 35 32 23 M14 30L12 33M22 30L23 34',
+ 'remocao-de-cravos':'M7 35L24 18M11 37L27 21M24 18C15 12 33 0 36 7C40 13 31 23 27 21M8 7V17M3 12H13'
+};
+function serviceImage(service){
+ const id=service.id;
+ if(pictures[id])return 'assets/images/the-cut/'+pictures[id]+'.webp';
+ if(drawings[id])return 'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 42 42"><path stroke="#533d29" fill="none" stroke-width="2" stroke-linecap="round" d="'+drawings[id]+'"/></svg>');
+ return servicePhotos[id]?'https://s3-sa-east-1.amazonaws.com/img-appbarber-appbeleza/srnavala-pqjj/'+servicePhotos[id]:null
+}
 const qs = new URLSearchParams(location.search);
 const tz = 'America/Recife';
 let sharedMode=false;
@@ -23,6 +43,7 @@ const connectionReady=fetch('/api/health',{cache:'no-store',signal:AbortSignal.t
 }).catch(()=>false).then(enabled=>{
  sharedMode=enabled;
  connectionKnown=true;
+ syncMember();
  $('#bk-mode').textContent=enabled?'Agenda da barbearia':'Modo de teste · Nenhuma reserva real será criada.';
  $('.bk-ticket-footnote').textContent=enabled?'A equipe entrará em contato para confirmar seu atendimento.':'Simulação neste navegador. Use dados fictícios. Nenhum horário real será reservado.';
  $('.bk-consent span').textContent=enabled?'Autorizo o uso dos meus dados para contato sobre este agendamento.':'Entendo que este é um teste local, sem reserva real ou mensagens da barbearia.';
@@ -157,6 +178,25 @@ function normalizedPhone(value) {
   return null;
 }
 function invalidateRequest() { updateSummary(); }
+let profile,memberPlan;
+function syncMember(){
+ if(!connectionKnown||sharedMode)return;
+ try{
+ profile=current();memberPlan=subscription(profile);
+ if(!profile)return;
+ const name=$('.member-entry-copy strong'),desc=$('.member-entry-copy p');
+ name.textContent='Olá, '+profile.name.split(' ')[0]+'.';
+ $('.member-entry-primary').textContent='Minha conta →';
+ desc.textContent=memberPlan?memberPlan.plan.name+' · '+STATUS_NAMES[statusOf(memberPlan)]:'Conheça os planos ou agende um serviço avulso.';
+ if(memberPlan&&statusOf(memberPlan)==='active'){
+ const btn=$('.member-entry-secondary');
+ btn.href='agendar.html?servico='+serviceId(memberPlan)+'#escolhas';btn.textContent='Usar meu plano →'
+ }
+ if(!$('#bk-name').value)$('#bk-name').value=profile.name;
+ if(!$('#bk-phone').value)$('#bk-phone').value='(81) 90000-0000';
+ }catch{profile=null;memberPlan=null}
+}
+function included(){return state.dateChosen&&covered(memberPlan,state.service?.id,$('#bk-date').value)}
 function updateSummary() {
   $('#bk-recap-service').textContent = state.service?.name || 'A escolher';
   $('#bk-recap-price').textContent = state.service
@@ -169,6 +209,15 @@ function updateSummary() {
 
   $('.bk-summary').classList.toggle('has-service',Boolean(state.service));
   $('#bk-mobile-recap').textContent=state.service?state.service.name+' · '+(state.service.fromPrice?'A partir de ':'')+state.service.price:'A escolher';
+  const note=$('#club-coverage');
+  note.hidden=!memberPlan||!state.service||!$('#bk-success').hidden;
+  if(!note.hidden){
+   const match=statusOf(memberPlan)==='active'&&serviceId(memberPlan)===state.service.id;
+   const free=included();
+   note.classList.toggle('avulso',!free&&(!match||state.dateChosen));
+   note.textContent=free?'Incluído na assinatura · R$ 0,00 neste atendimento':match&&!state.dateChosen?'Plano válido de segunda a sexta, antes de '+dateLabel(memberPlan.validUntil)+'.':'Atendimento avulso · '+state.service.price+' · Seu plano não cobre esta escolha.';
+   if(free){$('#bk-recap-price').textContent='Incluído no plano · R$ 0,00';$('#bk-mobile-recap').textContent=state.service.name+' · Incluído no plano'}
+  }
   const canBook = Boolean(state.step===4 && connectionKnown && !agendaLoading && state.service && state.slot && !requestInFlight);
   $('#bk-date').disabled=requestInFlight;
   const submit = $('#bk-submit');
@@ -217,7 +266,7 @@ function serviceButton(service,main=false){
   button.className='bk-service'+(main?' bk-service-featured':'')+(pressed?' is-selected':'');
   button.dataset.id=service.id;if(!isPlan)button.setAttribute('aria-pressed',String(pressed));
   const info=document.createElement('span');info.className='bk-service-info';
-  const imageUrl=serviceImage(service);if(imageUrl){const thumb=document.createElement('img');thumb.className='bk-service-thumb';thumb.src=imageUrl;thumb.alt='';thumb.loading='lazy';thumb.decoding='async';thumb.onerror=()=>thumb.remove();info.append(thumb);}
+  const imageUrl=serviceImage(service);if(imageUrl){const thumb=document.createElement('img');thumb.className='bk-service-thumb'+(drawings[service.id]||pictures[service.id]?.startsWith('tools/')?' illustration':'');thumb.src=imageUrl;thumb.alt='';thumb.loading='lazy';thumb.decoding='async';thumb.onerror=()=>thumb.remove();info.append(thumb);}
   const text=document.createElement('span');text.className='bk-service-copy';
   const strong=document.createElement('strong');strong.textContent=service.name;
   const small=document.createElement('small');small.textContent=isPlan?'Uso ilimitado · Segunda a sexta':service.duration;
@@ -492,11 +541,11 @@ async function submitBooking(event) {
       const data=await result.json();
       if(!result.ok)throw Object.assign(new Error(data.error||'Falha ao registrar'),{code:result.status===409?'SLOT_TAKEN':'SHARED_ERROR'});
       entry=data.item;
-    }else entry=saveDemoBooking(input);
+    }else entry=saveDemoBooking({...input,profileId:profile?.id,clubRef:included()?memberPlan.reference:null});
     $('#bk-confirm-ref').textContent = entry.reference;
     $('#bk-confirm-date').textContent = readableDate($('#bk-date').value);
     $('#bk-confirm-hour').textContent = formatHour(entry.starts_at);
-    $('#bk-confirm-service').textContent = entry.service_name;
+    $('#bk-confirm-service').textContent = entry.service_name+(entry.clubRef?' · Incluído no plano':'');
     $('#bk-confirm-prof').textContent = entry.professional_name;
     $('#bk-confirm-name').textContent = $('#bk-name').value.trim();
     $('#bk-confirm-phone').textContent = $('#bk-phone').value.trim().replace(/[-\u2010-\u2015]/g,' ');
@@ -565,10 +614,12 @@ for (const input of ['#bk-name','#bk-phone','#bk-consent']) $(input).addEventLis
 $('#bk-form').addEventListener('submit', submitBooking);
 $('#bk-new-booking').addEventListener('click', () => location.assign('agendar.html'));
 window.addEventListener('storage', e => {
+  if(!sharedMode&&e.key==='sn:perfil:1'){location.reload();return}
+  if(!sharedMode&&e.key==='srnavalha:clube-demo:v1'){syncMember();updateSummary()}
   if (e.key === BOOKING_STORAGE_KEY && !$('#escolhas').hidden) refreshSlots();
 });
 window.addEventListener('pageshow', event => {
-  if (event.persisted) refreshSlots();
+  if(event.persisted&&!sharedMode)location.reload();else if(event.persisted)refreshSlots();
 });
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible' && !$('#bk-success').hidden) return;

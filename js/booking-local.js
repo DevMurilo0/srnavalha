@@ -151,7 +151,7 @@ export function availableSlots(serviceId, day, professionalId = null, ignoreLoca
   return list.sort((a, b) => a.slot_at.localeCompare(b.slot_at) || a.professional_name.localeCompare(b.professional_name, 'pt-BR'));
 }
 
-export function saveDemoBooking({ serviceId, professionalId, slotAt, name, phone }) {
+export function saveDemoBooking({ serviceId, professionalId, slotAt, name, phone, profileId=null, clubRef=null }) {
   const service = services.find(s => s.id === serviceId && s.active !== false && s.category !== 'Assinantes');
   const pro = professionals.find(p => p.id === professionalId);
   if (!service || !pro) throw new LocalBookingError('INVALID_SELECTION');
@@ -171,7 +171,7 @@ export function saveDemoBooking({ serviceId, professionalId, slotAt, name, phone
   const id = crypto.randomUUID();
   const entry = {
     id, reference: id.slice(0, 8).toUpperCase(),
-    status: 'pending', service_id: serviceId, service_name: service.name,
+    profileId, clubRef, status: 'pending', service_id: serviceId, service_name: service.name,
     professional_id: professionalId, professional_name: pro.name,
     starts_at: slotAt, ends_at: new Date(Date.parse(slotAt) + duration * 60000).toISOString(),
     customer_name: cleanName, customer_phone: cleanPhone, created_at: new Date().toISOString()
