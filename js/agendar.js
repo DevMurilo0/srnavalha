@@ -186,7 +186,7 @@ function syncMember(){
  clubBooking=Boolean(memberPlan&&statusOf(memberPlan)==='active'&&qs.get('modo')!=='avulso'&&(!qs.get('servico')||qs.get('servico')===serviceId(memberPlan)));
  document.body.classList.toggle('booking-club',clubBooking);
  const club=$('#club-hero');club.hidden=!clubBooking;
- if(clubBooking){$('#club-greeting').textContent=profile.name.split(' ')[0]+', seu próximo corte.';$('#club-plan-name').textContent=memberPlan.plan.name;$('#club-validity').textContent='Segunda a sexta · Até '+dateLabel(memberPlan.validUntil);}
+ if(clubBooking){$('#bk-date-help').textContent='Benefício disponível de segunda a sexta durante a vigência.';$('.bk-ticket-top span:first-child').textContent='CLUBE SR. NAVALHA';$('#bk-summary-title').textContent='Seu horário de membro';$('#club-greeting').textContent=profile.name.split(' ')[0]+', seu próximo corte.';$('#club-plan-name').textContent=memberPlan.plan.name;$('#club-validity').textContent='Segunda a sexta · Até '+dateLabel(memberPlan.validUntil);}
  renderServices();renderDays();
  if(!profile)return;
  const name=$('.member-entry-copy strong'),desc=$('.member-entry-copy p');
